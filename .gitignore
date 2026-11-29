@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.context/
+# Derived from data/snapshot/articles.jsonl; rebuilt by `newsearch index` or on `newsearch serve`.
+data/index/

@@ -1,0 +1,32 @@
+[
+  {"id": "q01", "split": "dev", "query": "Trump intervention to reinstate Nvidia CEO",
+   "intent": "Reports or analysis of Donald Trump's role in getting Jensen Huang reinstated as Nvidia CEO. Generic Nvidia stock or chip-export news is not enough."},
+  {"id": "q02", "split": "dev", "query": "Spain election exit poll results",
+   "intent": "Coverage of the outcome of Spain's general election: exit polls, vote count, live results. Pre-election explainers and profiles are not relevant."},
+  {"id": "q03", "split": "dev", "query": "which Beach Boys member died",
+   "intent": "News of the death of Beach Boys co-founder Mike Love, including obituaries."},
+  {"id": "q04", "split": "dev", "query": "what happens to Poundland stores and staff",
+   "intent": "What Poundland's collapse into administration means for its shops, jobs and employees."},
+  {"id": "q05", "split": "dev", "query": "why did the UN climate summit fail",
+   "intent": "Articles reporting or explaining that the COP31 climate talks ended without agreement."},
+  {"id": "q06", "split": "dev", "query": "Israel unity government talks outcome",
+   "intent": "How the Netanyahu-Eisenkot talks on a unity government ended. An article only about the initial offer or the meeting being planned is not relevant."},
+  {"id": "q07", "split": "dev", "query": "aid workers killed in strike on Gaza clinic",
+   "intent": "Reports of the Israeli strike that killed two Doctors Without Borders (MSF) staff at a Gaza clinic."},
+  {"id": "q08", "split": "dev", "query": "Anthropic stock market debut",
+   "intent": "Anthropic going public: its IPO, first days of trading and what its share price says about AI stocks."},
+
+  {"id": "h01", "split": "holdout", "query": "Italians killed by Iranian drone in Kuwait",
+   "intent": "Reports of the drone attack on Kuwait that killed two Italians."},
+  {"id": "h02", "split": "holdout", "query": "was Starlink used by Iran against American troops",
+   "intent": "The report that Iran used Starlink in attacks on US forces, and SpaceX's denial of it."},
+  {"id": "h03", "split": "holdout", "query": "German car workers walk out in pay dispute",
+   "intent": "Strikes called by the German metalworkers' union IG Metall over pay."},
+  {"id": "h04", "split": "holdout", "query": "Myanmar military bombing of a wedding",
+   "intent": "Reports of Myanmar military air strikes that hit a wedding venue and killed civilians."},
+
+  {"id": "o01", "split": "out_of_corpus", "query": "Champions League final Real Madrid",
+   "intent": "Football: the Champions League final. No article in the snapshot covers it; any result is a false positive."},
+  {"id": "o02", "split": "out_of_corpus", "query": "hurricane makes landfall in Florida",
+   "intent": "A hurricane hitting Florida. No article in the snapshot covers it; any result is a false positive."}
+]

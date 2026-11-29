@@ -1,0 +1,79 @@
+{"query_id": "h01", "article_id": "00c29130472c9a29", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "h01", "article_id": "117d0100c5765e41", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "h01", "article_id": "9862120873fd4b80", "label": "not_relevant", "judge": "agent", "note": "Russia-Ukraine strikes."}
+{"query_id": "h01", "article_id": "d759881486d2fbe1", "label": "not_relevant", "judge": "agent", "note": "Drone incursion at a UK air base, a different incident."}
+{"query_id": "h01", "article_id": "e9e184109cbcb62f", "label": "not_relevant", "judge": "agent", "note": "Matches 'Italian' only."}
+{"query_id": "h02", "article_id": "544fd5bdeae19a46", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "h02", "article_id": "7c68c88170e33ee9", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "h02", "article_id": "b2d5b9b970d7b586", "label": "relevant", "judge": "agent", "note": "The title carries the story; the summary is about an unrelated Houthi interception."}
+{"query_id": "h02", "article_id": "babec6722bf50f57", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "h02", "article_id": "dba902fe960d7def", "label": "not_relevant", "judge": "agent", "note": "Iranian strikes on Bahrain, no Starlink."}
+{"query_id": "h03", "article_id": "13f674deb92181ad", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "h03", "article_id": "21a6f8d0051db304", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "h03", "article_id": "32c8967752294908", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "h03", "article_id": "50a0a19d14b32893", "label": "not_relevant", "judge": "agent", "note": "Ambiguous: background on German auto workers' bargaining position, but not about the strikes."}
+{"query_id": "h03", "article_id": "a1790c046188c39d", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "h04", "article_id": "001535c747dc9030", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "h04", "article_id": "1318f61ce5fc438f", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "h04", "article_id": "48ac4f18f5cf5602", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "h04", "article_id": "56ba1301d92a41de", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "h04", "article_id": "805a5265d7d9567b", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "h04", "article_id": "c593d674df44ff8c", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "h04", "article_id": "dce7931f64283185", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "o01", "article_id": "1c8cd22467722db2", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "o01", "article_id": "561a217770653ae8", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "o01", "article_id": "66b2cbbf524d8f84", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "o01", "article_id": "7c53dce65ddccdaa", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "o01", "article_id": "b1636a9adcd41f6d", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "o01", "article_id": "ec0a8c15aad7cf50", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "o02", "article_id": "1c7f2dcbbdabb00d", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "o02", "article_id": "a6c69c4c0eea9c0f", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "o02", "article_id": "aebb8dc1c8ddcec3", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "o02", "article_id": "b83cad020abaa1b8", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "o02", "article_id": "c593d674df44ff8c", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "o02", "article_id": "ca4c98bda71f2060", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "o02", "article_id": "e7fd7fd07b2b5ab3", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "o02", "article_id": "edb7d622928e56fb", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "q01", "article_id": "0ff725cb7ee00c2d", "label": "relevant", "judge": "agent", "note": "Ambiguous: centred on the attorney general and the investigation, but the summary is about lawmakers questioning Trump's involvement in the reinstatement."}
+{"query_id": "q01", "article_id": "3a2bfe4633f3360f", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q01", "article_id": "7d1a5f88e8e57138", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q01", "article_id": "88659c21678bcdb2", "label": "not_relevant", "judge": "agent", "note": "Reports the reinstatement as a board decision; title and summary say nothing of Trump's role."}
+{"query_id": "q01", "article_id": "be80df8629a85a27", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q01", "article_id": "dc2f75bdb0006cbe", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q02", "article_id": "088f734fde741041", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q02", "article_id": "13380afeb5e3c853", "label": "not_relevant", "judge": "agent", "note": "Pre-election explainer."}
+{"query_id": "q02", "article_id": "28d606bf89602b14", "label": "not_relevant", "judge": "agent", "note": "Ambiguous: election-night coverage of turnout as polls close, no exit poll or result yet."}
+{"query_id": "q02", "article_id": "55d471376c576729", "label": "not_relevant", "judge": "agent", "note": "Pre-election explainer."}
+{"query_id": "q02", "article_id": "7bf9f17f18158f79", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q03", "article_id": "2ce1fee0ba441efd", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q03", "article_id": "39c1aa203e065acd", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q03", "article_id": "68533f13189aa7e6", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q03", "article_id": "9ec8b9a8c02a1aaf", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q03", "article_id": "c318d95d84b33356", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q04", "article_id": "20dcdfe342ccdda9", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q04", "article_id": "42bd33436ce02c28", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q04", "article_id": "b30040bfa497715d", "label": "not_relevant", "judge": "agent", "note": "Explains why Poundland collapsed, not what it means for shops and staff."}
+{"query_id": "q04", "article_id": "dbd4151a20f8ecdc", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q04", "article_id": "fe199e784bd75ecc", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q05", "article_id": "36cfb19df8f554cd", "label": "not_relevant", "judge": "agent", "note": "Ambiguous: a mid-summit draft that foreshadows the failure, but it does not report or explain the talks ending without a deal."}
+{"query_id": "q05", "article_id": "56073dcdb712a959", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q05", "article_id": "96436929b0ac19d5", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q05", "article_id": "cd9d2374316080d8", "label": "not_relevant", "judge": "agent", "note": "Ambiguous: written as the talks were closing, asks whether agreement is possible; does not report the outcome."}
+{"query_id": "q05", "article_id": "e866c53d355a59b9", "label": "not_relevant", "judge": "agent", "note": "Written before the summit; about Australia's negotiating role."}
+{"query_id": "q06", "article_id": "113b1005be70f9cf", "label": "relevant", "judge": "agent", "note": "Summary says the talks were inconclusive and met with scepticism."}
+{"query_id": "q06", "article_id": "2c9401ba5a012294", "label": "not_relevant", "judge": "agent", "note": "Reports that talks were held after the offer, no outcome."}
+{"query_id": "q06", "article_id": "5cabad6a8b842b7f", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q06", "article_id": "6c8e9ff8e4a2774d", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q06", "article_id": "a0fb4b4000454816", "label": "not_relevant", "judge": "agent", "note": "Reports that the meeting is taking place, no outcome."}
+{"query_id": "q06", "article_id": "d0a72d694aee94d4", "label": "not_relevant", "judge": "agent", "note": "Ambiguous: reports the meeting and a joint statement about bridging differences, not how the talks concluded."}
+{"query_id": "q06", "article_id": "ffcf630c9976b04f", "label": "relevant", "judge": "agent", "note": "Title states the outcome; the summary only names the guests."}
+{"query_id": "q07", "article_id": "45900ce6b47ccaef", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q07", "article_id": "71dd5892cfea6468", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q07", "article_id": "a34c4236bcf75c85", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q07", "article_id": "dd57147905ca01db", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q07", "article_id": "ec89f0560f504921", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q08", "article_id": "10f78cdc2264c848", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q08", "article_id": "3dc7aee55f092f0a", "label": "relevant", "judge": "agent", "note": ""}
+{"query_id": "q08", "article_id": "454fb91edd67384a", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "q08", "article_id": "80c7f08d4f1dd896", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "q08", "article_id": "d7944e82cdc93086", "label": "not_relevant", "judge": "agent", "note": ""}
