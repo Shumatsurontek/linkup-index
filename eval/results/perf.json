@@ -1,0 +1,138 @@
+{
+ "run_at": "2026-11-29T19:54:17Z",
+ "snapshot_id": "6f1d24c647e2",
+ "article_count": 795,
+ "environment": {
+  "python": "3.12.13",
+  "sqlite": "3.50.4",
+  "fastapi": "0.165.0",
+  "uvicorn": "0.55.0",
+  "httpx": "0.29.0",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "cpu": "Apple M5 Max",
+  "cores": 18,
+  "memory_gb": 64
+ },
+ "protocol": {
+  "variants": [
+   "baseline",
+   "title_boost"
+  ],
+  "weights": {
+   "baseline": [
+    1.0,
+    1.0
+   ],
+   "title_boost": [
+    3.0,
+    1.0
+   ]
+  },
+  "queries": 14,
+  "warmups": 50,
+  "repetitions": 100,
+  "fresh_connections": 20,
+  "index_builds": 5,
+  "load_levels": [
+   1,
+   8
+  ],
+  "load_requests": 2000,
+  "limit": 5,
+  "server": "uvicorn, 1 process, sync endpoint in the default thread pool, structured log on",
+  "load_generator": "Python threads with httpx keep-alive clients, same machine"
+ },
+ "unavailable": {},
+ "index_build": {
+  "runs": 5,
+  "median_ms": 7.17,
+  "min_ms": 7.0,
+  "max_ms": 12.34,
+  "article_count": 795,
+  "size_bytes": 630784
+ },
+ "variants": {
+  "baseline": {
+   "engine": {
+    "n": 1400,
+    "p50_ms": 0.3504,
+    "p95_ms": 0.4925
+   },
+   "first_call": {
+    "n": 20,
+    "median_ms": 0.48455000000000004
+   },
+   "api": {
+    "n": 1400,
+    "p50_ms": 0.9203,
+    "p95_ms": 1.1078,
+    "server_retrieval_p50_ms": 0.379,
+    "overhead_p50_ms": 0.5413
+   },
+   "load": {
+    "1": {
+     "requests": 2000,
+     "ok": 2000,
+     "errors": 0,
+     "throughput_rps": 1113.0,
+     "p50_ms": 0.9242,
+     "p95_ms": 1.1099,
+     "cpu_s_per_1k_requests": 0.644
+    },
+    "8": {
+     "requests": 2000,
+     "ok": 2000,
+     "errors": 0,
+     "throughput_rps": 2399.5,
+     "p50_ms": 3.0836,
+     "p95_ms": 4.9476,
+     "cpu_s_per_1k_requests": 1.178
+    }
+   }
+  },
+  "title_boost": {
+   "engine": {
+    "n": 1400,
+    "p50_ms": 0.3337,
+    "p95_ms": 0.483
+   },
+   "first_call": {
+    "n": 20,
+    "median_ms": 0.46304999999999996
+   },
+   "api": {
+    "n": 1400,
+    "p50_ms": 0.907,
+    "p95_ms": 1.095,
+    "server_retrieval_p50_ms": 0.365,
+    "overhead_p50_ms": 0.542
+   },
+   "load": {
+    "1": {
+     "requests": 2000,
+     "ok": 2000,
+     "errors": 0,
+     "throughput_rps": 1124.9,
+     "p50_ms": 0.9019,
+     "p95_ms": 1.0993,
+     "cpu_s_per_1k_requests": 0.635
+    },
+    "8": {
+     "requests": 2000,
+     "ok": 2000,
+     "errors": 0,
+     "throughput_rps": 2491.9,
+     "p50_ms": 3.0074,
+     "p95_ms": 4.7215,
+     "cpu_s_per_1k_requests": 1.084
+    }
+   }
+  }
+ },
+ "server_rss_idle_mb": 52.9,
+ "server_rss_peak_mb": 62.8,
+ "external_calls_per_search": {
+  "network": 0,
+  "model": 0
+ }
+}
