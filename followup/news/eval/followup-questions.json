@@ -1,0 +1,582 @@
+[
+ {
+  "id": "ne-ps01",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What is the Back Young People Now campaign, where is it housed, and who funds it?",
+  "answer": "A campaign for young people's wellbeing, housed at the LSE's Centre for Economic Performance and funded by private donors and trusts, including the Prudence Trust.",
+  "anchor": "Back Young People Now campaign",
+  "source_article": "3b3011d4871e732d",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ps02",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What role has the Berliner Ensemble played in Wolf Biermann's career, according to this coverage of his 90th birthday?",
+  "answer": "Biermann worked there as assistant director after moving to East Berlin; he has a concert there the day after his 90th birthday.",
+  "anchor": "Berliner Ensemble",
+  "source_article": "17726feda0836786",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ps03",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What is reported about Kuma Academy?",
+  "answer": "Kuma Academy, co-founded by DPP legislator Puma Shen, runs civil defence courses teaching Taiwanese people to prepare for a potential Chinese invasion.",
+  "anchor": "Kuma Academy",
+  "source_article": "7bcb43d2c51ea9d4",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ps04",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What has been reported about the role of the European Investment Bank in the loan to Airbus?",
+  "answer": "The EIB, the EU's lending arm, agreed in June to loan Airbus up to €3 billion ($3.4 billion); the EU says it is a standard market-terms loan.",
+  "anchor": "European Investment Bank",
+  "source_article": "30f362f3b8203431",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ps05",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What happened to the Sparta II cargo ship in the Gulf of Finland?",
+  "answer": "Russian cargo ship Sparta II was struck by drones and caught fire; its crew evacuated to a life raft and rescue boat.",
+  "anchor": "Sparta II",
+  "source_article": "74b233a91706b47b",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ps06",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What is reported about Disha Ravi, and what has she said about climate change?",
+  "answer": "Co-founder of Fridays for Future's India chapter; says heat waves are killing people now and rejects the idea that it is too late to act.",
+  "anchor": "Disha Ravi",
+  "source_article": "68173e73a2c9ce75",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ps07",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What does this BBC Tech Life episode report about Tencent's investment plans?",
+  "answer": "Tencent, a huge Chinese tech company, is heard from in the episode about its investment plans; no specific plans are given in the text.",
+  "anchor": "Tencent",
+  "source_article": "6f9e983efbb5afa5",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ps08",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What is reported about Horst Eckert, and which pen name or works is he known for?",
+  "answer": "Horst Eckert is the real name of German author and illustrator Janosch, born 11 March 1931 in Hindenburg (now Zabrze, Poland); he died aged 95.",
+  "anchor": "Horst Eckert",
+  "source_article": "a3fdc8a2501bd8ae",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-pf01",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "What did the S&P 500 close at on the day it first slipped into correction in late November, and how far was that below its early-October peak?",
+  "answer": "The S&P 500 closed at 6,910.39 on Nov. 20, 11.6% below the Oct. 6 closing high of 7,818.93.",
+  "anchor": "6,910.39",
+  "source_article": "baa1056c7f8b2656",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-pf02",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "How much does Apple charge to replace the battery in the new iPad mini A20 Pro, according to the review?",
+  "answer": "Battery replacement for the iPad mini A20 Pro costs £115.",
+  "anchor": "£115",
+  "source_article": "baba656d6de419fc",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-pf03",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "Which Anthropic model is blamed for the recent AI-assisted attempts to clone Grand Theft Auto 6 for PC, and when was it released?",
+  "answer": "Anthropic's Opus 5.5 model, released in September, is widely linked to the AI-assisted game recreation wave, along with tools like Claude Code.",
+  "anchor": "Opus 5.5",
+  "source_article": "004b94d5fc206f02",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-pf04",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "How many US flights were cancelled on Thanksgiving Day during the big holiday storm, and how many were delayed, according to FlightAware?",
+  "answer": "On Thanksgiving Thursday, 460 US flights were cancelled and another 2,508 flights into, out of, or within the US were delayed, per FlightAware.",
+  "anchor": "460",
+  "source_article": "ab380d349d1f63f4",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-pf05",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "On SpaceX's recent Starship test where the upper stage was caught by the launch tower arms, how many satellites did the ship deploy into space?",
+  "answer": "The Starship upper stage deployed 26 satellites, which form part of the Starlink internet constellation.",
+  "anchor": "26",
+  "source_article": "6756af101ccd97a8",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-pf06",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "In what year did the Gloucestershire farmer credited with rescuing the Gloucester cattle breed decide to save it after an auction of the last herd?",
+  "answer": "1972. He and friends attended an auction where the last Gloucester cattle herd was for sale and decided to save the breed.",
+  "anchor": "1972",
+  "source_article": "3ae065c41d4220fc",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-pf07",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "When does the government's antisemitism adviser expect his investigation into the BBC's treatment of Jewish staff to be completed and reported?",
+  "answer": "Lord Mann plans to have the investigation completed and reported to the BBC and the government before Easter.",
+  "anchor": "before Easter",
+  "source_article": "b01d274b685a0a88",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-pf08",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "How many British participants per year will the new UK-EU youth experience scheme allow, and is there a matching number for EU citizens?",
+  "answer": "100,000 Britons each year, with a reciprocal arrangement for 100,000 EU citizens.",
+  "anchor": "100,000",
+  "source_article": "c87c1eb950482d83",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-pg01",
+  "split": "pilot",
+  "need": "gist",
+  "query": "Did Strobe Talbott, the former Time reporter and Clinton-era deputy secretary of state, die, and how old was he?",
+  "answer": "Yes. Strobe Talbott, former Time reporter, Clinton-era deputy secretary of state and later Brookings Institution head, died Thursday aged 80 at his East Hampton home.",
+  "anchor": "",
+  "source_article": "dac0c25473a314f0",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-pg02",
+  "split": "pilot",
+  "need": "gist",
+  "query": "If Pedro Sanchez loses Spain's election, what could change for Europe on migration, defense and Gaza?",
+  "answer": "A loss for Sanchez and a rightward shift in Madrid could change Spain's approach to migration, defense and the Gaza war.",
+  "anchor": "",
+  "source_article": "a913f0532f35e4a3",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss01",
+  "split": "screen",
+  "need": "screening",
+  "query": "What losses has the wine shop Boccato's Groceries in Hermosa Beach reported?",
+  "answer": "Lost around $45,000 (£34,000) worth of wine when bottles shattered during an earthquake and aftershock on a Saturday morning.",
+  "anchor": "Boccato's Groceries",
+  "source_article": "dc87623e3c0f4155",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss02",
+  "split": "screen",
+  "need": "screening",
+  "query": "What has been reported about Antonio Tajani in recent news coverage?",
+  "answer": "Italy's foreign minister (Iran's counterpart). Iran's foreign minister Abbas Araghchi spoke with him and expressed regret over the deaths of two Italians in Kuwait.",
+  "anchor": "Antonio Tajani",
+  "source_article": "117d0100c5765e41",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss03",
+  "split": "screen",
+  "need": "screening",
+  "query": "What does the article report about Nitya Chawla, including her position and what she has said?",
+  "answer": "Nitya Chawla is an associate professor at UCL School of Management in London and the researcher behind the study; she says women wrote to her that the findings matched their experience.",
+  "anchor": "Nitya Chawla",
+  "source_article": "d3f9551f1647b1d5",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss04",
+  "split": "screen",
+  "need": "screening",
+  "query": "What has the Natsal survey reported, including who it surveyed and when?",
+  "answer": "Natsal, a once-in-a-decade study, surveyed 6,700 randomly selected people aged 16 to 59 across Britain in 2022-24 and found coil use rose from 4% to 10%.",
+  "anchor": "Natsal",
+  "source_article": "ab0c15ab8f08aa7c",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss05",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about Drake Maye's status and return to play at quarterback?",
+  "answer": "Drake Maye's return at quarterback is very unclear because he is dealing with a broken leg.",
+  "anchor": "Drake Maye",
+  "source_article": "a56eb67e31feaab4",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss06",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about the Infinity Power renewable energy project in Mauritania, including its investment value and who is backing it?",
+  "answer": "Infinity Power is a $34 billion (€31 billion) renewable energy project in Mauritania, cited as a UAE-linked greenfield megaproject.",
+  "anchor": "Infinity Power",
+  "source_article": "b64160bb0ab97e2e",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss07",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about Erik Sczygiol's age and recent activities in German youth politics?",
+  "answer": "18-year-old Erik Sczygiol was invited to launch the World Population Report in Bonn, alongside UNFPA representatives.",
+  "anchor": "Erik Sczygiol",
+  "source_article": "59d88b978f2b47ee",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss08",
+  "split": "screen",
+  "need": "screening",
+  "query": "What has Michel Barnier said about the UK's relationship with the EU and access to the single market?",
+  "answer": "Barnier says that while outside the bloc Britain cannot cherry-pick all the benefits; the EU won't devalue the single market with major UK exceptions.",
+  "anchor": "Michel Barnier",
+  "source_article": "64a5f719aa55650b",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss09",
+  "split": "screen",
+  "need": "screening",
+  "query": "What has been reported about the Extra Large Uncrewed Underwater Vehicle (XLUUV) made by Anduril that was pulled out of the Strait of Hormuz, and what did the Pentagon say it was?",
+  "answer": "Iranian forces recovered the Anduril XLUUV from Strait of Hormuz waters in early September; the Pentagon called it a malfunctioning older device with no classified equipment.",
+  "anchor": "Extra Large Uncrewed Underwater Vehicle (XLUUV)",
+  "source_article": "83e998ced5bca76b",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss10",
+  "split": "screen",
+  "need": "screening",
+  "query": "What has been reported about Hamdullah Fitrat, the Afghan deputy government spokesman, and what statements has he made?",
+  "answer": "Afghan deputy government spokesman Hamdullah Fitrat said initial findings pointed to \"negligence and carelessness\" at a mining explosives depot near a school.",
+  "anchor": "Hamdullah Fitrat",
+  "source_article": "1eb8d221fffcf519",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss11",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about the Liebieghaus in Frankfurt, such as its departments, staff, or exhibitions?",
+  "answer": "Liebieghaus is Frankfurt's sculpture collection; Vinzenz Brinkmann heads its Antiquities and Asia department, and it hosts an exhibition running through July 25, 2027.",
+  "anchor": "Liebieghaus",
+  "source_article": "4f23b2ccbfc44268",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss12",
+  "split": "screen",
+  "need": "screening",
+  "query": "What legal action has been reported against the wearables company Oura, and what did it allege?",
+  "answer": "Oura was sued in August for allegedly inaccurate sleep-stage tracking; the company disputes the claim.",
+  "anchor": "Oura",
+  "source_article": "1a4c4f3b08cb65ee",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss13",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about the defence firm Babcock, such as contracts it has won or jobs it is creating?",
+  "answer": "Babcock, a defence firm, was awarded a five-year, £8bn contract to upgrade the UK's nuclear submarine fleet, creating 3,000 jobs.",
+  "anchor": "Babcock",
+  "source_article": "ac3a5fab61ed5def",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss14",
+  "split": "screen",
+  "need": "screening",
+  "query": "What has the European Centre for Medium-Range Weather Forecast (ECMWF) been reported as saying?",
+  "answer": "ECMWF principal scientists Tim Stockdale and Frederic Vitart said it is the earliest stratospheric vortex disruption ever observed.",
+  "anchor": "European Centre for Medium-Range Weather Forecast (ECMWF)",
+  "source_article": "6a28f0640609985b",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss15",
+  "split": "screen",
+  "need": "screening",
+  "query": "What has been reported about Fatih Birol recently, and what did he say?",
+  "answer": "Fatih Birol, head of the IEA, told the BBC \"We are not entering the age of electricity, we have arrived at the age of electricity,\" and said energy security and climate policies are now closely aligned.",
+  "anchor": "Fatih Birol",
+  "source_article": "56073dcdb712a959",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss16",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about the literary agent Felicity Blunt at Curtis Brown?",
+  "answer": "Felicity Blunt, at Curtis Brown, is Jilly Cooper's agent; she has not issued public comments addressing the plagiarism allegations.",
+  "anchor": "Felicity Blunt",
+  "source_article": "1d9d5d6cbe77917b",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss17",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is the Oshimaland website, and what does it list and report?",
+  "answer": "Crowdsourced website listing Japanese 'jiko bukken' stigmatised properties with details of the events; launched 2005 in Tokyo, expanded nationally and internationally by 2011.",
+  "anchor": "Oshimaland",
+  "source_article": "c1593be0274c09c7",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss18",
+  "split": "screen",
+  "need": "screening",
+  "query": "What has been reported about the Ayrshire Athletics Arena recently?",
+  "answer": "It was closed on Monday and its events and activities were cancelled, during flooding near the Queen's Drive Retail Park in Kilmarnock.",
+  "anchor": "Ayrshire Athletics Arena",
+  "source_article": "60e29e0a332cc77d",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss19",
+  "split": "screen",
+  "need": "screening",
+  "query": "What does the German non-profit Safe Sport do, and what kind of support does it give people?",
+  "answer": "Safe Sport is a German non-profit giving independent support to people affected by sexual, physical or psychological violence in amateur and professional sport.",
+  "anchor": "Safe Sport",
+  "source_article": "84aba926a54f3d83",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-ss20",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about the Missouri Higher Education Loan Authority (MOHELA)?",
+  "answer": "MOHELA was the loan servicer of Nicholas Yund, who saw his PSLF count drop; it cited a technical problem but gave no explanation, and referred CNBC's questions to the Education Department.",
+  "anchor": "Missouri Higher Education Loan Authority",
+  "source_article": "38f857f16efb0fdb",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs01",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about the bacterium Microbacterium saccharophilum, including where it was first identified?",
+  "answer": "Microbacterium saccharophilum is a bacterium species first identified at a sugar refinery in Japan in 2013; it was found in the study's samples.",
+  "anchor": "Microbacterium saccharophilum",
+  "source_article": "0d1ff511f0b95e36",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs02",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about Mohamed Adow, the Kenyan campaigner who heads Power Shift Africa?",
+  "answer": "Adow accused Europe of rejecting a flawed deal while refusing to acknowledge its own responsibility for the failure on finance.",
+  "anchor": "Mohamed Adow",
+  "source_article": "8f563a592b438312",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs03",
+  "split": "bench",
+  "need": "screening",
+  "query": "What does the company Humyn Labs do, and who is its founder?",
+  "answer": "Humyn Labs collects and processes human-generated data; its founder is Manish Agarwal.",
+  "anchor": "Humyn Labs",
+  "source_article": "8a6c148ab8a7425f",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs04",
+  "split": "bench",
+  "need": "screening",
+  "query": "What does this article report about PricewaterhouseCoopers, and how is it connected to the people featured?",
+  "answer": "Rachel James, a Loughborough graduate, had worked for PricewaterhouseCoopers in the UK before moving to Sydney.",
+  "anchor": "PricewaterhouseCoopers",
+  "source_article": "caef90e446db99fd",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs05",
+  "split": "bench",
+  "need": "screening",
+  "query": "What votes did Restore Britain get in the recent Birmingham-area council by-election results?",
+  "answer": "Restore Britain's candidate Michael John Craven received 360 votes in the listed by-election results.",
+  "anchor": "Restore Britain",
+  "source_article": "d4203e4b48076f57",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs06",
+  "split": "bench",
+  "need": "screening",
+  "query": "What has the environmental group Urgewald reported about oil and gas companies and new reserves?",
+  "answer": "Urgewald's database shows most oil and gas companies worldwide, including QatarEnergy, Saudi Aramco and Gazprom, are exploring or developing new reserves.",
+  "anchor": "Urgewald",
+  "source_article": "1f05ab68dfcbd3a4",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs07",
+  "split": "bench",
+  "need": "screening",
+  "query": "What has been reported about Maina Talia, the Tuvalu minister, and what did she or he say about the TAFF initiative?",
+  "answer": "Tuvalu's climate minister said TAFF is moving beyond debating whether fossil fuels are mentioned in texts, toward creating detailed plans for global transformation.",
+  "anchor": "Maina Talia",
+  "source_article": "d912dc284aaa78d4",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs08",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about the lobbying firm Global Counsel in recent UK press coverage?",
+  "answer": "Global Counsel is a lobbying firm; Peter Mandelson still held shares in it while serving as UK ambassador to the US, and he tried to arrange a meeting involving it.",
+  "anchor": "Global Counsel",
+  "source_article": "995555a73e27484c",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs09",
+  "split": "bench",
+  "need": "screening",
+  "query": "What new position has Carsten Breuer been elected to, and when does he take it up?",
+  "answer": "Carsten Breuer was voted in as new chair of the NATO Military Committee and will move to NATO headquarters in Brussels mid-next year.",
+  "anchor": "Carsten Breuer",
+  "source_article": "1abf02560b4b349b",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs10",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about the company Misù in recent English-language press?",
+  "answer": "Misù served 12 tiramisu flavours at Manchester and Leeds Christmas Markets and went viral on TikTok; co-founder is Aleem Bani.",
+  "anchor": "Misù",
+  "source_article": "2fdd4b52018a31c6",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs11",
+  "split": "bench",
+  "need": "screening",
+  "query": "What has the fare-tracking platform Hopper said about holiday airfares and why they have risen?",
+  "answer": "Hopper says Thanksgiving and Christmas airfares have reached 10-year highs, attributed to months of elevated jet fuel costs from the Iran conflict.",
+  "anchor": "Hopper",
+  "source_article": "f66d3236f476a8d7",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs12",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about Doncaster-Sheffield Airport in relation to future funding decisions by regional mayors and the chancellor?",
+  "answer": "Sources say projects such as Doncaster-Sheffield Airport, which Healey backed, could later get financial approval directly from mayors, without a separate sign-off from the chancellor.",
+  "anchor": "Doncaster-Sheffield Airport",
+  "source_article": "b2771b84f0a3ba8f",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs13",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about Kyran Smith, including any prison sentence and the case it relates to?",
+  "answer": "Kyran Smith was jailed for seven-and-a-half years for the December 2022 sexual assault at a Travelodge hotel in Maidenhead.",
+  "anchor": "Kyran Smith",
+  "source_article": "6fa0d7605dcb7353",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs14",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is the Canadian Cancer Trials Group reported to have done in recent cancer research?",
+  "answer": "It led the CHALLENGE trial, a 2025 study of colon cancer patients that began enrolling in 2009.",
+  "anchor": "Canadian Cancer Trials Group",
+  "source_article": "6184ce6c4193d014",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs15",
+  "split": "bench",
+  "need": "screening",
+  "query": "What has been reported about the London-based company Greenjets?",
+  "answer": "Greenjets, a London-based firm, claims its propulsion system cuts drone noise by at least two thirds, enclosing spinning blades in a pod.",
+  "anchor": "Greenjets",
+  "source_article": "9d0ad16dc2e41c3a",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs16",
+  "split": "bench",
+  "need": "screening",
+  "query": "What has been reported about Joshua Kerry, including any criminal charges and upcoming court dates?",
+  "answer": "Joshua Kerry, 28, of Rotherham, was charged with murder; his trial before a High Court judge is scheduled for 8 June.",
+  "anchor": "Joshua Kerry",
+  "source_article": "b3ef16b8396d31dc",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs17",
+  "split": "bench",
+  "need": "screening",
+  "query": "What role does Christophe Gerber hold, and what has he said publicly in the press?",
+  "answer": "Christophe Gerber chairs the Swiss association GRPM, which represents defence and security companies; he expressed \"great satisfaction\" to RTS.",
+  "anchor": "Christophe Gerber",
+  "source_article": "1fc8f3581e1fb17f",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs18",
+  "split": "bench",
+  "need": "screening",
+  "query": "What has been reported about Dr Mohammed Habib, the Aberdeen surgeon?",
+  "answer": "Consultant surgeon at Aberdeen Royal Infirmary who leaked a report revealing 19 avoidable deaths among 45 liver and pancreatic surgery patients.",
+  "anchor": "Dr Mohammed Habib",
+  "source_article": "526be67366523033",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs19",
+  "split": "bench",
+  "need": "screening",
+  "query": "What has been reported about the lobbying firm Global Counsel, including its clients and what happened to the company?",
+  "answer": "Global Counsel, a lobbying firm Mandelson co-founded, advised TikTok, Palantir and GSK; it went into administration in February 2026.",
+  "anchor": "Global Counsel",
+  "source_article": "90ac1882b4c991e3",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "ne-bs20",
+  "split": "bench",
+  "need": "screening",
+  "query": "What legal trouble has NFL receiver Rashee Rice faced recently, and what sentence was he given?",
+  "answer": "Rashee Rice was ordered to serve 30 days in jail in May after violating his probation over a street-racing crash that injured several people.",
+  "anchor": "Rashee Rice",
+  "source_article": "134bad66d7bfe1a4",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ }
+]

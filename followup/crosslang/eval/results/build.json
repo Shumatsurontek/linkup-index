@@ -1,0 +1,41 @@
+{
+ "corpus": "crosslang",
+ "language": "French",
+ "feeds_failed": [],
+ "crawl": {
+  "statuses": {
+   "ok": 544,
+   "refused": 51,
+   "robots": 35
+  },
+  "requested_this_run": 630,
+  "bytes_ok": 220976085,
+  "cpu_s": 3.6263,
+  "wall_s": 65.5
+ },
+ "prune": {
+  "articles": 630,
+  "with_body": 461,
+  "words_total": 281796,
+  "words_median": 523,
+  "cpu_s": 1.9115
+ },
+ "indexes": {
+  "summary_only": {
+   "index_id": "ce3a3b6aaa8b",
+   "articles": 630,
+   "indexed_words": 34732,
+   "size_bytes": 602112,
+   "build_ms": 9.8,
+   "build_cpu_ms": 10.1
+  },
+  "plus_prose": {
+   "index_id": "8e8f6439c139",
+   "articles": 630,
+   "indexed_words": 316528,
+   "size_bytes": 4976640,
+   "build_ms": 52.7,
+   "build_cpu_ms": 54.2
+  }
+ }
+}

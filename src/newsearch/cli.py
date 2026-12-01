@@ -133,6 +133,37 @@ def _agent_bench(args: argparse.Namespace) -> None:
     print(report.agent_markdown(result))
 
 
+def _followup(args: argparse.Namespace) -> None:
+    from newsearch import agentbench, followup
+
+    try:
+        if args.step == "build":
+            for corpus in followup.CORPORA.values():
+                built = followup.build(corpus)
+                if corpus.feeds:  # the original snapshot keeps its own reindex.json
+                    followup.snapshot.write_atomic(corpus.results / "build.json", (json.dumps(built, indent=1) + "\n").encode("utf-8"))
+                print(f"{corpus.name}: " + ", ".join(f"{arm} {info['articles']} articles, {info['size_bytes'] / 1e6:.2f} MB" for arm, info in built["indexes"].items()))
+        elif args.step == "pilot":
+            # The committed pilot questions, re-scored: both rounds, the three needs then screening alone.
+            for corpus in followup.CORPORA.values():
+                for split, name in (("pilot", "pilot.json"), ("screen", "pilot-screening.json")):
+                    result = followup.pilot(corpus, split)
+                    recorded = json.loads((corpus.results / name).read_text(encoding="utf-8")) if (corpus.results / name).exists() else {}
+                    followup.snapshot.write_atomic(corpus.results / name, (json.dumps({**recorded, **result}, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))
+                    for need, found in result["summary"].items():
+                        if found["questions"] and need != "body":
+                            print(f"{corpus.name} {need}: source article found by a reworded search, " + " / ".join(f"{arm} {found[arm]['rewritten']}" for arm in followup.ARMS) + f" of {found['questions']}")
+        elif args.step == "bench":
+            decided = followup.bench()["verdict"]
+            print("the case holds" if decided["holds"] else "the case does not hold")
+            for item in decided["checks"]:
+                print(f"  {'pass' if item['passed'] else 'FAIL'}  {item['name']}: {item['detail']}")
+        else:
+            sys.exit(followup.report(check_only=args.check))
+    except agentbench.AgentUnavailable as reason:
+        sys.exit(f"newsearch followup {args.step}: {reason}")
+
+
 def _mcp(args: argparse.Namespace) -> None:
     from newsearch import mcp_server
 
@@ -193,6 +224,11 @@ def main() -> None:
     agent = commands.add_parser("agent-bench", help="CLAUDE: an agent answers every benchmark query through each index, a judge grades the answers -> eval/results/agent.json")
     agent.add_argument("--only", help="comma-separated query ids: a smoke test; the result file is marked partial")
     agent.set_defaults(run=_agent_bench)
+
+    follow = commands.add_parser("followup", help="the follow-up benchmark on other corpora (followup/PROTOCOL.md): where does a full-text index pay for itself?")
+    follow.add_argument("step", choices=["build", "pilot", "bench", "report"], help="build: NETWORK the first time; pilot and bench: CLAUDE, paid; report: rewrite followup/README.md")
+    follow.add_argument("--check", action="store_true", help="with report: exit 1 if followup/README.md is out of date, write nothing")
+    follow.set_defaults(run=_followup)
 
     mcp = commands.add_parser("mcp", help="serve the engine as MCP tools over stdio, for an agent session")
     mcp.add_argument("--index", choices=sorted(config.VARIANTS), help="lock the server to one index: only `search` and `disclose`, the index is not named (agent benchmark)")

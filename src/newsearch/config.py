@@ -4,6 +4,7 @@ Everything a reviewer needs to know about *what is being compared, and how it is
 lives here and is fixed before a benchmark runs.
 """
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -59,7 +60,9 @@ class Paths:
     def results_doc(self) -> Path: return self.root / "docs" / "results.md"
 
 
-PATHS = Paths(ROOT)
+# The corpus every command works on. NEWSEARCH_ROOT points them at another corpus with the same
+# layout: a follow-up benchmark has its own snapshot, indexes and results, apart from this one.
+PATHS = Paths(Path(os.environ.get("NEWSEARCH_ROOT") or ROOT).resolve())
 
 # Shared by every arm. Changing it is a different experiment (and different indexes).
 # porter: queries are natural language, so "tariffs" must reach "tariff".
