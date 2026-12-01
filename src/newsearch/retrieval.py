@@ -1,33 +1,22 @@
-"""The single ranking implementation. The API, the relevance benchmark and the performance
-benchmark all call `search`; nothing else builds a MATCH expression or orders results."""
+"""Stage 6: the single ranking implementation. The API, the relevance benchmark and the
+performance benchmark all call `search`; nothing else builds a MATCH expression or orders results."""
 
 import re
 import time
 from dataclasses import dataclass
+from functools import lru_cache
 
-from newsearch.config import MAX_LIMIT, MAX_OFFSET, MAX_QUERY_CHARS, MAX_QUERY_TOKENS, Variant
-from newsearch.index import Index
+from newsearch.config import MAX_LIMIT, MAX_OFFSET, MAX_QUERY_CHARS, MAX_QUERY_TOKENS, REQUEST_MIN_WORDS, Variant
+from newsearch.index import KEYWORD_SEPARATOR, Index
 
 # Letters and digits only. Whatever the user types (quotes, apostrophes, FTS5 operators,
 # column filters) is reduced to bare words before it reaches the index.
 _TOKEN = re.compile(r"[^\W_]+")
 
-# Control characters cannot appear in feed text after normalization, so they are safe markers
-# for highlight(): the API returns offsets, never markup.
+# Control characters cannot appear in normalized text, so they are safe markers for
+# highlight(): the API returns offsets, never markup.
 _MARK_OPEN, _MARK_CLOSE = "\x02", "\x03"
-
-# bm25() returns a negative number and the best match is the most negative, hence ASC.
-# `id` breaks ties so the order is total and identical for every variant.
-_SQL = """
-SELECT id, title, summary, source, published_at, url,
-       bm25(articles, ?, ?) AS score,
-       highlight(articles, 0, char(2), char(3)),
-       highlight(articles, 1, char(2), char(3))
-FROM articles
-WHERE articles MATCH ?
-ORDER BY score ASC, id ASC
-LIMIT ? OFFSET ?
-"""
+_MARKS = re.compile(f"[{_MARK_OPEN}{_MARK_CLOSE}]")
 
 
 class InvalidQuery(ValueError):
@@ -47,6 +36,9 @@ class Hit:
     # [start, end) offsets in Unicode code points of the terms that matched the query.
     title_matches: list[tuple[int, int]]
     summary_matches: list[tuple[int, int]]
+    # What the LLM wrote for this article, and whether each keyword matched the query.
+    # `matched` is always False in an arm that does not index keywords.
+    keywords: list[dict]
 
 
 @dataclass(frozen=True)
@@ -54,15 +46,63 @@ class SearchResult:
     query: str
     variant: Variant
     corpus_version: str
+    index_id: str
     retrieval_ms: float
+    # True when the query was long enough to be treated as a written request; `terms` is what was ranked on.
+    focused: bool
+    terms: list[str]
     limit: int
     offset: int
     hits: list[Hit]
 
 
+def words(text: str) -> list[str]:
+    """Lower-cased words, in order, repeats kept."""
+    return [token.lower() for token in _TOKEN.findall(text)]
+
+
 def tokenize(query: str) -> list[str]:
     """Distinct lower-cased words in first-seen order."""
-    return list(dict.fromkeys(token.lower() for token in _TOKEN.findall(query)))
+    return list(dict.fromkeys(words(query)))
+
+
+# --- written requests ---------------------------------------------------------------------------
+# An agent does not type keywords: it writes what it needs, how it wants it and what it does not
+# want. Ranked as a bag of words, "exclude celebrity gossip" pulls in celebrity gossip. For a
+# request (REQUEST_MIN_WORDS or more), the clauses that say what to leave out are dropped, and so
+# are the words of the request itself. Rules, not a model: nothing is called at query time.
+
+_CLAUSE = re.compile(r"(?<=[.!?;])\s+")
+_LEAVE_OUT = r"exclude|excluding|avoid|avoiding|ignore|ignoring|skip|omit|leave out|leaving out|do not include|don't include|no need for|not interested in"
+_EXCLUSION_CLAUSE = re.compile(rf"^\W*(?:please\s+)?(?:{_LEAVE_OUT})\b|\b(?:can|should|may) be ignored\b|\b(?:is|are) not (?:needed|wanted|required)\b", re.I)
+_EXCLUSION_TAIL = re.compile(rf",?\s*\b(?:and (?:please )?(?:{_LEAVE_OUT})|(?:,|\band|\bbut) not (?:in|on|about|the)|rather than|as opposed to|(?<=, )(?:{_LEAVE_OUT}))\b.*$", re.I | re.S)
+REQUEST_WORDS = frozenset(
+    # the vocabulary of asking
+    "i need want find search looking please provide show include focus specifically strictly solely recent latest news coverage "
+    "report reports reporting article articles story stories details information regarding about "
+    # function words: in a 70-word request they match every article and decide nothing. Kept out of
+    # this list on purpose: who, it, us, will (WHO, IT, US and Will are also names).
+    "a an and are as at be by for from in into is of on or that the their this to was were with".split()
+)
+
+
+def focus(query: str) -> str:
+    """What a written request is about: its text without the clauses that say what to exclude."""
+    kept = []
+    for clause in _CLAUSE.split(query):
+        if not _EXCLUSION_CLAUSE.search(clause):
+            kept.append(_EXCLUSION_TAIL.sub("", clause))
+    return " ".join(kept)
+
+
+def query_terms(query: str) -> tuple[list[str], bool]:
+    """The terms to rank on, and whether the query was treated as a written request."""
+    typed = tokenize(query)
+    if len(words(query)) < REQUEST_MIN_WORDS:
+        return typed, False
+    focused = [term for term in tokenize(focus(query)) if term not in REQUEST_WORDS]
+    # Focusing must never turn a request into an empty search.
+    return (focused, True) if focused else (typed, False)
 
 
 def match_expression(tokens: list[str]) -> str:
@@ -71,11 +111,30 @@ def match_expression(tokens: list[str]) -> str:
     return " OR ".join(f'"{token}"' for token in tokens)
 
 
+@lru_cache(maxsize=None)
+def _sql(columns: tuple[str, ...]) -> str:
+    """bm25() returns a negative number and the best match is the most negative, hence ASC.
+    `id` breaks ties so the order is total and identical for every arm."""
+    weights = ", ".join("?" * len(columns))
+    keywords = f"highlight(articles, {columns.index('keywords')}, char(2), char(3))" if "keywords" in columns else "keywords"
+    return f"""
+    SELECT id, source, published_at, url,
+           bm25(articles, {weights}) AS score,
+           highlight(articles, 0, char(2), char(3)),
+           highlight(articles, 1, char(2), char(3)),
+           {keywords}
+    FROM articles
+    WHERE articles MATCH ?
+    ORDER BY score ASC, id ASC
+    LIMIT ? OFFSET ?
+    """
+
+
 def _offsets(marked: str) -> tuple[str, list[tuple[int, int]]]:
     plain: list[str] = []
     spans: list[tuple[int, int]] = []
     position = 0
-    for index, chunk in enumerate(re.split(f"[{_MARK_OPEN}{_MARK_CLOSE}]", marked)):
+    for index, chunk in enumerate(_MARKS.split(marked)):
         if index % 2 == 1:
             spans.append((position, position + len(chunk)))
         plain.append(chunk)
@@ -83,7 +142,12 @@ def _offsets(marked: str) -> tuple[str, list[tuple[int, int]]]:
     return "".join(plain), spans
 
 
+def _keywords(marked: str) -> list[dict]:
+    return [{"text": _MARKS.sub("", keyword), "matched": _MARK_OPEN in keyword} for keyword in marked.split(KEYWORD_SEPARATOR) if keyword]
+
+
 def search(index: Index, query: str, variant: Variant, limit: int, offset: int = 0) -> SearchResult:
+    assert index.columns == variant.columns, f"{variant.id} needs an index over {variant.columns}, got {index.columns}"
     if len(query) > MAX_QUERY_CHARS:
         raise InvalidQuery(f"query longer than {MAX_QUERY_CHARS} characters")
     if not 1 <= limit <= MAX_LIMIT:
@@ -92,22 +156,18 @@ def search(index: Index, query: str, variant: Variant, limit: int, offset: int =
         raise InvalidQuery(f"offset must be between 0 and {MAX_OFFSET}")
 
     started = time.perf_counter_ns()
-    tokens = tokenize(query)
-    if len(tokens) > MAX_QUERY_TOKENS:
+    if len(tokenize(query)) > MAX_QUERY_TOKENS:
         raise InvalidQuery(f"query has more than {MAX_QUERY_TOKENS} distinct words")
+    tokens, focused = query_terms(query)
 
     rows = []
     if tokens:  # punctuation-only input has no searchable word: empty result, not an error
-        rows = index.conn.execute(
-            _SQL, (variant.title_weight, variant.summary_weight, match_expression(tokens), limit, offset)
-        ).fetchall()
+        rows = index.conn.execute(_sql(variant.columns), (*variant.weights, match_expression(tokens), limit, offset)).fetchall()
 
     hits = []
-    for position, (id_, _, _, source, published_at, url, score, title_marked, summary_marked) in enumerate(rows):
+    for position, (id_, source, published_at, url, score, title_marked, summary_marked, keywords_marked) in enumerate(rows):
         title, title_matches = _offsets(title_marked)
         summary, summary_matches = _offsets(summary_marked)
-        hits.append(
-            Hit(id_, offset + position + 1, title, source, published_at, url, summary, score, title_matches, summary_matches)
-        )
+        hits.append(Hit(id_, offset + position + 1, title, source, published_at, url, summary, score, title_matches, summary_matches, _keywords(keywords_marked)))
     retrieval_ms = (time.perf_counter_ns() - started) / 1e6
-    return SearchResult(query, variant, index.snapshot_id, retrieval_ms, limit, offset, hits)
+    return SearchResult(query, variant, index.snapshot_id, index.index_id, retrieval_ms, focused, tokens, limit, offset, hits)

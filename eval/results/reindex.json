@@ -1,0 +1,183 @@
+{
+ "run_at": "2026-12-01T11:31:51Z",
+ "snapshot_id": "6f1d24c647e2",
+ "wall_s": 889.812,
+ "indexer": "Rust (indexer/), one process per stage; CPU is the user + system time of that process",
+ "stages": {
+  "feeds": {
+   "articles": 795,
+   "snapshot_id": "6f1d24c647e2",
+   "sources": 12
+  },
+  "crawl": {
+   "articles": 795,
+   "by_source": {
+    "ABC News": {
+     "ok": 25
+    },
+    "Al Jazeera": {
+     "ok": 25
+    },
+    "BBC News": {
+     "ok": 202
+    },
+    "CBS News": {
+     "ok": 30
+    },
+    "CNBC": {
+     "ok": 30
+    },
+    "DW": {
+     "ok": 144
+    },
+    "France 24": {
+     "ok": 23
+    },
+    "NPR": {
+     "robots": 17
+    },
+    "Sky News": {
+     "refused": 6
+    },
+    "The Guardian": {
+     "ok": 130
+    },
+    "The New York Times": {
+     "refused": 149
+    },
+    "The Washington Post": {
+     "timeout": 14
+    }
+   },
+   "bytes_ok": 250694099,
+   "politeness": {
+    "attempts": 2,
+    "connections_per_host": 1,
+    "give_up_after_timeouts": 3,
+    "per_host_delay_s": 0.3,
+    "timeout_s": 15.0,
+    "total_timeout_s": 25.0,
+    "user_agent": "newsearch/0.3 (research crawler; honours robots.txt)"
+   },
+   "requested_this_run": 795,
+   "statuses": {
+    "ok": 609,
+    "refused": 155,
+    "robots": 17,
+    "timeout": 14
+   },
+   "wall_s": 103.512637375,
+   "cpu_s": 4.5036
+  },
+  "prune": {
+   "articles": 795,
+   "crawl_id": "c962652f351a",
+   "kept_chars": 2885136,
+   "layers": {
+    "density": 1,
+    "document": 4,
+    "semantic": 524
+   },
+   "raw_html_chars": 212530157,
+   "reduction": 0.9864248159380036,
+   "statuses": {
+    "no_content": 80,
+    "ok": 529,
+    "refused": 155,
+    "robots": 17,
+    "timeout": 14
+   },
+   "truncated": 0,
+   "wall_s": 0.185943667,
+   "with_body": 529,
+   "words_median": 838,
+   "words_total": 476848,
+   "workers": 18,
+   "cpu_s": 2.1035,
+   "cpu_ms_per_page": 3.98
+  },
+  "enrich": {
+   "articles": 795,
+   "articles_per_s": 1.0124350760137109,
+   "basis": {
+    "prose": 529,
+    "summary": 266
+   },
+   "enrichment_id": "422e79014cc7",
+   "failed": 0,
+   "failed_ids": [],
+   "generated_this_run": 795,
+   "keywords_total": 12843,
+   "model": "gemma4-e2b-q4:latest",
+   "model_digest": "5be4706d39d764a3",
+   "model_s": 3135.0865147449977,
+   "model_s_per_article": 3.943505049993708,
+   "options": {
+    "max_prose_chars": 4000,
+    "num_ctx": 4096,
+    "num_predict": 320,
+    "seed": 7,
+    "temperature": 0.0,
+    "think": false,
+    "workers": 4
+   },
+   "output_tokens": 123087,
+   "prompt_tokens": 626090,
+   "prompt_version": "kw-v2",
+   "reused_from_cache": 0,
+   "wall_s": 785.235536416,
+   "cpu_s": 0.1834,
+   "llama_cpu_s": 211.691
+  }
+ },
+ "arms": {
+  "summary_only": {
+   "available": true,
+   "index_id": "6673e8ab7208",
+   "columns": [
+    "title",
+    "summary"
+   ],
+   "articles": 795,
+   "indexed_words": 38870,
+   "size_bytes": 925696,
+   "build_ms_median": 8.85,
+   "build_cpu_ms_median": 10.6,
+   "builds_timed": 5,
+   "indexing_s": 0.009
+  },
+  "plus_prose": {
+   "available": true,
+   "index_id": "16cb6ed8e735",
+   "columns": [
+    "title",
+    "summary",
+    "body"
+   ],
+   "articles": 795,
+   "indexed_words": 515718,
+   "size_bytes": 7401472,
+   "build_ms_median": 71.96,
+   "build_cpu_ms_median": 72.6,
+   "builds_timed": 5,
+   "indexing_s": 103.771
+  },
+  "plus_keywords": {
+   "available": true,
+   "index_id": "c52645470b43",
+   "columns": [
+    "title",
+    "summary",
+    "keywords"
+   ],
+   "articles": 795,
+   "indexed_words": 76544,
+   "size_bytes": 1044480,
+   "build_ms_median": 11.51,
+   "build_cpu_ms_median": 13.3,
+   "builds_timed": 5,
+   "indexing_s": 888.946
+  }
+ },
+ "note": "indexing_s = wall seconds of the stages only this arm needs, plus its index build. A cached stage costs almost nothing on a re-run: read the stage's own counters to see what was reused."
+}

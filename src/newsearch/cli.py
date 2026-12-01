@@ -6,25 +6,58 @@ import sys
 
 from newsearch import config
 
+PATHS = config.PATHS
+
 
 def _ingest(_: argparse.Namespace) -> None:
-    from newsearch import index, ingest
+    from newsearch import ingest
 
-    report = ingest.refresh(config.ARTICLES_PATH, config.MANIFEST_PATH)
+    report = ingest.refresh(PATHS.articles, PATHS.manifest)
     failed = [f["key"] for f in report["feeds"] if f["error"]]
-    index.ensure(config.ARTICLES_PATH, config.INDEX_DIR)
     print(f"snapshot {report['snapshot_id']}: {report['article_count']} articles (+{report['added']})")
     print(f"sources: {report['sources']}")
+    print("the corpus changed: run `newsearch reindex`, then `eval` and `bench`")
     if failed:
         print(f"feeds that failed this run: {failed}", file=sys.stderr)
+
+
+def _crawl(_: argparse.Namespace) -> None:
+    from newsearch import indexer
+
+    fetched = indexer.crawl(PATHS)
+    pruned = indexer.prune(PATHS)
+    print(f"crawl: {fetched['statuses']} in {fetched['wall_s']:.1f} s ({fetched['requested_this_run']} requested this run)")
+    print(f"prune: {pruned['with_body']} of {pruned['articles']} articles have prose, {pruned['cpu_ms_per_page']} ms CPU per page, layers {pruned['layers']}")
+
+
+def _enrich(_: argparse.Namespace) -> None:
+    from newsearch import indexer
+
+    report = indexer.enrich(PATHS)
+    print(f"enrich {report['enrichment_id']}: {report['generated_this_run']} generated, {report['reused_from_cache']} reused, {report['failed']} failed "
+          f"with {report['model']} ({report['prompt_version']}) in {report['wall_s']:.1f} s")
 
 
 def _index(_: argparse.Namespace) -> None:
     from newsearch import index
 
-    info = index.build(config.ARTICLES_PATH, config.INDEX_DIR)
-    index.ensure(config.ARTICLES_PATH, config.INDEX_DIR)
-    print(f"index {info.path.name}: {info.article_count} articles, {info.size_bytes} bytes, {info.build_seconds * 1000:.1f} ms")
+    keep = set()
+    for variant_id in config.EXPERIMENT:
+        variant = config.VARIANTS[variant_id]
+        try:
+            info = index.build(PATHS, variant.columns)
+        except index.ArmUnavailable as reason:
+            print(f"{variant_id}: unavailable, {reason}")
+            continue
+        keep.add(info.index_id)
+        print(f"{variant_id}: {info.path.name}, {info.article_count} articles, {info.indexed_words} words indexed, {info.size_bytes} bytes, {info.build_seconds * 1000:.1f} ms")
+    index.remove_stale(PATHS, keep)
+
+
+def _reindex(args: argparse.Namespace) -> None:
+    from newsearch import pipeline, report
+
+    print(report.pipeline_markdown(pipeline.reindex(PATHS, network=not args.offline)))
 
 
 def _serve(args: argparse.Namespace) -> None:
@@ -39,19 +72,18 @@ def _serve(args: argparse.Namespace) -> None:
 def _search(args: argparse.Namespace) -> None:
     from newsearch import index, retrieval
 
-    snapshot_id = index.ensure(config.ARTICLES_PATH, config.INDEX_DIR)
-    result = retrieval.search(
-        index.open_index(config.INDEX_DIR, snapshot_id), args.query, config.VARIANTS[args.variant], args.limit
-    )
-    print(f"{result.variant.id} @ {result.corpus_version} in {result.retrieval_ms:.2f} ms")
+    variant = config.VARIANTS[args.variant]
+    result = retrieval.search(index.open_arm(PATHS, variant.columns), args.query, variant, args.limit)
+    print(f"{result.variant.id} @ {result.corpus_version} (index {result.index_id}) in {result.retrieval_ms:.2f} ms")
     for hit in result.hits:
-        print(f"{hit.rank}. [{hit.score:.3f}] {hit.title} ({hit.source}, {hit.id})")
+        matched = [k["text"] for k in hit.keywords if k["matched"]]
+        print(f"{hit.rank}. [{hit.score:.3f}] {hit.title} ({hit.source}, {hit.id})" + (f"  keywords matched: {matched}" if matched else ""))
 
 
 def _pending(_: argparse.Namespace) -> None:
     from newsearch import evaluation
 
-    for pair in evaluation.pending():
+    for pair in evaluation.pending(PATHS):
         print(json.dumps(pair, ensure_ascii=False))
 
 
@@ -65,40 +97,50 @@ def _judge(args: argparse.Namespace) -> None:
         if not (args.query_id and args.article_id and args.label):
             sys.exit("usage: newsearch judge QUERY_ID ARTICLE_ID {relevant,not_relevant} [--note TEXT]")
         rows = [{"query_id": args.query_id, "article_id": args.article_id, "label": args.label, "note": args.note}]
-    written, kept = evaluation.record(rows, judge=args.judge)
+    written, kept = evaluation.record(rows, args.judge, PATHS.judgments)
     print(f"{written} judgment(s) written as '{args.judge}', {kept} human judgment(s) left untouched")
 
 
 def _eval(_: argparse.Namespace) -> None:
     from newsearch import evaluation, report
 
-    result = evaluation.run()
-    print(report.quality_markdown(result))
+    print(report.quality_markdown(evaluation.run(PATHS)))
 
 
 def _bench(_: argparse.Namespace) -> None:
     from newsearch import perf, report
 
-    print(report.perf_markdown(perf.run()))
+    print(report.perf_markdown(perf.run(PATHS)))
+
+
+def _mcp(_: argparse.Namespace) -> None:
+    from newsearch import mcp_server
+
+    mcp_server.main()
 
 
 def _report(args: argparse.Namespace) -> None:
     from newsearch import report
 
-    sys.exit(report.sync_readme(check=args.check))
+    sys.exit(report.sync_readme(PATHS, check=args.check))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="newsearch", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
 
-    serve = commands.add_parser("serve", help="run the app on the shipped snapshot (builds the index if missing)")
+    serve = commands.add_parser("serve", help="run the app on the shipped snapshot (builds missing indexes)")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
     serve.set_defaults(run=_serve)
 
-    commands.add_parser("ingest", help="NETWORK: refresh the snapshot from the feeds, then rebuild the index").set_defaults(run=_ingest)
-    commands.add_parser("index", help="rebuild the index from the local snapshot").set_defaults(run=_index)
+    commands.add_parser("ingest", help="NETWORK: refresh the snapshot from the RSS feeds").set_defaults(run=_ingest)
+    commands.add_parser("crawl", help="NETWORK: fetch article pages (polite, resumable) and extract their prose").set_defaults(run=_crawl)
+    commands.add_parser("enrich", help="OLLAMA: have the small LLM write keywords for each article (cached)").set_defaults(run=_enrich)
+    commands.add_parser("index", help="rebuild one index per arm from local inputs").set_defaults(run=_index)
+    reindex = commands.add_parser("reindex", help="crawl, prune, enrich and index, with per-stage timings -> eval/results/reindex.json")
+    reindex.add_argument("--offline", action="store_true", help="skip the crawl requests and reuse the page cache")
+    reindex.set_defaults(run=_reindex)
 
     search = commands.add_parser("search", help="run one query from the terminal")
     search.add_argument("query")
@@ -120,12 +162,20 @@ def main() -> None:
     commands.add_parser("eval", help="run the relevance benchmark and write eval/results/quality.json").set_defaults(run=_eval)
     commands.add_parser("bench", help="run the performance benchmark and write eval/results/perf*.json").set_defaults(run=_bench)
 
+    commands.add_parser("mcp", help="serve the engine as MCP tools over stdio, for an agent session").set_defaults(run=_mcp)
+
     report = commands.add_parser("report", help="regenerate the README results section from the result files")
     report.add_argument("--check", action="store_true", help="exit 1 if the README is out of date, write nothing")
     report.set_defaults(run=_report)
 
     args = parser.parse_args()
-    args.run(args)
+    from newsearch.index import ArmUnavailable
+
+    try:
+        args.run(args)
+    except ArmUnavailable as reason:
+        # An operating condition, not a bug: say what is missing and how to get it.
+        sys.exit(f"newsearch {args.command}: an arm of the experiment cannot be built here. {reason}")
 
 
 if __name__ == "__main__":

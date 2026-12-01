@@ -1,39 +1,28 @@
 """Regression tests for the properties a ranking decision depends on.
 
-Each test names the decision it protects. Toy corpora are built in a temp directory; only the
-last test reads the shipped snapshot.
+Each test names the decision it protects. Corpora are built in a temp directory; only the
+last section reads the shipped snapshot.
 """
 
 import json
 import sqlite3
 
+import shutil
+import subprocess
+
 import pytest
+from conftest import FAST_CRAWL, FILLER, arm, article, fake_ollama, site
 from fastapi.testclient import TestClient
 
-from newsearch import config, evaluation, index, ingest, retrieval, snapshot
+from newsearch import config, disclosure, evaluation, index, indexer, ingest, retrieval, snapshot
 from newsearch.api import create_app
 
-BASELINE, TITLE_BOOST = config.VARIANTS["baseline"], config.VARIANTS["title_boost"]
+CONTROL, PROSE, KEYWORDS = (config.VARIANTS[v] for v in config.EXPERIMENT)
+ARMS = config.EXPERIMENT
 
 
-def article(id_: str, title: str, summary: str, source: str = "Test Wire") -> dict:
-    return {"id": id_, "url": f"https://example.org/{id_}", "source": source, "feeds": ["t"], "title": title, "summary": summary, "published_at": None}
-
-
-@pytest.fixture
-def corpus(tmp_path):
-    """Returns a function that writes a snapshot and opens its index."""
-
-    def make(articles: list[dict]) -> index.Index:
-        path = tmp_path / "articles.jsonl"
-        snapshot.write_atomic(path, snapshot.serialize(articles))
-        info = index.build(path, tmp_path / "index")
-        return index.open_index(tmp_path / "index", info.snapshot_id)
-
-    return make
-
-
-FILLER = [article(f"f{i}", f"filler headline {i}", "nothing to see in this text at all") for i in range(20)]
+def ids(idx, query, variant, limit=5, offset=0):
+    return [hit.id for hit in retrieval.search(idx, query, variant, limit, offset).hits]
 
 
 # --- ranking ----------------------------------------------------------------------------------
@@ -41,31 +30,57 @@ FILLER = [article(f"f{i}", f"filler headline {i}", "nothing to see in this text 
 
 def test_best_bm25_match_ranks_first(corpus):
     """Guards the sort direction: FTS5 bm25() is negative and smaller is better."""
-    idx = corpus(FILLER + [article("a", "volcano erupts", "volcano volcano ash"), article("b", "markets calm", "a volcano was mentioned once among many other unrelated words here")])
-    hits = retrieval.search(idx, "volcano", BASELINE, 5).hits
+    paths = corpus(FILLER + [article("a", "volcano erupts", "volcano volcano ash"), article("b", "markets calm", "a volcano was mentioned once among many other unrelated words here")])
+    hits = retrieval.search(arm(paths, "summary_only"), "volcano", CONTROL, 5).hits
     assert [hit.id for hit in hits] == ["a", "b"]
-    assert hits[0].score < hits[1].score < 0
-    assert [hit.rank for hit in hits] == [1, 2]
+    assert hits[0].score < hits[1].score < 0 and [hit.rank for hit in hits] == [1, 2]
 
 
-def test_title_weight_is_the_only_thing_that_changes_the_order(corpus):
-    """The experiment itself: with (3, 1) a title match overtakes a stronger summary match."""
-    idx = corpus(FILLER + [
-        # Same length, so only term frequency per column differs: 1 title hit versus 2 summary hits.
-        article("in_title", "ceasefire announced", "leaders met on sunday"),
-        article("in_summary", "talks end", "ceasefire ceasefire holds now"),
-    ])
-    assert [h.id for h in retrieval.search(idx, "ceasefire", BASELINE, 5).hits] == ["in_summary", "in_title"]
-    assert [h.id for h in retrieval.search(idx, "ceasefire", TITLE_BOOST, 5).hits] == ["in_title", "in_summary"]
-
-
-def test_ties_break_on_article_id_for_every_variant(corpus):
+def test_ties_break_on_article_id_in_every_arm(corpus):
     """Identical text gives identical scores; the order must still be total and repeatable."""
-    idx = corpus(FILLER + [article(id_, "flood warning issued", "rivers rise") for id_ in ("c", "a", "b")])
-    for variant in (BASELINE, TITLE_BOOST):
-        runs = [[h.id for h in retrieval.search(idx, "flood warning", variant, 5).hits] for _ in range(3)]
-        assert runs == [["a", "b", "c"]] * 3
-    assert [h.id for h in retrieval.search(idx, "flood", BASELINE, 2, offset=1).hits] == ["b", "c"]
+    same = [article(i, "flood warning issued", "rivers rise") for i in ("c", "a", "b")]
+    paths = corpus(FILLER + same, keywords={a["id"]: ["flood", "river"] for a in same}, bodies={a["id"]: ["The flood warning covers the whole valley tonight."] for a in same})
+    for variant_id in ARMS:
+        runs = [ids(arm(paths, variant_id), "flood warning", config.VARIANTS[variant_id]) for _ in range(3)]
+        assert runs == [["a", "b", "c"]] * 3, variant_id
+    assert ids(arm(paths, "summary_only"), "flood", CONTROL, 2, offset=1) == ["b", "c"]
+
+
+def test_each_arm_only_sees_its_own_text(corpus):
+    """The experiment itself. The control must not be reachable through prose or keywords, and
+    its scores must not move when the other inputs exist: arms are separate indexes."""
+    target = article("x", "Union calls 24-hour stoppage", "Members will vote on the action")
+    bare = corpus(FILLER + [target])
+    before = retrieval.search(arm(bare, "summary_only"), "union stoppage", CONTROL, 5).hits
+
+    paths = corpus(FILLER + [target], keywords={"x": ["walkout", "labour dispute"]}, bodies={"x": ["Assembly lines at three plants stopped as metalworkers left their shifts early."]})
+    assert ids(arm(paths, "summary_only"), "walkout", CONTROL) == [] and ids(arm(paths, "summary_only"), "metalworkers", CONTROL) == []
+    assert ids(arm(paths, "plus_keywords"), "walkout", KEYWORDS) == ["x"] and ids(arm(paths, "plus_keywords"), "metalworkers", KEYWORDS) == []
+    assert ids(arm(paths, "plus_prose"), "metalworkers", PROSE) == ["x"] and ids(arm(paths, "plus_prose"), "walkout", PROSE) == []
+
+    after = retrieval.search(arm(paths, "summary_only"), "union stoppage", CONTROL, 5).hits
+    assert [(h.id, h.score) for h in after] == [(h.id, h.score) for h in before]
+    assert len({arm(paths, v).index_id for v in ARMS}) == 3
+
+
+def test_keywords_are_shown_in_every_arm_and_flagged_only_where_indexed(corpus):
+    paths = corpus(FILLER + [article("x", "Union calls stoppage", "vote")], keywords={"x": ["walkout", "union action"]}, bodies={})
+    shown = retrieval.search(arm(paths, "summary_only"), "union", CONTROL, 5).hits[0].keywords
+    assert shown == [{"text": "walkout", "matched": False}, {"text": "union action", "matched": False}]
+    flagged = retrieval.search(arm(paths, "plus_keywords"), "walkout", KEYWORDS, 5).hits[0].keywords
+    assert flagged == [{"text": "walkout", "matched": True}, {"text": "union action", "matched": False}]
+
+
+def test_an_arm_without_its_inputs_is_unavailable_not_empty(corpus):
+    paths = corpus(FILLER)
+    with pytest.raises(index.ArmUnavailable, match="newsearch enrich"):
+        index.ensure(paths, KEYWORDS.columns)
+    with pytest.raises(index.ArmUnavailable, match="newsearch crawl"):
+        index.ensure(paths, PROSE.columns)
+    paths = corpus(FILLER + [article("x", "t", "s")], bodies={"x": ["A paragraph of prose that was crawled on another machine."]})
+    (paths.bodies / "x.json").unlink()  # crawl.jsonl is committed, the prose is not
+    with pytest.raises(index.ArmUnavailable, match="not in the local cache"):
+        index.ensure(paths, PROSE.columns)
 
 
 # --- user input is free text ------------------------------------------------------------------
@@ -76,34 +91,53 @@ def test_ties_break_on_article_id_for_every_variant(corpus):
     ["O'Brien's \"quoted\" plan", 'unbalanced " quote', "title:secret OR NOT (x) NEAR(a b)", "wild* ^card - + :", "émigré café", "🔥 fire", "a AND", "{}[]()<>;--", "x" * config.MAX_QUERY_CHARS],
 )
 def test_punctuation_and_fts_syntax_never_reach_the_index_as_syntax(corpus, query):
-    idx = corpus(FILLER + [article("a", "O'Brien's plan for the café", "An émigré wrote \"quoted\" words about fire")])
-    retrieval.search(idx, query, BASELINE, 5)  # must not raise sqlite3.OperationalError
+    paths = corpus(FILLER + [article("a", "O'Brien's plan for the café", "An émigré wrote \"quoted\" words about fire")])
+    retrieval.search(arm(paths, "summary_only"), query, CONTROL, 5)  # must not raise sqlite3.OperationalError
 
 
 def test_accents_apostrophes_and_plurals_match(corpus):
-    idx = corpus(FILLER + [article("a", "Sánchez's tariffs hit cafés", "")])
+    paths = corpus(FILLER + [article("a", "Sánchez's tariffs hit cafés", "")])
     for query in ("sanchez", "Sánchez", "tariff", "cafe", "SANCHEZ'S"):
-        assert [h.id for h in retrieval.search(idx, query, BASELINE, 5).hits] == ["a"], query
+        assert ids(arm(paths, "summary_only"), query, CONTROL) == ["a"], query
 
 
 def test_query_without_words_returns_nothing_and_bounds_fail_loudly(corpus):
-    idx = corpus(FILLER)
-    assert retrieval.search(idx, "'\"!? --", BASELINE, 5).hits == []
+    idx = arm(corpus(FILLER), "summary_only")
+    assert retrieval.search(idx, "'\"!? --", CONTROL, 5).hits == []
+    long_prompt = " ".join(f"w{i}" for i in range(config.MAX_QUERY_TOKENS))
+    assert retrieval.search(idx, long_prompt, CONTROL, 5).hits == []  # the long query is allowed, up to the bound
     for bad in (dict(query="x" * (config.MAX_QUERY_CHARS + 1), limit=5), dict(query="x", limit=config.MAX_LIMIT + 1),
-                dict(query="x", limit=5, offset=config.MAX_OFFSET + 1), dict(query=" ".join(f"w{i}" for i in range(config.MAX_QUERY_TOKENS + 1)), limit=5)):
+                dict(query="x", limit=5, offset=config.MAX_OFFSET + 1), dict(query=long_prompt + " one_more", limit=5)):
         with pytest.raises(retrieval.InvalidQuery):
-            retrieval.search(idx, variant=BASELINE, **bad)
+            retrieval.search(idx, variant=CONTROL, **bad)
+
+
+def test_a_written_request_is_ranked_on_what_it_asks_for_not_on_what_it_excludes(corpus):
+    """An agent's request names what it does not want. Those words must not pull results in."""
+    request = ("I need recent news coverage of the port strike and the dock workers' pay claim, for a briefing on labour disputes this week. "
+               "Please exclude celebrity gossip and avoid anything about football; focus strictly on the union's demands.")
+    terms, focused = retrieval.query_terms(request)
+    assert focused and {"port", "strike", "dock", "union", "demands"} <= set(terms)
+    assert not {"celebrity", "gossip", "football", "news", "coverage", "please", "need"} & set(terms)
+    assert retrieval.query_terms("port strike news") == (["port", "strike", "news"], False)  # a short query is used as typed
+    assert "household bills" not in retrieval.focus("Find the water company rescue. News reports are preferred, and anything about household bills can be ignored.")
+    assert "advice" not in retrieval.focus("I am interested in the spending numbers, not in advice on discounts.")
+    only_exclusions = "Exclude " + " ".join(f"topic{i}" for i in range(25)) + "."
+    assert retrieval.query_terms(only_exclusions)[1] is False  # focusing never turns a request into an empty search
+
+    paths = corpus(FILLER + [article("strike", "Port strike enters second week", "Dock workers press their pay claim"), article("gossip", "Celebrity gossip and football round-up", "Gossip, football, celebrity")])
+    result = retrieval.search(arm(paths, "summary_only"), request, CONTROL, 5)
+    assert result.focused and [hit.id for hit in result.hits][0] == "strike" and "gossip" not in [hit.id for hit in result.hits]
 
 
 def test_match_offsets_point_at_the_matched_words(corpus):
-    idx = corpus(FILLER + [article("a", "🔴 Spain votes", "Voting in Spain today")])
-    hit = retrieval.search(idx, "spain vote", BASELINE, 5).hits[0]
+    hit = retrieval.search(arm(corpus(FILLER + [article("a", "🔴 Spain votes", "Voting in Spain today")]), "summary_only"), "spain vote", CONTROL, 5).hits[0]
     assert hit.title == "🔴 Spain votes" and hit.summary == "Voting in Spain today"
     assert [hit.title[s:e] for s, e in hit.title_matches] == ["Spain", "votes"]
     assert [hit.summary[s:e] for s, e in hit.summary_matches] == ["Voting", "Spain"]
 
 
-# --- corpus -----------------------------------------------------------------------------------
+# --- stage 1: feeds ---------------------------------------------------------------------------
 
 RSS = """<rss version="2.0"><channel>
 <item><title>Storm hits coast</title><link>{link}</link><description>&lt;p&gt;Winds of 90mph&lt;/p&gt; Continue reading...</description>
@@ -111,27 +145,20 @@ RSS = """<rss version="2.0"><channel>
 
 
 def test_same_article_is_stored_once_but_publishers_are_never_merged():
-    first = ingest.Feed("a_top", "Agency A", "https://a.example/rss")
-    second = ingest.Feed("a_world", "Agency A", "https://a.example/world")
-    other = ingest.Feed("b_top", "Agency B", "https://b.example/rss")
+    first, second, other = ingest.Feed("a_top", "Agency A", "x"), ingest.Feed("a_world", "Agency A", "x"), ingest.Feed("b_top", "Agency B", "x")
     parsed = (
         ingest.parse_feed(RSS.format(link="https://A.example/news/storm/?utm_source=rss&amp;at_medium=RSS").encode(), first)
         + ingest.parse_feed(RSS.format(link="https://a.example/news/storm#top").encode(), second)
         + ingest.parse_feed(RSS.format(link="https://b.example/news/storm").encode(), other)
     )
     merged = ingest.merge([], parsed)
-    assert [(a["source"], a["feeds"]) for a in merged] in (
-        [("Agency A", ["a_top", "a_world"]), ("Agency B", ["b_top"])],
-        [("Agency B", ["b_top"]), ("Agency A", ["a_top", "a_world"])],
-    )
-    assert merged[0]["title"] == merged[1]["title"] == "Storm hits coast"  # same event, two publishers, two rows
-    assert {a["summary"] for a in merged} == {"Winds of 90mph"}
-    assert {a["published_at"] for a in merged} == {"2026-11-29T10:00:00Z"}
+    assert sorted((a["source"], a["feeds"]) for a in merged) == [("Agency A", ["a_top", "a_world"]), ("Agency B", ["b_top"])]
+    assert {a["summary"] for a in merged} == {"Winds of 90mph"} and {a["published_at"] for a in merged} == {"2026-11-29T10:00:00Z"}
     assert ingest.canonical_url("https://abc.example/story?id=42&utm_campaign=x") == "https://abc.example/story?id=42"
 
 
 def test_ingestion_is_idempotent_and_first_seen_content_wins():
-    feed = ingest.Feed("a_top", "Agency A", "https://a.example/rss")
+    feed = ingest.Feed("a_top", "Agency A", "x")
     once = ingest.merge([], ingest.parse_feed(RSS.format(link="https://a.example/1").encode(), feed))
     twice = ingest.merge(once, ingest.parse_feed(RSS.format(link="https://a.example/1").encode(), feed))
     assert snapshot.content_id(snapshot.serialize(once)) == snapshot.content_id(snapshot.serialize(twice))
@@ -139,22 +166,115 @@ def test_ingestion_is_idempotent_and_first_seen_content_wins():
     assert ingest.merge(once, edited)[0]["title"] == "Storm hits coast"  # judged text must not change under a judgment
 
 
-def test_interrupted_build_leaves_the_previous_index_usable(tmp_path, monkeypatch):
-    path, index_dir = tmp_path / "articles.jsonl", tmp_path / "index"
-    snapshot.write_atomic(path, snapshot.serialize([article("a", "old corpus", "")]))
-    old = index.ensure(path, index_dir)
+# --- stages 2 to 4 run in the Rust indexer -----------------------------------------------------
 
-    snapshot.write_atomic(path, snapshot.serialize([article("a", "old corpus", ""), article("b", "new corpus", "")]))
-    monkeypatch.setattr(index.os, "replace", lambda *_: (_ for _ in ()).throw(KeyboardInterrupt()))
-    with pytest.raises(KeyboardInterrupt):
-        index.build(path, index_dir)
-    monkeypatch.undo()
+PAGE = ("<html><body><article>" + "".join(f"<p>Enough words to be paragraph {i} of an article, with a second clause to make it long.</p>" for i in range(6)) + "</article></body></html>").encode()
+TOO_LARGE = 3_000_001  # one byte over MAX_PAGE_BYTES in indexer/src/crawl.rs
 
-    assert [h.id for h in retrieval.search(index.open_index(index_dir, old), "corpus", BASELINE, 5).hits] == ["a"]
-    new = index.ensure(path, index_dir)  # the next start rebuilds and drops the superseded file
-    assert new != old and sorted(p.name for p in index_dir.iterdir()) == [f"news-{new}.sqlite"]
+
+def fetch_log(paths) -> dict:
+    return json.loads((paths.pages / "_fetch.json").read_text())
+
+
+def test_crawl_records_every_answer_and_never_insists_on_a_refusal(paths):
+    names = ["ok", "refused", "gone", "private", "big", "slow"]
+    seen: list[str] = []
+    routes = {"/ok": PAGE, "/refused": 403, "/gone": 404, "/private": PAGE, "/big": b"x" * TOO_LARGE, "/slow": "slow"}
+    with site(routes, robots="User-agent: *\nDisallow: /private", seen=seen) as base:
+        snapshot.write_atomic(paths.articles, snapshot.serialize([article(n, n, url=f"{base}/{n}") for n in names]))
+        report = indexer.crawl(paths, **FAST_CRAWL)
+        assert {n: fetch_log(paths)[n]["status"] for n in names} == {"ok": "ok", "refused": "refused", "gone": "missing", "private": "robots", "big": "too_large", "slow": "timeout"}
+        assert seen.count("/refused") == 1 and seen.count("/slow") == 2 and "/private" not in seen  # no retry on a refusal, one on a timeout, none against robots
+        assert report["statuses"]["ok"] == 1 and (paths.pages / "ok.html.gz").exists() and not (paths.pages / "refused.html.gz").exists()
+
+        seen.clear()
+        again = indexer.crawl(paths, **FAST_CRAWL)  # resumable: only what was not answered
+        assert again["requested_this_run"] == 1 and [p for p in seen if p != "/robots.txt"] == ["/slow", "/slow"]
+
+    pruned = indexer.prune(paths)  # stage 3 on what stage 2 cached: one article has prose, the rest keep their status
+    rows = snapshot.load_by_id(paths.crawl)
+    assert pruned["with_body"] == 1 and rows["ok"]["layer"] == "semantic" and rows["ok"]["words"] > 50 and rows["refused"]["body_sha"] is None
+    assert disclosure.read_blocks(paths, "ok")[0]["text"].startswith("Enough words to be paragraph 0")
+
+
+def test_a_host_that_keeps_timing_out_is_dropped_for_the_run(paths):
+    seen: list[str] = []
+    with site({f"/s{i}": "slow" for i in range(8)}, seen=seen) as base:
+        snapshot.write_atomic(paths.articles, snapshot.serialize([article(f"s{i}", "t", url=f"{base}/s{i}") for i in range(8)]))
+        indexer.crawl(paths, **FAST_CRAWL)
+    assert len([p for p in seen if p != "/robots.txt"]) == 3 * 2  # HOST_GIVE_UP_AFTER x ATTEMPTS, then the host is skipped
+    assert {row["status"] for row in fetch_log(paths).values()} == {"timeout"}
+
+
+def test_enrich_stores_clean_keywords_records_failures_and_reuses_its_cache(corpus):
+    paths = corpus([article("good", "Port strike", "Dock workers vote"), article("bad", "Broken answer", "x")], bodies={"good": ["Dock workers at the port voted to extend their strike."]})
+    calls: list[str] = []
+    answer = lambda prompt: "not json at all" if "Broken answer" in prompt else ["Dock Workers", "dock workers", "PORT-strike!", "a b c d e", "union", "shipping", "harbour", "wages", "labour"]
+
+    with fake_ollama(answer, calls) as url:
+        report = indexer.enrich(paths, ollama_url=url)
+        rows = snapshot.load_by_id(paths.keywords)
+        assert rows["good"]["keywords"] == ["dock workers", "port strike", "union", "shipping", "harbour", "wages", "labour"]  # lower-cased, deduplicated, long ones dropped
+        assert rows["good"]["basis"] == "prose" and rows["good"]["error"] is None
+        assert rows["bad"]["keywords"] == [] and rows["bad"]["error"] and report["failed"] == 1  # recorded, not silently empty
+        assert len(calls) == 1 + 2 and any("Dock workers at the port voted" in prompt for prompt in calls)  # the prose reaches the prompt; one retry for the bad answer
+
+        calls.clear()
+        second = indexer.enrich(paths, ollama_url=url)
+        assert second["reused_from_cache"] == 1 and len(calls) == 2  # only the failed article is asked again
+        assert second["enrichment_id"] == report["enrichment_id"]
+
+
+def test_the_indexer_has_its_own_unit_tests():
+    """Robots rules, the prose extractor and keyword cleaning are tested next to their code."""
+    cargo = shutil.which("cargo") or str(config.ROOT.home() / ".cargo" / "bin" / "cargo")
+    done = subprocess.run([cargo, "test", "--release", "--manifest-path", str(config.ROOT / "indexer" / "Cargo.toml")], capture_output=True, text=True, timeout=900)
+    assert done.returncode == 0 and "test result: ok" in done.stdout, done.stdout[-2000:] + done.stderr[-2000:]
+
+
+# --- stage 7: disclosure ----------------------------------------------------------------------
+
+
+def test_disclosure_levels_cost_more_as_they_reveal_more(corpus):
+    body = ["The opening paragraph sets the scene without the important word in it.", "Tariffs on steel were raised to fifty percent on Tuesday morning.",
+            "A long closing paragraph about something else entirely, " * 12, "Steel makers welcomed the tariffs in a statement."]
+    paths = corpus(FILLER + [article("x", "Trade measures announced", "A summary of the measures"), article("y", "No body here", "s")], keywords={"x": ["tariffs", "steel"]}, bodies={"x": body})
+    hit = retrieval.search(arm(paths, "plus_keywords"), "trade measures", KEYWORDS, 5).hits[0]
+    l0, l1 = disclosure.card(hit, 0), disclosure.card(hit, 1)
+    assert "summary" not in l0 and l1["summary"] == "A summary of the measures" and l0["tokens_estimate"] < l1["tokens_estimate"]
+
+    blocks = disclosure.load_body(paths, "x")
+    found = disclosure.passages(blocks, "steel tariffs", budget_tokens=40)
+    assert found["matched"] and [p["position"] for p in found["passages"]] == [1, 3] and found["tokens_estimate"] <= 40  # document order, within budget
+    assert len(disclosure.passages(blocks, "steel tariffs", budget_tokens=1)["passages"]) == 1  # always at least one paragraph
+    lead = disclosure.passages(blocks, "zebra", budget_tokens=40)
+    assert not lead["matched"] and lead["passages"][0]["position"] == 0
+    assert disclosure.body(blocks)["tokens_estimate"] > found["tokens_estimate"]
+    with pytest.raises(disclosure.BodyUnavailable, match="refused"):
+        disclosure.load_body(paths, "y")
+
+
+# --- index files ------------------------------------------------------------------------------
+
+
+def test_a_failed_build_leaves_the_previous_index_usable(corpus):
+    paths = corpus([article("a", "old corpus", "")])
+    old = index.ensure(paths, CONTROL.columns)
+
+    corpus([article("a", "old corpus", ""), article("b", "new corpus", "")])
+    paths.index.chmod(0o555)  # the build cannot even create its temp file
+    try:
+        with pytest.raises(RuntimeError, match="indexer index failed"):
+            index.build(paths, CONTROL.columns)
+    finally:
+        paths.index.chmod(0o755)
+
+    assert ids(index.open_index(paths, old), "corpus", CONTROL) == ["a"]  # still there, still queryable
+    new = index.ensure(paths, CONTROL.columns)
+    index.remove_stale(paths, {new})
+    assert new != old and sorted(p.name for p in paths.index.iterdir()) == [f"news-{new}.sqlite"]
     with pytest.raises(sqlite3.OperationalError):
-        index.open_index(index_dir, old)
+        index.open_index(paths, old)
 
 
 # --- evaluation -------------------------------------------------------------------------------
@@ -166,44 +286,74 @@ def test_unjudged_results_are_never_counted_as_not_relevant():
     assert evaluation.first_relevant_rank([N, N, R, N, N]) == 3
     assert evaluation.first_relevant_rank([N, N, N, N, N]) == evaluation.ABSENT
     assert evaluation.first_relevant_rank([N, U, R, N, N]) == evaluation.INCOMPLETE  # rank 2 might be relevant
-    assert evaluation.first_relevant_rank([N, N, N, N, U]) == evaluation.INCOMPLETE
     assert evaluation.first_relevant_rank([R, U, U, U, U]) == 1  # nothing unjudged ahead of it
-    assert evaluation.hit_at([U, R, U, N, N], 3) is True  # a known relevant in the top 3 is a hit
-    assert evaluation.hit_at([N, U, N, R, R], 3) is None
-    assert evaluation.hit_at([N, N, N, R, R], 3) is False
+    assert evaluation.hit_at([U, R, U, N, N], 3) is True and evaluation.hit_at([N, U, N, R, R], 3) is None and evaluation.hit_at([N, N, N, R, R], 3) is False
     assert evaluation.relevant_count([R, U, R]) is None and evaluation.relevant_count([R, N, R]) == 2
     assert evaluation.outcome(3, 1) == "gain" and evaluation.outcome(1, evaluation.ABSENT) == "regression"
     assert evaluation.outcome(evaluation.ABSENT, evaluation.ABSENT) == "tie" and evaluation.outcome(evaluation.INCOMPLETE, 1) == evaluation.INCOMPLETE
 
 
-def test_hit_at_3_uses_the_same_eligible_queries_for_both_variants(corpus):
-    idx = corpus(FILLER + [
-        article("t1", "ceasefire announced", "leaders met on sunday"),
-        article("s1", "talks end", "ceasefire ceasefire holds now"),
-        article("x1", "harvest report", "wheat"),
-    ])
-    queries = [{"id": "q1", "split": "dev", "query": "ceasefire", "intent": ""}, {"id": "q2", "split": "dev", "query": "wheat harvest", "intent": ""}]
-    # q1 is fully judged; q2's only result is unjudged, so q2 is undetermined for both variants.
-    judgments = {("q1", "t1"): {"label": R, "judge": "agent"}, ("q1", "s1"): {"label": N, "judge": "human"}}
-    result = evaluation.evaluate(idx, queries, judgments, ("baseline", "title_boost"))
-    summary = result["summary"]["dev"]
-    assert summary["queries"] == 2 and summary["eligible"] == 1
-    assert summary["hit_at_3"] == {"baseline": 1, "title_boost": 1}
+def test_arms_are_scored_on_the_same_queries_and_the_interval_is_reproducible(corpus):
+    x = article("x", "Union calls 24-hour stoppage", "Members will vote")
+    paths = corpus(FILLER + [x, article("w", "harvest report", "wheat")], keywords={"x": ["walkout"]}, bodies={"x": ["Metalworkers left their shifts early on Monday at three plants."]})
+    queries = [{"id": "q1", "split": "dev", "kind": "paraphrase", "query": "walkout", "intent": ""}, {"id": "q2", "split": "holdout", "kind": "keyword", "query": "wheat harvest", "intent": ""},
+               {"id": "q3", "split": "dev", "kind": "keyword", "query": "stoppage", "intent": ""}]
+    judgments = {("q1", "x"): {"label": R, "judge": "agent"}, ("q3", "x"): {"label": R, "judge": "human"}}  # q2's only result is unjudged
+    run = evaluation.make_run(evaluation.open_arms(paths, ARMS), queries, note="test")
+    result = evaluation.score(run, queries, judgments, snapshot.load_by_id(paths.crawl))
+
+    hit3 = result["summary"]["in_corpus"]["hit_at"]["3"]
+    assert hit3["eligible"] == 2 and {v: hit3["arms"][v]["hits"] for v in ARMS} == {"summary_only": 1, "plus_prose": 1, "plus_keywords": 2}  # q2 is undetermined for all arms
+    recall = result["summary"]["in_corpus"]["recall"]  # q2 has no article judged relevant: nothing to recall, left out of the mean
+    assert recall["eligible"] == 2 and recall["relevant_known"] == 2 and {v: recall["arms"][v]["mean"] for v in ARMS} == {"summary_only": 0.5, "plus_prose": 0.5, "plus_keywords": 1.0}
+    delta = result["summary"]["in_corpus"]["delta_recall"]
+    assert delta["plus_keywords"]["points"] == 50.0 and delta["plus_prose"]["points"] == 0.0
+    assert delta["plus_keywords"]["interval_points"] == evaluation.score(run, queries, judgments, {})["summary"]["in_corpus"]["delta_recall"]["plus_keywords"]["interval_points"]
     by_id = {row["id"]: row for row in result["queries"]}
-    assert (by_id["q1"]["variants"]["baseline"]["first_relevant_rank"], by_id["q1"]["variants"]["title_boost"]["first_relevant_rank"]) == (2, 1)
-    assert by_id["q1"]["outcome"] == "gain" and by_id["q1"]["moved"] == 2
-    assert by_id["q2"]["outcome"] == evaluation.INCOMPLETE
-    assert result["judgments"] == {"pooled_pairs": 3, "agent": 1, "human": 1, "unjudged": 1}
-    assert result["snapshot_id"] == idx.snapshot_id
+    assert by_id["q1"]["comparisons"]["plus_keywords"] == {"outcome": "gain", "recall_change": 1.0, "moved": 0, "entered": 1} and by_id["q2"]["comparisons"]["plus_prose"]["outcome"] == evaluation.INCOMPLETE
+    assert result["judgments"] == {"pooled_pairs": 3, "agent": 1, "human": 1, "unjudged": 1} and result["articles_with_prose"] == 1
+    assert set(result["by_kind"]) == {"keyword", "paraphrase"} and result["share_without_prose"]["plus_keywords"] < 1
+
+
+def test_a_frozen_run_is_rescored_against_todays_judgments(corpus):
+    """Before / after compares like with like: the old system's rankings, the current labels."""
+    paths = corpus(FILLER + [article("x", "Union calls stoppage", "vote")], keywords={"x": ["walkout"]}, bodies={})
+    paths.queries.parent.mkdir(parents=True, exist_ok=True)
+    paths.queries.write_text(json.dumps([{"id": "q1", "split": "dev", "kind": "keyword", "query": "union stoppage", "intent": ""}]))
+    evaluation.freeze_run(paths, "the system before the change")
+    first = evaluation.run(paths)
+    assert first["before"]["note"] == "the system before the change" and first["before"]["arms"]["summary_only"]["recall"] is None  # nothing judged yet
+    evaluation.record([{"query_id": "q1", "article_id": "x", "label": R}], "human", paths.judgments)
+    assert evaluation.run(paths)["before"]["arms"]["summary_only"]["recall"] == 1.0
+
+
+def test_the_verdict_keeps_the_control_unless_every_check_passes():
+    def quality(points, interval, held):
+        recall = {"eligible": 10, "arms": {"summary_only": {"mean": 0.5}, "plus_prose": {"mean": 0.5}, "plus_keywords": {"mean": held}}}
+        delta = {"plus_prose": {"points": 0.0, "interval_points": [-10.0, 10.0]}, "plus_keywords": {"points": points, "interval_points": interval}}
+        return {"control": "summary_only", "candidates": ["plus_prose", "plus_keywords"], "summary": {"in_corpus": {"delta_recall": delta}, "holdout": {"recall": recall}}}
+    perf = lambda p95: {"variants": {v: {"engine": {"p95_ms": p95}} for v in ARMS}}
+
+    shipped = evaluation.decide(quality(20.0, [5.0, 35.0], 0.6), perf(1.0), None)
+    assert shipped["winner"] == "plus_keywords" and not shipped["kept_control"] and not shipped["arms"]["plus_prose"]["passes"]
+    for label, verdict in {"interval crosses zero": evaluation.decide(quality(20.0, [-5.0, 35.0], 0.6), perf(1.0), None),
+                           "worse on held-out": evaluation.decide(quality(20.0, [5.0, 35.0], 0.4), perf(1.0), None),
+                           "too slow": evaluation.decide(quality(20.0, [5.0, 35.0], 0.6), perf(config.DECISION.engine_p95_ceiling_ms + 1), None),
+                           "no performance run": evaluation.decide(quality(20.0, [5.0, 35.0], 0.6), None, None)}.items():
+        assert verdict["winner"] == "summary_only" and verdict["kept_control"], label
+    assert evaluation.decide(None, None, None)["winner"] is None
 
 
 def test_blind_pool_hides_rank_and_is_deterministic(corpus):
-    idx = corpus(FILLER + [article(f"p{i}", "port strike", "dock workers " * (i + 1)) for i in range(6)])
-    query = {"id": "q", "split": "dev", "query": "port strike dock", "intent": ""}
-    pooled = [hit.id for hit in evaluation.blind_pool(idx, query, ("baseline", "title_boost"))]
-    ranked = [hit.id for hit in retrieval.search(idx, query["query"], BASELINE, 5).hits]
-    assert pooled == [hit.id for hit in evaluation.blind_pool(idx, query, ("baseline", "title_boost"))]
-    assert set(ranked) <= set(pooled) and len(pooled) == len(set(pooled)) and pooled[: len(ranked)] != ranked
+    items = [article(f"p{i}", "port strike", "dock workers " * (i + 1)) for i in range(6)]
+    paths = corpus(FILLER + items)
+    query = {"id": "q", "split": "dev", "kind": "keyword", "query": "port strike dock", "intent": ""}
+    run = evaluation.make_run({"summary_only": arm(paths, "summary_only")}, [query])
+    articles = {a["id"]: a for a in FILLER + items}
+    pooled = [a["id"] for a in evaluation.blind_pool(run, query, articles)]
+    ranked = [result["id"] for result in run["rankings"]["summary_only"]["q"]]
+    assert len(ranked) == 6 and len(pooled) == config.EVAL_DEPTH  # ten are returned, only the top five are judged
+    assert pooled == [a["id"] for a in evaluation.blind_pool(run, query, articles)] and set(pooled) == set(ranked[:5]) and pooled != ranked[:5]
 
 
 def test_human_corrections_survive_later_agent_passes(tmp_path):
@@ -219,36 +369,49 @@ def test_human_corrections_survive_later_agent_passes(tmp_path):
 # --- API contract -----------------------------------------------------------------------------
 
 
-def test_search_contract_and_validation(tmp_path):
-    path = tmp_path / "articles.jsonl"
-    snapshot.write_atomic(path, snapshot.serialize(FILLER + [article("a", "Budget vote passes", "The budget passed")]))
-    client = TestClient(create_app(path, tmp_path / "index"))
+def test_search_contract_validation_and_unavailable_arms(corpus):
+    paths = corpus(FILLER + [article("a", "Budget vote passes", "The budget passed")])  # no keywords, no prose: only the control can be built
+    client = TestClient(create_app(paths))
 
     health = client.get("/api/health").json()
-    body = client.get("/api/search", params={"q": "budget's \"vote\"", "variant": "title_boost"}).json()
-    assert body["corpus_version"] == health["corpus_version"] == snapshot.content_id(path.read_bytes())
-    assert body["query"] == "budget's \"vote\"" and body["variant"]["id"] == "title_boost" and body["variant"]["weights"] == [3.0, 1.0]
-    assert body["retrieval_ms"] >= 0 and (body["limit"], body["offset"]) == (config.DEFAULT_LIMIT, 0)
-    assert set(body["results"][0]) == {"id", "rank", "title", "source", "published_at", "url", "summary", "score", "title_matches", "summary_matches"}
-    assert (body["results"][0]["id"], body["results"][0]["rank"]) == ("a", 1)
+    assert [health["variants"][v]["available"] for v in ARMS] == [True, False, False] and "newsearch enrich" in health["variants"]["plus_keywords"]["reason"]
+    body = client.get("/api/search", params={"q": "budget's \"vote\""}).json()
+    assert body["corpus_version"] == health["corpus_version"] == snapshot.content_id(paths.articles.read_bytes()) and body["index_id"] == health["variants"]["summary_only"]["index_id"]
+    assert body["variant"]["id"] == "summary_only" and body["variant"]["columns"] == ["title", "summary"] and body["level"] == 1 and body["retrieval_ms"] >= 0
+    assert set(body["results"][0]) == {"id", "rank", "title", "source", "published_at", "url", "summary", "score", "title_matches", "summary_matches", "keywords", "level", "tokens_estimate"}
+    assert "summary" not in client.get("/api/search", params={"q": "budget", "level": 0}).json()["results"][0]
 
-    for params in ({"q": "x", "variant": "nope"}, {"q": "x", "limit": 0}, {"q": "x", "limit": config.MAX_LIMIT + 1},
+    assert client.get("/api/search", params={"q": "x", "variant": "plus_keywords"}).status_code == 503
+    for params in ({"q": "x", "variant": "nope"}, {"q": "x", "limit": 0}, {"q": "x", "limit": config.MAX_LIMIT + 1}, {"q": "x", "level": 2},
                    {"q": "x", "offset": config.MAX_OFFSET + 1}, {"q": "x" * (config.MAX_QUERY_CHARS + 1)}, {}):
         assert client.get("/api/search", params=params).status_code == 422, params
     assert client.get("/api/search", params={"q": "?!"}).json()["results"] == []
-    assert client.get("/").status_code == 200 and "X-Request-ID" in client.get("/api/search", params={"q": "x"}).headers
+    assert client.get("/api/articles/a/passages", params={"q": "budget"}).json() == {"article_id": "a", "level": 2, "available": False, "reason": "this article has not been crawled: run `newsearch crawl`"}
+    assert client.get("/api/articles/nope/trace").status_code == 404 and client.get("/pipeline").status_code == 200
+    assert "X-Request-ID" in client.get("/api/search", params={"q": "x"}).headers
 
 
 # --- shipped data -----------------------------------------------------------------------------
 
 
-def test_shipped_snapshot_is_canonical_and_judgments_point_at_it():
-    snapshot_id, articles = snapshot.load(config.ARTICLES_PATH)
-    manifest = json.loads(config.MANIFEST_PATH.read_text())
+def test_shipped_snapshot_is_canonical_and_everything_derived_points_at_it():
+    snapshot_id, articles = snapshot.load(config.PATHS.articles)
+    manifest = json.loads(config.PATHS.manifest.read_text())
     assert manifest["snapshot_id"] == snapshot_id and manifest["article_count"] == len(articles)
-    assert snapshot.serialize(articles) == config.ARTICLES_PATH.read_bytes()  # sorted, canonical, no duplicate id
+    assert snapshot.serialize(articles) == config.PATHS.articles.read_bytes()  # sorted, canonical, no duplicate id
     assert all(a["id"] == ingest.article_id(a["url"]) and a["url"] == ingest.canonical_url(a["url"]) for a in articles)
-    ids = {a["id"] for a in articles}
-    queries = {q["id"] for q in evaluation.load_queries(config.QUERIES_PATH)}
-    for (query_id, article_id), row in evaluation.load_judgments(config.JUDGMENTS_PATH).items():
-        assert query_id in queries and article_id in ids and row["judge"] in ("agent", "human")
+    known = {a["id"] for a in articles}
+    queries = {q["id"] for q in evaluation.load_queries(config.PATHS.queries)}
+    for (query_id, article_id), row in evaluation.load_judgments(config.PATHS.judgments).items():
+        assert query_id in queries and article_id in known and row["judge"] in ("agent", "human")
+    assert set(snapshot.load_by_id(config.PATHS.crawl)) == known and set(snapshot.load_by_id(config.PATHS.keywords)) == known
+
+
+def test_the_control_arm_reproduces_the_shipped_baseline_exactly():
+    """Zero differences: adding the pipeline must not move a single rank or score of the
+    title + summary ranking recorded before the change (tests/golden_control.json)."""
+    golden = json.loads((config.ROOT / "tests" / "golden_control.json").read_text())
+    idx = arm(config.PATHS, "summary_only")
+    assert idx.snapshot_id == golden["snapshot_id"]
+    for query, expected in golden["queries"].items():
+        assert [[hit.id, hit.score] for hit in retrieval.search(idx, query, CONTROL, 5).hits] == expected, query

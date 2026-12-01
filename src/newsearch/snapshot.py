@@ -44,6 +44,13 @@ def load(articles_path: Path) -> tuple[str, list[dict]]:
     return content_id(data), articles
 
 
+def load_by_id(path: Path) -> dict[str, dict]:
+    """Reads a JSONL file of rows carrying an `id` (crawl.jsonl, keywords.jsonl). Empty if absent."""
+    if not path.exists():
+        return {}
+    return {row["id"]: row for row in map(json.loads, path.read_text(encoding="utf-8").splitlines())}
+
+
 def save(articles: list[dict], articles_path: Path, manifest_path: Path, manifest: dict) -> str:
     """Writes the snapshot, then its descriptive manifest. Returns the snapshot id.
 

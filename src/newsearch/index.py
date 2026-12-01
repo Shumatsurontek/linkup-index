@@ -1,97 +1,72 @@
-"""Snapshot -> SQLite FTS5 index.
+"""The read side of stage 5: opening the FTS5 index of an arm.
 
-Index files are immutable and named after the snapshot they were built from
-(`news-<snapshot_id>.sqlite`). A build writes a temp file and renames it, so an interrupted
-build leaves every existing index untouched, and one process never serves two corpus versions.
+Index files are built by the Rust indexer (`indexer/src/index.rs`), one per set of indexed
+columns, and named `news-<index_id>.sqlite` after a hash of everything they contain. They are
+immutable: this module only finds, opens and garbage-collects them.
 """
 
-import os
 import sqlite3
-import time
 from pathlib import Path
 from typing import NamedTuple
 
-from newsearch import snapshot
-from newsearch.config import TOKENIZER
+from newsearch import indexer
+from newsearch.config import TOKENIZER, Paths
+from newsearch.indexer import ArmUnavailable
 
-# Column order is part of the ranking contract: bm25(articles, title_weight, summary_weight)
-# assigns weights positionally, so title and summary must stay first.
-SCHEMA = f"""
-CREATE VIRTUAL TABLE articles USING fts5(
-    title, summary,
-    id UNINDEXED, source UNINDEXED, published_at UNINDEXED, url UNINDEXED,
-    tokenize = '{TOKENIZER}'
-);
-CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-"""
+__all__ = ["ArmUnavailable", "BuildInfo", "Index", "KEYWORD_SEPARATOR", "build", "ensure", "index_path", "open_arm", "open_index", "remove_stale"]
+
+# How the indexer joins an article's keywords in the `keywords` column.
+KEYWORD_SEPARATOR = "\n"
 
 
 class Index(NamedTuple):
-    """A read-only connection together with the corpus version it serves."""
-
     conn: sqlite3.Connection
     snapshot_id: str
+    index_id: str
     article_count: int
+    columns: tuple[str, ...]
 
 
 class BuildInfo(NamedTuple):
-    snapshot_id: str
+    index_id: str
     path: Path
     article_count: int
     build_seconds: float
+    cpu_seconds: float
     size_bytes: int
+    indexed_words: int
 
 
-def index_path(index_dir: Path, snapshot_id: str) -> Path:
-    return index_dir / f"news-{snapshot_id}.sqlite"
+def index_path(paths: Paths, index_id: str) -> Path:
+    return paths.index / f"news-{index_id}.sqlite"
 
 
-def build(articles_path: Path, index_dir: Path) -> BuildInfo:
-    """Builds the index for the snapshot at `articles_path`. Timed from reading the local
-    snapshot to the renamed, queryable file; no network is involved."""
-    started = time.perf_counter()
-    snapshot_id, articles = snapshot.load(articles_path)
-    index_dir.mkdir(parents=True, exist_ok=True)
-    final = index_path(index_dir, snapshot_id)
-    tmp = final.with_name(final.name + ".tmp")
-    tmp.unlink(missing_ok=True)
-
-    conn = sqlite3.connect(tmp)
-    try:
-        conn.executescript(SCHEMA)
-        # Articles arrive sorted by id; inserting in that order keeps builds byte-comparable.
-        conn.executemany(
-            "INSERT INTO articles (title, summary, id, source, published_at, url) VALUES (?, ?, ?, ?, ?, ?)",
-            [(a["title"], a["summary"], a["id"], a["source"], a["published_at"], a["url"]) for a in articles],
-        )
-        conn.executemany(
-            "INSERT INTO meta (key, value) VALUES (?, ?)",
-            [("snapshot_id", snapshot_id), ("article_count", str(len(articles))), ("tokenizer", TOKENIZER)],
-        )
-        conn.execute("INSERT INTO articles (articles) VALUES ('optimize')")
-        conn.commit()
-    finally:
-        conn.close()
-    os.replace(tmp, final)
-    return BuildInfo(snapshot_id, final, len(articles), time.perf_counter() - started, final.stat().st_size)
+def build(paths: Paths, columns: tuple[str, ...], directory: Path | None = None) -> BuildInfo:
+    """Builds the index for these columns. Timed by the indexer from reading its inputs to the
+    renamed, queryable file. Raises ArmUnavailable if an input is missing."""
+    report = indexer.index(paths, columns, out=directory)
+    return BuildInfo(report["index_id"], Path(report["path"]), report["article_count"], report["build_seconds"], report["cpu_s"], report["size_bytes"], report["indexed_words"])
 
 
-def ensure(articles_path: Path, index_dir: Path) -> str:
-    """Returns the snapshot id, building its index if missing. Superseded index files are
-    removed afterwards (a server still holding one open keeps reading it until it restarts)."""
-    snapshot_id = snapshot.content_id(articles_path.read_bytes())
-    current = index_path(index_dir, snapshot_id)
-    if not current.exists():
-        build(articles_path, index_dir)
-    for stale in index_dir.glob("news-*.sqlite*"):
-        if stale != current:
-            stale.unlink()
-    return snapshot_id
+def ensure(paths: Paths, columns: tuple[str, ...]) -> str:
+    """Returns the index id for these columns, building the file only if it is missing."""
+    return indexer.index(paths, columns, if_missing=True)["index_id"]
 
 
-def open_index(index_dir: Path, snapshot_id: str) -> Index:
-    conn = sqlite3.connect(f"file:{index_path(index_dir, snapshot_id)}?mode=ro", uri=True)
+def remove_stale(paths: Paths, keep: set[str]) -> None:
+    """Deletes index files no current arm uses. A server still holding one keeps reading it."""
+    for file in paths.index.glob("news-*.sqlite*"):
+        if file.name.removeprefix("news-").split(".")[0] not in keep:
+            file.unlink()
+
+
+def open_index(paths: Paths, index_id: str) -> Index:
+    conn = sqlite3.connect(f"file:{index_path(paths, index_id)}?mode=ro", uri=True)
     meta = dict(conn.execute("SELECT key, value FROM meta"))
-    assert meta["snapshot_id"] == snapshot_id, "index file does not match its name"
+    assert meta["index_id"] == index_id, "index file does not match its name"
     assert meta["tokenizer"] == TOKENIZER, "index built with a different tokenizer; rebuild it"
-    return Index(conn, snapshot_id, int(meta["article_count"]))
+    return Index(conn, meta["snapshot_id"], index_id, int(meta["article_count"]), tuple(meta["columns"].split(",")))
+
+
+def open_arm(paths: Paths, columns: tuple[str, ...]) -> Index:
+    return open_index(paths, ensure(paths, columns))
