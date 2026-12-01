@@ -1,0 +1,410 @@
+{
+ "corpus": "news",
+ "language": "English",
+ "split": "screen",
+ "depth": 10,
+ "rewrites": 3,
+ "rewriter": "claude-sonnet-5-5",
+ "summary": {
+  "screening": {
+   "questions": 20,
+   "summary_only": {
+    "as_asked": 2,
+    "rewritten": 7
+   },
+   "plus_prose": {
+    "as_asked": 20,
+    "rewritten": 20
+   }
+  },
+  "fact_check": {
+   "questions": 0,
+   "summary_only": {
+    "as_asked": 0,
+    "rewritten": 0
+   },
+   "plus_prose": {
+    "as_asked": 0,
+    "rewritten": 0
+   }
+  },
+  "gist": {
+   "questions": 0,
+   "summary_only": {
+    "as_asked": 0,
+    "rewritten": 0
+   },
+   "plus_prose": {
+    "as_asked": 0,
+    "rewritten": 0
+   }
+  },
+  "body": {
+   "questions": 20,
+   "summary_only": {
+    "as_asked": 2,
+    "rewritten": 7
+   },
+   "plus_prose": {
+    "as_asked": 20,
+    "rewritten": 20
+   }
+  }
+ },
+ "questions": [
+  {
+   "id": "ne-ss01",
+   "need": "screening",
+   "searches": [
+    "Boccato's Groceries Hermosa Beach losses",
+    "Boccato's Groceries Hermosa Beach wine shop",
+    "Boccato's Hermosa Beach theft burglary loss"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ss02",
+   "need": "screening",
+   "searches": [
+    "Antonio Tajani",
+    "Tajani Italian foreign minister said",
+    "Tajani Forza Italia deputy prime minister"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ss03",
+   "need": "screening",
+   "searches": [
+    "Nitya Chawla",
+    "Nitya Chawla said",
+    "Nitya Chawla director OR professor OR analyst OR partner"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ss04",
+   "need": "screening",
+   "searches": [
+    "Natsal National Survey of Sexual Attitudes and Lifestyles",
+    "Natsal-3 survey participants aged 16-74 Britain",
+    "Natsal-4 survey results sexual behaviour"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ss05",
+   "need": "screening",
+   "searches": [
+    "Drake Maye injury status return",
+    "Drake Maye Patriots quarterback return to play",
+    "Drake Maye questionable concussion shoulder practice"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ss06",
+   "need": "screening",
+   "searches": [
+    "Infinity Power Mauritania renewable energy project investment",
+    "Infinity Power Mauritania wind solar green hydrogen billion",
+    "Infinity Power Masdar EDF Mauritania"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ss07",
+   "need": "screening",
+   "searches": [
+    "Erik Sczygiol",
+    "Erik Sczygiol Jugend age",
+    "Sczygiol youth organization chairman"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ss08",
+   "need": "screening",
+   "searches": [
+    "Michel Barnier UK single market access Brexit",
+    "Barnier Britain EU relationship future trade deal",
+    "Barnier says UK cannot cherry-pick single market"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ss09",
+   "need": "screening",
+   "searches": [
+    "Anduril XLUUV Strait of Hormuz Pentagon",
+    "Anduril Dive-XL uncrewed underwater vehicle recovered Strait of Hormuz",
+    "Extra Large Uncrewed Underwater Vehicle pulled from Hormuz Pentagon said"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ss10",
+   "need": "screening",
+   "searches": [
+    "Hamdullah Fitrat deputy spokesman Taliban said",
+    "Hamdullah Fitrat Afghan government deputy spokesman statement",
+    "Fitrat Taliban spokesman Kabul"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ss11",
+   "need": "screening",
+   "searches": [
+    "Liebieghaus Frankfurt",
+    "Liebieghaus Skulpturensammlung exhibition",
+    "Liebieghaus director curator sculpture collection Frankfurt"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ss12",
+   "need": "screening",
+   "searches": [
+    "Oura lawsuit filed alleges",
+    "Oura ring sued complaint",
+    "Oura wearables company legal action patent infringement lawsuit"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ss13",
+   "need": "screening",
+   "searches": [
+    "Babcock contract awarded",
+    "Babcock jobs created defence",
+    "Babcock International wins deal Royal Navy"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ss14",
+   "need": "screening",
+   "searches": [
+    "ECMWF said",
+    "European Centre for Medium-Range Weather Forecasts said forecast",
+    "ECMWF forecast according to"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ss15",
+   "need": "screening",
+   "searches": [
+    "Fatih Birol",
+    "Fatih Birol IEA said",
+    "IEA Executive Director Fatih Birol says"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ss16",
+   "need": "screening",
+   "searches": [
+    "Felicity Blunt Curtis Brown agent",
+    "Felicity Blunt literary agent",
+    "Curtis Brown agent Felicity Blunt signs book deal"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ss17",
+   "need": "screening",
+   "searches": [
+    "Oshimaland website",
+    "Oshimaland map of stigmatized properties fire deaths listings",
+    "Oshimaland Oshima Teruo accident properties"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ss18",
+   "need": "screening",
+   "searches": [
+    "Ayrshire Athletics Arena",
+    "Ayrshire Athletics Arena Kilmarnock",
+    "Ayrshire Athletics Arena council track"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ss19",
+   "need": "screening",
+   "searches": [
+    "Safe Sport e.V. Germany non-profit support athletes abuse",
+    "Safe Sport German association violence sport counseling victims",
+    "Safe Sport e.V. Germany"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ss20",
+   "need": "screening",
+   "searches": [
+    "MOHELA Missouri Higher Education Loan Authority",
+    "MOHELA student loan servicer",
+    "MOHELA borrowers lawsuit Missouri"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  }
+ ],
+ "drafting": {
+  "rejected": {
+   "screening": {
+    "the question names the story": 52,
+    "anchor is not in the body, word for word": 1,
+    "evidence is not in the body, word for word": 3,
+    "the tracked entity is in too many articles": 5,
+    "the question does not name the tracked entity": 3
+   }
+  },
+  "kept": {
+   "screening": 20
+  }
+ }
+}

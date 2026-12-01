@@ -1,0 +1,40 @@
+{
+ "corpus": "technical",
+ "language": "English",
+ "feeds_failed": [],
+ "crawl": {
+  "statuses": {
+   "error": 26,
+   "ok": 397
+  },
+  "requested_this_run": 423,
+  "bytes_ok": 24825593,
+  "cpu_s": 0.8118,
+  "wall_s": 132.0
+ },
+ "prune": {
+  "articles": 423,
+  "with_body": 339,
+  "words_total": 218419,
+  "words_median": 406,
+  "cpu_s": 0.4772
+ },
+ "indexes": {
+  "summary_only": {
+   "index_id": "5aee2bc2e25a",
+   "articles": 423,
+   "indexed_words": 27381,
+   "size_bytes": 438272,
+   "build_ms": 4.9,
+   "build_cpu_ms": 7.1
+  },
+  "plus_prose": {
+   "index_id": "ea0ab11b41e5",
+   "articles": 423,
+   "indexed_words": 245800,
+   "size_bytes": 3645440,
+   "build_ms": 34.4,
+   "build_cpu_ms": 36.3
+  }
+ }
+}

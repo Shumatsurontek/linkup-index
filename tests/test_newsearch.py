@@ -18,7 +18,7 @@ from conftest import FAST_CRAWL, FILLER, arm, article, fake_ollama, site, write_
 import httpx
 from fastapi.testclient import TestClient
 
-from newsearch import agentbench, config, disclosure, evaluation, index, indexer, ingest, mcp_server, retrieval, rustserver, snapshot
+from newsearch import agentbench, config, disclosure, evaluation, followup, index, indexer, ingest, mcp_server, retrieval, rustserver, snapshot
 from newsearch.api import create_app
 
 CONTROL, PROSE, KEYWORDS = (config.VARIANTS[v] for v in config.EXPERIMENT)
@@ -443,6 +443,7 @@ def test_an_agent_run_is_read_from_its_transcript_and_a_failed_run_is_not_an_ans
     run = agentbench.read_run(session(("search", {"query": "strike"}, cards, False), ("disclose", {"article_id": "a"}, json.dumps({"tokens_estimate": 250, "passages": ["text"]}), False),
                                       ("search", {"query": "more"}, "tool budget used", True), answer={"answer": "The strike ended.", "sources": ["a", "a", "b"], "found": True}))
     assert (run["answered"], run["tool_calls"], run["searches"], run["discloses"], run["refused_calls"], run["tokens_disclosed"], run["first_search"]) == (True, 2, 1, 1, 1, 950, "strike") and run["first_search_ids"] == ["a"]
+    assert (run["search_queries"], run["searched_ids"], run["disclosed_ids"]) == (["strike"], ["a"], ["a"])  # the refused search showed nothing
     assert [agentbench.adds_words("port strike ends", search) for search in ("Strike, port!", "dockers strike", None)] == [False, True, None]  # the agent brought a word of its own
     assert (run["input_tokens"], run["output_tokens"], run["cost_usd"], run["latency_s"], run["sources"]) == (600, 70, 0.02, 4.2, ["a", "b"])  # the agent model only; sources deduplicated
     assert "walkout\"" in run["evidence"] and " *" not in run["evidence"] and "tool budget used" not in run["evidence"]  # nothing tells the judge which index matched
@@ -484,6 +485,48 @@ def test_agent_arms_are_compared_on_the_same_queries_and_against_the_noise_floor
     decided = {"protocol": result["protocol"], "summary": {"in_corpus": {"delta_answer_score": {label: {"interval_points": interval} for label, interval in intervals.items()}}}}
     assert agentbench.better_than_control(decided) == ["plus_prose"]  # the whole interval above zero; the second control run never qualifies
     assert [(change["id"], change["differing"], change["control_stable"]) for change in agentbench.changed(result)] == [("q1", ["plus_prose"], True), ("q3", ["plus_prose"], True)]
+
+
+# --- the follow-up benchmark -------------------------------------------------------------------
+
+
+def test_a_followup_question_is_held_to_where_its_decisive_passage_is():
+    """The follow-up measures what a body adds. A question counts only if code can show, word for
+    word, that its evidence and the tracked name are in the body and not in the title or summary."""
+    story = article("a", "Port strike ends", "Dockers return to work after a pay offer")
+    body = "Dockers voted to end the strike. Marta Vidal, who chairs the Harbour Trust, said the offer of 6.5% was final."
+    bodies = {"a": followup._flat(body), "b": followup._flat("Nothing about her here.")}
+    draft = lambda **changes: {"usable": True, "question": "What is reported about Marta Vidal, who chairs a harbour trust?", "answer": "She said the offer was final.",
+                               "evidence": "Marta Vidal, who chairs the Harbour Trust, said the offer of 6.5% was final", "anchor": "Marta Vidal", "reason": ""} | changes
+    assert followup.check("screening", draft(), story, body, bodies) is None
+    assert followup.check("screening", draft(question="What did Marta Vidal say about the port strike?"), story, body, bodies) == "the question names the story"
+    assert followup.check("screening", draft(question="Who chairs the Harbour Trust?"), story, body, bodies) == "the question does not name the tracked entity"
+    assert followup.check("screening", draft(anchor="Dockers"), story, body, bodies) == "anchor is also in the title or summary"
+    assert followup.check("screening", draft(evidence="Marta Vidal said the offer was final"), story, body, bodies) == "evidence is not in the body, word for word"
+    assert followup.check("screening", draft(), story, body, {name: followup._flat(body) for name in "abc"}) == "the tracked entity is in too many articles"
+    assert followup.check("fact_check", draft(question="How large was the pay offer in the port strike?", anchor="6.5%"), story, body, bodies) is None  # naming the story is the point of this need
+    assert followup.check("gist", draft(evidence="Dockers return to work"), story, body, bodies) is None and followup.check("gist", draft(), story, body, bodies) == "evidence is not in the title or summary"
+    assert followup.check("screening", draft(usable=False), story, body, bodies) == "writer: nothing fits"
+
+
+def test_the_followup_verdict_needs_every_criterion_and_keeps_its_runs_apart():
+    delta = lambda points, low, high: {"points": points, "interval_points": [low, high]}
+    stratum = lambda gain, noise, only, n=10: {"questions": n, "delta_answer_score": {"plus_prose": gain, agentbench.NOISE_ARM: noise}, "only_with_full_text": [f"q{i}" for i in range(only)]}
+    engines = {"crosslang": {"plus_prose": {"p95_ms": 2.0}}}
+    held = {"crosslang/screening": stratum(delta(40.0, 20.0, 60.0), delta(-5.0, -15.0, 5.0), 3), "crosslang/fact_check": stratum(delta(0.0, -10.0, 10.0), delta(0.0, 0.0, 0.0), 0)}
+    assert followup.verdict(held, engines)["holds"]
+    cases = {"size": held | {"crosslang/screening": stratum(delta(15.0, 5.0, 25.0), delta(0.0, 0.0, 0.0), 3)},
+             "size, beyond chance": held | {"crosslang/screening": stratum(delta(30.0, -1.0, 60.0), delta(0.0, 0.0, 0.0), 3)},  # an interval that reaches zero
+             "beyond chance": held | {"crosslang/screening": stratum(delta(40.0, 20.0, 60.0), delta(-25.0, -40.0, -5.0), 3)},  # the control differs from itself by more
+             "unreachable otherwise": held | {"crosslang/screening": stratum(delta(40.0, 20.0, 60.0), delta(-5.0, -15.0, 5.0), 1)},
+             "no harm on the control need": held | {"crosslang/fact_check": stratum(delta(-20.0, -40.0, 0.0), delta(0.0, 0.0, 0.0), 0)}}
+    failed = lambda strata, measured: ", ".join(item["name"] for item in followup.verdict(strata, measured)["checks"] if not item["passed"])
+    assert {label: failed(strata, engines) for label, strata in cases.items()} == {label: label for label in cases}
+    assert failed({"crosslang/screening": held["crosslang/screening"]}, engines) == "no harm on the control need"  # not run is not a pass
+    assert failed(held, {"crosslang": {"plus_prose": {"p95_ms": followup.WIN.engine_p95_ceiling_ms + 1}}}) == failed(held, {}) == "affordable at query time"
+    # The same-language control reads the original snapshot and writes nothing next to the original benchmark's runs.
+    control = followup.CORPORA["news"].paths
+    assert control.articles == config.Paths(config.ROOT).articles and control.agent_runs != config.Paths(config.ROOT).agent_runs and control.agent_runs.is_relative_to(config.ROOT / "followup")
 
 
 # --- API contract -----------------------------------------------------------------------------

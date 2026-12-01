@@ -135,21 +135,22 @@ def cells(variant_ids: tuple[str, ...]) -> list[tuple[str, str]]:
     return [(variant_id, variant_id) for variant_id in variant_ids] + [(NOISE_ARM, variant_ids[0])]
 
 
-def answer(paths: Paths, query: dict, label: str, variant_id: str, index_id: str) -> list[dict]:
+def answer(paths: Paths, query: dict, label: str, variant_id: str, index_id: str, system: str = AGENT_SYSTEM, prompt_version: str = AGENT_PROMPT_VERSION) -> list[dict]:
     """The event stream of the agent on one query against one index. A run that ended with an
     answer is cached, under a key that names everything that defines it; a failed one is not,
-    so the next invocation tries it again."""
-    assert paths == config.PATHS, "the MCP server the agent is given serves the repository's own data"
-    key = _digest(query["query"], label, index_id, AGENT_MODEL, EFFORT, AGENT_PROMPT_VERSION, TOOL_BUDGET)
+    so the next invocation tries it again. The MCP server is started on `paths.root`: a
+    follow-up benchmark gives the same agent another corpus, and its own prompt version."""
+    key = _digest(query["query"], label, index_id, AGENT_MODEL, EFFORT, prompt_version, TOOL_BUDGET)
     target = paths.agent_runs / label / f"{query['id']}-{key}.jsonl"
     if target.exists():
         return [json.loads(line) for line in target.read_text(encoding="utf-8").splitlines()]
-    mcp = {"mcpServers": {"newsearch": {"command": sys.executable, "args": ["-m", "newsearch.cli", "mcp", "--index", variant_id, "--budget", str(TOOL_BUDGET)]}}}
+    mcp = {"mcpServers": {"newsearch": {"command": sys.executable, "args": ["-m", "newsearch.cli", "mcp", "--index", variant_id, "--budget", str(TOOL_BUDGET)],
+                                        "env": {"NEWSEARCH_ROOT": str(paths.root)}}}}
     events, failures = [], []
     for _ in range(ATTEMPTS):
         started = time.perf_counter()
         try:
-            events = claude(f"Request: {query['query']}", model=AGENT_MODEL, system=AGENT_SYSTEM, schema=ANSWER_SCHEMA, mcp=mcp, tools=MCP_TOOLS)
+            events = claude(f"Request: {query['query']}", model=AGENT_MODEL, system=system, schema=ANSWER_SCHEMA, mcp=mcp, tools=MCP_TOOLS)
         except (subprocess.TimeoutExpired, RuntimeError) as failure:
             if isinstance(failure, AgentUnavailable):
                 raise
@@ -202,6 +203,10 @@ def read_run(events: list[dict]) -> dict:
         # What the agent typed into `search` first: an agent is free to reword the request it was given.
         "first_search": next((call["input"].get("query", "") for call in calls if call["tool"] == "search"), None),
         "first_search_ids": next((call["ids"] for call in calls if call["tool"] == "search" and not call["refused"]), None),
+        # Everything the agent typed, was shown and opened: what a follow-up reads to say whether it reached an article at all.
+        "search_queries": [call["input"].get("query", "") for call in calls if call["tool"] == "search" and not call["refused"]],
+        "searched_ids": list(dict.fromkeys(article_id for call in calls if call["tool"] == "search" for article_id in call["ids"])),
+        "disclosed_ids": list(dict.fromkeys(call["input"].get("article_id", "") for call in calls if call["tool"] == "disclose" and not call["refused"])),
         "tool_calls": sum(1 for call in calls if not call["refused"]),
         "searches": sum(1 for call in calls if call["tool"] == "search" and not call["refused"]),
         "discloses": sum(1 for call in calls if call["tool"] == "disclose" and not call["refused"]),
@@ -382,6 +387,8 @@ def run(paths: Paths, only: set[str] | None = None) -> dict:
         record["cited"] = cited(query["id"], record["sources"], judgments)
         record["search_adds_words"] = adds_words(query["query"], record["first_search"])
         record["first_search_judged"] = step(query["id"], record.pop("first_search_ids"), judgments)
+        for key in ("search_queries", "searched_ids", "disclosed_ids"):  # read by the follow-up benchmark only
+            del record[key]
         del record["evidence"]  # publishers' text: it stays in the local transcript
         return query["id"], label, record
 
