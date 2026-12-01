@@ -1,0 +1,148 @@
+<!doctype html>
+<!-- Source of docs/pipeline.gif: one frame per `?step=N`, assembled by docs/figures/pipeline_gif.py.
+     Same look as docs/figures/plus-prose.html. No measured number: only what the code fixes
+     (defaults of each surface, the passage budget, the weights). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>newsearch · end to end</title>
+<style>
+@font-face { font-family: 'Inter'; src: url('../../src/newsearch/surfaces/static/fonts/InterVariable.woff2') format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'Red Hat Mono'; src: url('../../src/newsearch/surfaces/static/fonts/RedHatMono-VF.woff2') format('woff2'); font-weight: 300 700; }
+:root {
+  --paper: #FCFAF8; --cream: #F8F5F1; --white: #FFFFFF; --head: #252423; --text: #5F5C59; --mute: #8E8985;
+  --border: #E8E2DC; --faded: #F0EBE5; --coral: #FB6B4B;
+  --prose: #F25C3B; --prose-wash: #FEF0EC; --prose-ink: #A6361C; --llm: #7A52D6; --llm-wash: #F0EAFE; --control: #3F7BC4; --control-wash: #EAF2FB;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --sans: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Red Hat Mono', ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--paper); color: var(--head); font: 15px/1.4 var(--sans); -webkit-font-smoothing: antialiased; width: 1280px; height: 640px; padding: 30px 36px; overflow: hidden; }
+h1 { font: 400 30px/1.1 var(--serif); }
+h1 span { color: var(--mute); }
+.band { margin-top: 18px; }
+.band .label { font: 500 11.5px var(--mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--text); margin-bottom: 8px; display: flex; gap: 10px; }
+.band .label em { font-style: normal; color: var(--mute); text-transform: none; letter-spacing: 0; }
+.flow { display: flex; align-items: stretch; gap: 0; }
+.node { flex: 1; min-width: 0; border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 12px; background: var(--white); opacity: 0.38; transition: none; position: relative; }
+.node .n { font: 500 10.5px var(--mono); color: var(--mute); }
+.node b { display: block; font-weight: 600; font-size: 15px; margin-top: 1px; }
+.node .out { display: block; margin-top: 4px; font: 11.5px var(--mono); color: var(--text); }
+.arrow { flex: none; width: 22px; display: flex; align-items: center; justify-content: center; color: var(--border); font-size: 16px; }
+.node.done { opacity: 1; }
+.node.on { opacity: 1; border-color: var(--coral); background: var(--prose-wash); box-shadow: 0 0 0 4px rgba(251,107,75,0.14); }
+.node.llm.on { border-color: var(--llm); background: var(--llm-wash); box-shadow: 0 0 0 4px rgba(122,82,214,0.14); }
+.arrow.lit { color: var(--coral); }
+.node.level { text-align: center; }
+.node.level b { font: 600 20px var(--mono); }
+.node.level .out { font-family: var(--sans); font-size: 12px; }
+.split { display: flex; gap: 14px; }
+.split > .group { flex: 1; min-width: 0; }
+.group .gl { font: 500 10.5px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); margin-bottom: 6px; }
+
+.caption { margin-top: 22px; background: var(--white); border: 1px solid var(--faded); border-radius: 16px; padding: 18px 22px; min-height: 142px; display: grid; grid-template-columns: 1fr 470px; gap: 26px; }
+.caption h2 { font: 400 25px/1.15 var(--serif); }
+.caption h2 .step { font: 500 13px var(--mono); color: var(--coral); display: block; margin-bottom: 6px; letter-spacing: 0.06em; text-transform: uppercase; }
+.caption p { margin-top: 8px; color: var(--text); font-size: 15.5px; line-height: 1.45; }
+.caption p code, .defaults code { font: 13.5px var(--mono); color: var(--head); background: var(--cream); border: 1px solid var(--border); border-radius: 5px; padding: 0 5px; }
+
+.defaults { border-left: 1px solid var(--faded); padding-left: 22px; }
+.defaults .t { font: 500 11px var(--mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--text); margin-bottom: 8px; }
+.defaults table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.defaults td { padding: 5px 6px; border-top: 1px solid var(--faded); vertical-align: top; }
+.defaults td:last-child { font: 600 13px var(--mono); text-align: right; white-space: nowrap; }
+.defaults tr { opacity: 0.45; }
+.defaults tr.on { opacity: 1; background: var(--prose-wash); }
+.defaults tr.on td:last-child { color: var(--prose-ink); }
+.foot { position: absolute; left: 36px; right: 36px; bottom: 18px; display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--mute); }
+.dots { display: flex; gap: 6px; align-items: center; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
+.dots i.on { background: var(--coral); }
+</style>
+</head>
+<body>
+<h1>newsearch <span>· end to end, with plus_prose</span></h1>
+
+<div class="band">
+  <div class="label">Indexing <em>· a Rust binary, before any query · writes files</em></div>
+  <div class="flow" id="indexing">
+    <div class="node" data-step="1"><span class="n">1 · python</span><b>Feeds</b><span class="out">→ articles.jsonl</span></div><div class="arrow" data-after="1">→</div>
+    <div class="node" data-step="2"><span class="n">2</span><b>Crawl</b><span class="out">→ pages/</span></div><div class="arrow" data-after="2">→</div>
+    <div class="node" data-step="3"><span class="n">3</span><b>Prune</b><span class="out">→ bodies/</span></div><div class="arrow" data-after="3">→</div>
+    <div class="node llm" data-step="4"><span class="n">4 · small LLM</span><b>Enrich</b><span class="out">→ keywords.jsonl</span></div><div class="arrow" data-after="4">→</div>
+    <div class="node" data-step="5"><span class="n">5</span><b>Index</b><span class="out">→ news-&lt;hash&gt;.sqlite</span></div>
+  </div>
+</div>
+
+<div class="band">
+  <div class="label">A request <em>· Python, milliseconds, no model · reads files</em></div>
+  <div class="split">
+    <div class="group" style="flex:1.05">
+      <div class="gl">search: one SQL statement</div>
+      <div class="flow">
+        <div class="node" data-step="6"><span class="n">6</span><b>Request</b><span class="out">keywords or a paragraph</span></div><div class="arrow" data-after="6">→</div>
+        <div class="node" data-step="7"><span class="n">7</span><b>Focus</b><span class="out">≥ 20 words only</span></div><div class="arrow" data-after="7">→</div>
+        <div class="node" data-step="8"><span class="n">8</span><b>Match + BM25</b><span class="out">top 10</span></div>
+      </div>
+    </div>
+    <div class="arrow" data-after="8" style="width:26px">→</div>
+    <div class="group" style="flex:1">
+      <div class="gl">disclosure: a result grows only when asked</div>
+      <div class="flow">
+        <div class="node level" data-step="9"><b>L0</b><span class="out">card</span></div><div class="arrow" data-after="9">→</div>
+        <div class="node level" data-step="10"><b>L1</b><span class="out">+ summary</span></div><div class="arrow" data-after="10">→</div>
+        <div class="node level" data-step="11"><b>L2</b><span class="out">passages</span></div><div class="arrow" data-after="11">→</div>
+        <div class="node level" data-step="12"><b>L3</b><span class="out">full text</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="caption">
+  <div><h2 id="title"></h2><p id="text"></p></div>
+  <div class="defaults">
+    <div class="t">Default level, by surface</div>
+    <table>
+      <tr data-for="9"><td>MCP <code>search</code> (an agent)</td><td>L0</td></tr>
+      <tr data-for="10"><td>UI Search screen · <code>GET /api/search</code></td><td>L1</td></tr>
+      <tr data-for="11"><td>MCP <code>disclose</code> · UI “L2 · passages” button</td><td>L2</td></tr>
+      <tr data-for="12"><td><code>disclose(level=3)</code> · UI “L3 · full text” button</td><td>L3</td></tr>
+    </table>
+  </div>
+</div>
+<div class="foot"><span>search returns L0 or L1 · L2 and L3 are asked for one article at a time</span><span class="dots" id="dots"></span></div>
+
+<script>
+const STEPS = [
+  ["newsearch, end to end", "From an RSS item to what a caller reads. Top row: built once, before any query. Bottom row: every request."],
+  ["1 · Feeds", "RSS feeds give a title and a short summary per article. That is all the control index (<code>summary_only</code>) ever sees. The snapshot is committed; its hash is the corpus version."],
+  ["2 · Crawl", "Each article page is fetched once, politely: <code>robots.txt</code> honoured, one connection per host. A refusal is final: that article keeps an empty body."],
+  ["3 · Prune", "The HTML is reduced to its paragraphs, without a model: menus, ads and share buttons go. The text stays in a local cache and is never committed."],
+  ["4 · Enrich", "A small local LLM writes search keywords per article. Only the <code>plus_keywords</code> index uses them; <code>plus_prose</code> does not need this step."],
+  ["5 · Index", "One SQLite FTS5 file per index. <code>plus_prose</code> searches title, summary and body, weighted 1, 1 and 0.5, with stemming. The file is named by a hash of its inputs and never rewritten."],
+  ["6 · A request arrives", "From the UI, the HTTP API, the CLI or an agent through MCP: a few keywords, a question, or a whole paragraph."],
+  ["7 · Focus", "A request of 20 words or more is reduced to what it asks for: “I need recent coverage about…” and “exclude…” clauses are dropped, by rules. Shorter queries are ranked as typed."],
+  ["8 · Match and rank", "Every word quoted and joined with OR, one SQL statement: BM25 with the column weights, ties broken by id. The ten best articles come back."],
+  ["L0 · the card", "Title, source, date and up to ten keywords. The default for an agent's MCP <code>search</code>: ten cards are cheap, and the agent decides what to open."],
+  ["L1 · card + summary", "The card plus the feed summary. The default of the UI Search screen and of <code>GET /api/search</code>. A search never returns more than this."],
+  ["L2 · passages", "Only when a caller asks about one article: the paragraphs that match the request, within 300 tokens. The default of MCP <code>disclose</code>; in the UI, the “L2 · passages for this query” button."],
+  ["L3 · full text", "The whole article, only when asked for explicitly: <code>disclose(level=3)</code>, or the UI “L3 · full text” button. Unavailable when the publisher refused the crawler."],
+  ["In one line", "Build once (1–5), then every request is one SQL statement (6–8), and a result grows only as far as the caller asks: L0 or L1 by default, L2 and L3 on request."],
+];
+const step = Math.max(0, Math.min(STEPS.length - 1, Number(new URLSearchParams(location.search).get("step") || 0)));
+const last = STEPS.length - 1;
+document.getElementById("title").innerHTML = `<span class="step">${step === 0 || step === last ? "overview" : "step " + step + " of " + (last - 1)}</span>${STEPS[step][0]}`;
+document.getElementById("text").innerHTML = STEPS[step][1];
+for (const node of document.querySelectorAll(".node")) {
+  const n = Number(node.dataset.step);
+  if (step === 0 || step === last) node.classList.add("done");
+  else if (n === step) node.classList.add("on");
+  else if (n < step) node.classList.add("done");  // a passage is opened from a card: the levels before stay lit
+}
+for (const arrow of document.querySelectorAll(".arrow")) if (step === last || Number(arrow.dataset.after) < step) arrow.classList.add("lit");
+for (const row of document.querySelectorAll("tr[data-for]")) if (Number(row.dataset.for) === step || step === last) row.classList.add("on");
+document.getElementById("dots").innerHTML = STEPS.map((_, i) => `<i class="${i === step ? "on" : ""}"></i>`).join("");
+</script>
+</body>
+</html>

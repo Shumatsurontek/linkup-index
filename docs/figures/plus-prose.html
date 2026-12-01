@@ -1,0 +1,178 @@
+<!doctype html>
+<!-- Source of docs/plus-prose.png. Render it with:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --allow-file-access-from-files \
+       --force-device-scale-factor=2 --window-size=1600,1500 --screenshot=docs/plus-prose.png docs/figures/plus-prose.html
+     The article in it is invented (the one the tests use): publishers' text is never committed.
+     No measured number: the weights and the tokenizer are the configuration in config.py. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>plus_prose · how it works</title>
+<style>
+@font-face { font-family: 'Inter'; src: url('../../src/newsearch/surfaces/static/fonts/InterVariable.woff2') format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'Red Hat Mono'; src: url('../../src/newsearch/surfaces/static/fonts/RedHatMono-VF.woff2') format('woff2'); font-weight: 300 700; }
+:root {
+  --paper: #FCFAF8; --cream: #F8F5F1; --white: #FFFFFF; --head: #252423; --text: #5F5C59; --mute: #8E8985;
+  --border: #E8E2DC; --faded: #F0EBE5; --green: #1F7A4D;
+  --control: #3F7BC4; --control-wash: #EAF2FB; --prose: #F25C3B; --prose-wash: #FEF0EC; --prose-ink: #A6361C;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --sans: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Red Hat Mono', ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--paper); color: var(--head); font: 15px/1.45 var(--sans); -webkit-font-smoothing: antialiased; width: 1600px; padding: 44px 48px 40px; }
+h1 { font: 400 36px/1.1 var(--serif); letter-spacing: -0.01em; }
+h1 .arm { font: 500 30px var(--mono); color: var(--prose); }
+h1 span.soft { color: var(--mute); }
+.lede { margin-top: 8px; color: var(--text); font-size: 16px; max-width: 1300px; }
+.mono { font: 13px/1.4 var(--mono); }
+.small { font-size: 13.5px; color: var(--text); }
+.label { font: 500 11.5px/1.3 var(--mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--text); }
+mark { background: var(--prose-wash); color: var(--prose-ink); border-radius: 3px; padding: 0 2px; font-weight: 600; }
+
+.band { background: var(--white); border: 1px solid var(--faded); border-radius: 18px; padding: 18px 22px 20px; margin-top: 26px; }
+.band > header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.band > header .name { font: 400 23px/1 var(--serif); }
+.band > header .when { margin-left: auto; font: 500 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); background: var(--cream); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; }
+
+.flow { display: flex; align-items: stretch; }
+.step { flex: 1; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px 13px; background: var(--white); min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.step .n { font: 500 11px var(--mono); color: var(--mute); }
+.step b { font-weight: 600; font-size: 15.5px; }
+.arrow { flex: none; width: 34px; display: flex; align-items: center; justify-content: center; color: var(--mute); font-size: 20px; }
+.doc { background: var(--cream); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.4; }
+.doc .t { font-weight: 600; }
+.doc .s { color: var(--text); }
+.doc .p { color: var(--head); }
+.doc .p + .p { margin-top: 4px; }
+.gone { color: var(--mute); text-decoration: line-through; font: 12px var(--mono); }
+
+.row { display: grid; gap: 6px; }
+.col { display: grid; grid-template-columns: 92px 1fr 64px; align-items: center; gap: 10px; border-radius: 8px; padding: 6px 10px; font-size: 13px; border: 1px solid var(--border); background: var(--white); }
+.col .k { font: 500 12.5px var(--mono); }
+.col .w { font: 600 13px var(--mono); text-align: right; }
+.col.title, .col.summary { background: var(--control-wash); border-color: #CFE0F4; }
+.col.body { background: var(--prose-wash); border-color: var(--prose); }
+.col.body .w { color: var(--prose-ink); }
+.col.stored { background: var(--white); color: var(--mute); grid-template-columns: 92px 1fr; }
+.tokens { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.tok { font: 12.5px var(--mono); background: var(--cream); border: 1px solid var(--border); border-radius: 6px; padding: 2px 7px; }
+.tok .to { color: var(--prose-ink); font-weight: 600; }
+
+.score { font: 14px/1.6 var(--mono); background: var(--cream); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.score .wt { color: var(--prose-ink); font-weight: 600; }
+.cards { display: grid; gap: 5px; }
+.card { display: flex; gap: 8px; align-items: baseline; border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 13px; background: var(--white); }
+.card .r { font: 600 12px var(--mono); color: var(--mute); }
+.card.hit { border-color: var(--prose); background: var(--prose-wash); }
+.levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 4px; }
+.levels span { text-align: center; font: 11.5px var(--mono); padding: 5px 0; border-radius: 7px; background: var(--cream); border: 1px solid var(--border); white-space: nowrap; }
+.levels span.on { background: var(--prose-wash); border-color: var(--prose); color: var(--prose-ink); font-weight: 600; }
+
+.why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 22px; }
+.note { border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; background: var(--white); }
+.note b { display: block; font-weight: 600; font-size: 15.5px; margin-bottom: 4px; }
+.note .small { line-height: 1.5; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.compare div { border-radius: 8px; padding: 7px 9px; font-size: 12.5px; border: 1px solid var(--border); }
+.compare .miss { background: var(--control-wash); border-color: #CFE0F4; }
+.compare .find { background: var(--prose-wash); border-color: var(--prose); }
+.compare .h { font: 500 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; display: block; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<h1><span class="arm">plus_prose</span> <span class="soft">· how one article becomes findable, and how a request finds it</span></h1>
+<p class="lede">The control index holds only what the feed says: a title and a summary. <b>plus_prose</b> adds the article itself, crawled once and stripped to its paragraphs, so a request can match a name, a figure or a term that only the body contains.</p>
+
+<section class="band">
+  <header><span class="name">1 · Building the index</span><span class="small">Rust indexer, one subcommand per step</span><span class="when">before any query</span></header>
+  <div class="flow">
+    <div class="step">
+      <span class="n">feed · committed</span><b>The feed item</b>
+      <div class="doc"><div class="t">Port strike ends</div><div class="s">Dockers return to work after a pay offer.</div></div>
+      <span class="small">All the control index ever sees. No name, no figure.</span>
+    </div>
+    <div class="arrow">→</div>
+    <div class="step">
+      <span class="n">crawl · polite</span><b>The page, fetched once</b>
+      <div class="doc mono" style="font-size:12px">&lt;nav&gt;…&lt;/nav&gt; &lt;article&gt; &lt;h1&gt;… &lt;p&gt;… &lt;aside class="ad"&gt;… &lt;footer&gt;…</div>
+      <span class="small">robots.txt honoured, one connection per host. A refusal is final: that article keeps an empty body.</span>
+    </div>
+    <div class="arrow">→</div>
+    <div class="step">
+      <span class="n">prune · no model</span><b>Only the paragraphs</b>
+      <div class="doc"><div class="p">Dockers voted to end the strike on Friday.</div><div class="p"><mark>Marta Vidal</mark>, who chairs the Harbour Trust, said the offer of <mark>6.5%</mark> was final.</div></div>
+      <span class="gone">menus · ads · share buttons · related links</span>
+      <span class="small">First the &lt;article&gt; or &lt;main&gt; element, else the densest block of text, else the whole page.</span>
+    </div>
+    <div class="arrow">→</div>
+    <div class="step" style="flex:1.25">
+      <span class="n">index · SQLite FTS5</span><b>One row per article</b>
+      <div class="row">
+        <div class="col title"><span class="k">title</span><span>Port strike ends</span><span class="w">× 1</span></div>
+        <div class="col summary"><span class="k">summary</span><span>Dockers return to work…</span><span class="w">× 1</span></div>
+        <div class="col body"><span class="k">body</span><span>…<mark>Marta Vidal</mark>… <mark>6.5%</mark>…</span><span class="w">× 0.5</span></div>
+        <div class="col stored"><span class="k">stored</span><span class="mono" style="font-size:12px">id · source · date · url · keywords: shown on the card, never searched</span></div>
+      </div>
+      <span class="small">Every word is lower-cased, accents removed and stemmed:</span>
+      <div class="tokens"><span class="tok">Dockers → <span class="to">docker</span></span><span class="tok">voted → <span class="to">vote</span></span><span class="tok">chairs → <span class="to">chair</span></span><span class="tok">café → <span class="to">cafe</span></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <header><span class="name">2 · Answering a request</span><span class="small">Python engine, one SQL statement</span><span class="when">milliseconds, no model</span></header>
+  <div class="flow">
+    <div class="step">
+      <span class="n">request</span><b>What the caller asks</b>
+      <div class="doc"><span class="gone" style="font:inherit">I need recent news coverage about</span> <mark>Marta Vidal</mark>, who chairs a harbour trust: what has she said? <span class="gone" style="font:inherit">Please provide the details and exclude stock market reports.</span></div>
+      <span class="small">A request of 20 words or more is reduced to what it asks for: request vocabulary and exclusion clauses are dropped, by rules. Shorter queries are ranked as typed.</span>
+    </div>
+    <div class="arrow">→</div>
+    <div class="step">
+      <span class="n">match</span><b>Any of the words</b>
+      <div class="score">"marta" OR "vidal" OR "who"<br>OR "chairs" OR "harbour" OR "trust"<br>OR "what" OR "has" OR "she" OR "said"</div>
+      <span class="small">Each word quoted: user text never reaches the index as syntax. Stemmed the same way as the article.</span>
+    </div>
+    <div class="arrow">→</div>
+    <div class="step" style="flex:1.15">
+      <span class="n">rank · BM25</span><b>Weighted by where it matched</b>
+      <div class="score">bm25(articles, <span>1</span>, <span>1</span>, <span class="wt">0.5</span>)<br><span class="small" style="font-family:var(--sans)">title · summary · body</span><br>ORDER BY score, id LIMIT 10</div>
+      <span class="small">Rare words count more; a match in the body counts half a match in the title. Ties are broken by article id, so the order never changes between runs.</span>
+    </div>
+    <div class="arrow">→</div>
+    <div class="step" style="flex:1.1">
+      <span class="n">ten cards · then more only if asked</span><b>What the caller sees</b>
+      <div class="cards">
+        <div class="card hit"><span class="r">1</span><span><b>Port strike ends</b> <span class="small">· the name is in its body, not on the card</span></span></div>
+        <div class="card"><span class="r">2</span><span>Harbour cranes upgraded…</span></div>
+        <div class="card"><span class="r">…</span><span>eight more</span></div>
+      </div>
+      <div class="levels"><span>L0 card</span><span>L1 summary</span><span class="on">L2 passages</span><span>L3 full text</span></div>
+      <span class="small">The caller opens one article: L2 returns the paragraphs that match, within a token budget.</span>
+    </div>
+  </div>
+</section>
+
+<div class="why">
+  <div class="note">
+    <b>What it changes</b>
+    <span class="small">The same request on both indexes:</span>
+    <div class="compare">
+      <div class="miss"><span class="h" style="color:var(--control)">summary_only</span>“Marta Vidal” is in no title or summary: the article is not among the ten cards. Rewording cannot help.</div>
+      <div class="find"><span class="h" style="color:var(--prose-ink)">plus_prose</span>The body matches: the article is in the ten cards, and its passage answers the question.</div>
+    </div>
+  </div>
+  <div class="note">
+    <b>Why the body weighs 0.5</b>
+    <span class="small">A long article that mentions a word many times would outrank a short one that is <i>about</i> it, and articles whose publisher refused the crawler (empty body) would sink. At 0.5 the body finds what only it contains without burying the rest. Weighting it more lost recall at every step (<span class="mono">docs/tuning.md</span>).</span>
+  </div>
+  <div class="note">
+    <b>Why its own index file</b>
+    <span class="small">In FTS5 a column with weight 0 still matches, and BM25 normalises by the length of the whole row. Sharing one table would leak the body into the control. So each index is its own file, named by a hash of everything in it, and never written twice.</span>
+  </div>
+</div>
+
+</body>
+</html>

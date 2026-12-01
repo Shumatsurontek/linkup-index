@@ -24,6 +24,10 @@ it as a command, so the agent gets exactly the tools a user would.
 
 ## The two paths
 
+![The pipeline end to end, and the default disclosure level of each surface](pipeline.gif)
+
+How `plus_prose` turns one article into a row, and how a request finds it: [`plus-prose.png`](plus-prose.png).
+
 **A query** (milliseconds, no network, no model)
 
 1. A surface receives it: `GET /api/search`, the MCP `search` tool, or `newsearch search`.
