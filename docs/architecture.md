@@ -126,10 +126,12 @@ Reconsider when: the callers are people reading three results (then Hit@3, which
 reported), or when real agent traffic gives labels for free: what an agent opened after a
 search is a relevance judgment.
 Known weakness, measured: Recall@10 is computed on the request as written, and an LLM caller
-does not send it as written. In the agent benchmark the agent reworded most of its searches and
-its answers were as good on the control as on either candidate. Before another indexing arm is
-built on this metric, score the rankings on the searches agents actually typed (they are in the
-transcripts under `data/agent/`), and make the agent tasks hard enough not to be saturated.
+does not send it as written. In the agent benchmark the agent reworded most of its searches, and
+Recall@10 scored on those searches (`agentbench.step`) leaves the control close to the
+candidates; its answers were as good on the control as on either. The rule is kept: it was
+fixed before the run, and it is right for a caller that sends text as typed. Before another
+indexing arm is built on this metric, decide which caller it is for, and make the agent tasks
+hard enough not to be saturated.
 
 ## Growth scenarios
 

@@ -442,7 +442,7 @@ def test_an_agent_run_is_read_from_its_transcript_and_a_failed_run_is_not_an_ans
     cards = json.dumps({"tokens_estimate": 700, "results": [{"id": "a", "keywords": ["walkout *", "port"]}]})
     run = agentbench.read_run(session(("search", {"query": "strike"}, cards, False), ("disclose", {"article_id": "a"}, json.dumps({"tokens_estimate": 250, "passages": ["text"]}), False),
                                       ("search", {"query": "more"}, "tool budget used", True), answer={"answer": "The strike ended.", "sources": ["a", "a", "b"], "found": True}))
-    assert (run["answered"], run["tool_calls"], run["searches"], run["discloses"], run["refused_calls"], run["tokens_disclosed"], run["first_search"]) == (True, 2, 1, 1, 1, 950, "strike")
+    assert (run["answered"], run["tool_calls"], run["searches"], run["discloses"], run["refused_calls"], run["tokens_disclosed"], run["first_search"]) == (True, 2, 1, 1, 1, 950, "strike") and run["first_search_ids"] == ["a"]
     assert [agentbench.adds_words("port strike ends", search) for search in ("Strike, port!", "dockers strike", None)] == [False, True, None]  # the agent brought a word of its own
     assert (run["input_tokens"], run["output_tokens"], run["cost_usd"], run["latency_s"], run["sources"]) == (600, 70, 0.02, 4.2, ["a", "b"])  # the agent model only; sources deduplicated
     assert "walkout\"" in run["evidence"] and " *" not in run["evidence"] and "tool budget used" not in run["evidence"]  # nothing tells the judge which index matched
@@ -454,11 +454,16 @@ def test_an_agent_run_is_read_from_its_transcript_and_a_failed_run_is_not_an_ans
     judgments = {("q", "a"): {"label": "relevant"}, ("q", "b"): {"label": "not_relevant"}}
     assert agentbench.cited("q", ["a", "b", "c"], judgments) == {"relevant": 1, "not_relevant": 1, "unjudged": 1, "cites_relevant": True}
     assert agentbench.cited("q", ["c"], judgments)["cites_relevant"] is None and agentbench.cited("q", ["b"], judgments)["cites_relevant"] is False  # unjudged is unknown, not irrelevant
+    # Single step: the cards of the search the agent typed, against the same judgments. Unjudged cards count for nothing.
+    assert agentbench.step("q", ["a", "b", "c"], judgments) == {"relevant_found": 1, "relevant_known": 1, "unjudged": 1, "recall": 1.0}
+    assert agentbench.step("q", ["b"], judgments)["recall"] == 0.0 and agentbench.step("q", None, judgments)["recall"] == 0.0  # an agent that never searched found nothing
+    assert agentbench.step("other", ["a"], judgments)["recall"] is None  # no relevant article is known: undetermined, not zero
 
 
 def test_agent_arms_are_compared_on_the_same_queries_and_against_the_noise_floor():
     labels = ["summary_only", "plus_prose", agentbench.NOISE_ARM]
-    graded = lambda answers, supported="yes", cites=True: {"answered": True, "grade": {"answers_request": answers, "supported": supported}, "cited": {"cites_relevant": cites, "relevant": int(bool(cites))}, "search_adds_words": True, "tool_calls": 1, "searches": 1, "discloses": 0,
+    graded = lambda answers, supported="yes", cites=True: {"answered": True, "grade": {"answers_request": answers, "supported": supported}, "cited": {"cites_relevant": cites, "relevant": int(bool(cites))}, "search_adds_words": True,
+                                                            "first_search_judged": {"relevant_found": int(answers == "yes"), "relevant_known": 1, "unjudged": 2, "recall": float(answers == "yes")}, "tool_calls": 1, "searches": 1, "discloses": 0,
                                                             "refused_calls": 0, "tokens_disclosed": 100, "input_tokens": 1000, "output_tokens": 100, "cost_usd": 0.02, "latency_s": 4.0}
     rows = [{"id": "q1", "split": "dev", "kind": "keyword", "query": "one", "arms": {"summary_only": graded("no", "no_claims", None), "plus_prose": graded("yes"), agentbench.NOISE_ARM: graded("no", "no_claims", None)}},
             {"id": "q2", "split": "dev", "kind": "keyword", "query": "two", "arms": {"summary_only": graded("yes"), "plus_prose": graded("yes", "partly"), agentbench.NOISE_ARM: graded("partly")}},
@@ -470,7 +475,14 @@ def test_agent_arms_are_compared_on_the_same_queries_and_against_the_noise_floor
     assert summary["queries_with_claims_in_every_arm"] == 2 and [summary["arms"][label]["supported_rate"] for label in labels] == [1.0, 0.5, 1.0]  # q1 is left out for every arm
     assert summary["queries_with_judged_citations"] == 2 and summary["arms"]["summary_only"]["answers_without_claims"] == 1
 
-    result = {"protocol": {"control": "summary_only", "noise_arm": agentbench.NOISE_ARM, "arms": labels}, "queries": rows}
+    assert [summary["arms"][label]["first_search_recall"] for label in labels] == [0.3333, 1.0, 0.0] and summary["arms"]["plus_prose"]["first_search_hits"] == 3 and summary["queries_with_known_relevant"] == 3
+    assert summary["delta_first_search_recall"]["plus_prose"]["points"] == 66.67
+
+    result = {"protocol": {"control": "summary_only", "noise_arm": agentbench.NOISE_ARM, "arms": labels}, "queries": rows, "summary": {"in_corpus": summary}}
+    assert agentbench.better_than_control(result) == []  # three queries: the interval of a +50 pt difference still reaches zero
+    intervals = {"plus_prose": [1.0, 9.0], "plus_keywords": [-2.0, 6.0], agentbench.NOISE_ARM: [0.5, 4.0]}
+    decided = {"protocol": result["protocol"], "summary": {"in_corpus": {"delta_answer_score": {label: {"interval_points": interval} for label, interval in intervals.items()}}}}
+    assert agentbench.better_than_control(decided) == ["plus_prose"]  # the whole interval above zero; the second control run never qualifies
     assert [(change["id"], change["differing"], change["control_stable"]) for change in agentbench.changed(result)] == [("q1", ["plus_prose"], True), ("q3", ["plus_prose"], True)]
 
 

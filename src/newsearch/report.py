@@ -1,7 +1,8 @@
 """Human-readable views of the benchmark result files.
 
-The numbers in the README and in the Evaluation screen are formatted here from quality.json,
-perf.json, reindex.json and agent.json; they are never typed by hand.
+The numbers in the README, in docs/results.md and in the Evaluation screen are formatted here
+from quality.json, perf.json, reindex.json and agent.json; they are never typed by hand.
+The README gets a short block (`summary_markdown`); docs/results.md gets every table.
 """
 
 import json
@@ -273,11 +274,13 @@ def agent_markdown(agent: dict) -> str:
         return [f"`{label}`", f"{100 * arm['answer_score']:.1f}", " / ".join(str(arm["answers"][grade]) for grade in ("yes", "partly", "no")),
                 "—" if delta is None else f"{_points(delta)}, {delta['better']} better / {delta['worse']} worse", rate(arm["supported_rate"]), rate(arm["cites_relevant_rate"]),
                 f"{arm['relevant_cited']:.2f}", rate(arm["search_adds_words_rate"]),
+                "n/a" if arm["first_search_recall"] is None else f"{100 * arm['first_search_recall']:.1f}%" + (f" ({_points(inside['delta_first_search_recall'][label])})" if label in inside["delta_first_search_recall"] else "")
+                + f", at least one in {arm['first_search_hits']} of {inside['queries_with_known_relevant']}",
                 f"{off['answers']['yes']} of {outside['queries']}", f"{arm['tool_calls']:.2f} ({arm['searches']:.2f} search, {arm['discloses']:.2f} disclose)",
                 f"{arm['input_tokens']:,.0f} / {arm['output_tokens']:,.0f}", f"{arm['tokens_disclosed']:,.0f}", f"${arm['cost_usd']:.3f}", f"{arm['latency_p50_s']:.1f} s"]
 
     table = _table(["Index", f"Answer score, {inside['queries']} in-corpus queries", "yes / partly / no", "Δ vs control, 95% interval", f"Supported by the evidence (n = {inside['queries_with_claims_in_every_arm']})",
-                    f"Cites a judged-relevant article (n = {inside['queries_with_judged_citations']})", "Relevant articles cited per answer", "First search adds words that are not in the request", "Out of corpus: says so", "Tool calls per answer", "Tokens in / out", "Tokens the index disclosed", "Cost per answer", "Latency p50"],
+                    f"Cites a judged-relevant article (n = {inside['queries_with_judged_citations']})", "Relevant articles cited per answer", "First search adds words that are not in the request", "Recall@10 of the agent's first search (Δ vs control, 95% interval)", "Out of corpus: says so", "Tool calls per answer", "Tokens in / out", "Tokens the index disclosed", "Cost per answer", "Latency p50"],
                    [line(label) for label in protocol["arms"]])
     moved = agentbench.changed(agent)
     stable = [row for row in moved if row["control_stable"]]
@@ -290,32 +293,105 @@ def agent_markdown(agent: dict) -> str:
         f"at most {protocol['tool_budget']} `search` or `disclose` calls, {protocol['answer_words']} words, the same access to article text for every index. "
         f"`{protocol['judge_model']}` grades each answer against the query's intent and against what the agent retrieved, without knowing the index (prompt `{protocol['judge_prompt']}`). "
         f"Answer score: yes = 1, partly = 0.5, no = 0, mean x 100. One run per cell; `{protocol['noise_arm']}` is the control run a second time, "
-        f"so its difference with the control is what run-to-run noise alone produces. {failed} failed runs; {agent['evidence_truncated']} answers graded on truncated evidence.\n\n{table}\n\n"
+        f"so its difference with the control is what run-to-run noise alone produces. {failed} failed runs; {agent['evidence_truncated']} answers graded on truncated evidence.\n\n"
+        "Three levels of evaluator. Single step: Recall@10 of the first search the agent typed, against the judgments of the ranking benchmark "
+        f"(a lower bound: about {inside['arms'][protocol['control']]['first_search_unjudged']:.0f} of its ten cards were never judged for that query). "
+        "Trajectory: tool calls, tokens, latency. Final response: the judge's two grades, and whether the answer cites a judged-relevant article.\n\n"
+        f"{table}\n\n"
         f"Queries where an index got a different grade than the control: {len(moved)} of {inside['queries']}, {len(stable)} of them where the control agreed with itself.\n\n" + (changes if moved else "")
     )
 
 
+# --- the README block: the decision on one screen ---------------------------------------------
+
+
+def summary_markdown(quality: dict | None, perf: dict | None, reindex: dict | None, agent: dict | None) -> str:
+    """What the three benchmarks say, short enough to be read: the verdict and its scope, one
+    row per index, one row per server. Everything else is in docs/results.md."""
+    if quality is None:
+        return "_No relevance run recorded: `uv run newsearch eval`._"
+    decision = evaluation.decide(quality, perf, reindex)
+    control, arms = quality["control"], [quality["control"], *quality["candidates"]]
+    recall, inside = quality["summary"]["in_corpus"], agent["summary"]["in_corpus"] if agent else None
+    rate = lambda value: "n/a" if value is None else f"{100 * value:.1f}%"
+    lines = [(f"**Verdict, by the rule fixed before the run: {'keep' if decision['kept_control'] else 'ship'} `{decision['winner']}`.** " if decision["winner"] else "**No verdict yet.** ")
+             + f"The rule reads Recall@10 on literal queries, each request sent to the index exactly as written: {decision['reason']}."]
+    if agent:
+        better = agentbench.better_than_control(agent)
+        lines.append(f"**For the agent we tested** (`{agent['protocol']['agent_model']}`, through MCP): "
+                     + (f"{', '.join(f'`{label}`' for label in better)} gives better answers than `{control}`." if better
+                        else f"no index gives better answers than `{control}`; every difference is within what running `{control}` twice produces. No reason here to switch from `{control}`."))
+
+    def index_row(label: str) -> list[str]:
+        ranked = label in arms
+        delta = recall["delta_recall"].get(label) if ranked else None
+        run = inside["arms"][label] if inside else None
+        answers = inside["delta_answer_score"].get(label) if inside else None
+        built = (reindex or {}).get("arms", {}).get(label, {}) if ranked else {}
+        measured = (perf or {}).get("variants", {}).get(label) if ranked else None
+        name = f"`{label}`" if ranked else f"`{control}`, run again"
+        return [name,
+                rate(recall["recall"]["arms"][label]["mean"]) + (f" ({_points(delta)})" if delta else "") if ranked else "—",
+                "n/a" if run is None else rate(run["first_search_recall"]),
+                "n/a" if run is None else f"{100 * run['answer_score']:.1f}" + (f" ({_points(answers)})" if answers else ""),
+                "—" if not ranked else "none" if label == control else f"{built['indexing_s']:.0f} s" if built.get("available") else UNAVAILABLE,
+                f"{measured['index_size_bytes'] / 1e6:.1f} MB" if measured else "—" if not ranked else "n/a",
+                f"{measured['engine']['p95_ms']:.2f} ms" if measured else "—" if not ranked else "n/a"]
+
+    labels = [*arms, *([agent["protocol"]["noise_arm"]] if agent else [])]
+    known = f"{inside['queries_with_known_relevant']} queries" if inside else "no agent run"
+    table = _table(["Index", f"Recall@10, request as written ({recall['recall']['eligible']} queries; Δ vs control, 95% interval)", f"Recall@10, the agent's own first search ({known})",
+                    "Agent answer score, 0 to 100 (Δ vs control, 95% interval)", "Extra indexing time", "Index size", "Ranking p95"], [index_row(label) for label in labels])
+    parts = ["\n\n".join(lines), table]
+
+    if perf:
+        shipped = decision["winner"] or control
+        levels = [str(level) for level in perf["protocol"]["load_levels"]]
+        alone, loaded = levels[0], levels[-1]
+        names = {"python": "Python app, 1 process (`serve`)", "python_workers": f"Python app, {loaded} worker processes", "rust": "Rust server, 1 process (experimental)"}
+        cell = lambda server, level: perf["serving"][server]["variants"][shipped][level]
+        cpu = lambda value: "n/a" if value is None else f"{value:.2f} s"
+        parts.append(f"Serving `/api/search` on `{shipped}`, one load generator for all three:\n\n" + _table(
+            ["Server", "1 client, p50", f"{loaded} clients, throughput", f"{loaded} clients, p95", f"{loaded} clients, CPU per 1,000 requests"],
+            [[names.get(server, server), f"{cell(server, alone)['p50_ms']:.2f} ms", f"{cell(server, loaded)['throughput_rps']:,.0f} req/s", f"{cell(server, loaded)['p95_ms']:.2f} ms", cpu(cell(server, loaded)["cpu_s_per_1k_requests"])]
+             for server in perf["serving"]]))
+    parts.append(f"Snapshot `{quality['snapshot_id']}`, {quality['article_count']} articles. Intervals are paired bootstraps over queries. "
+                 "Every table, each query and the conditions of each measurement: [`docs/results.md`](docs/results.md).")
+    return "\n\n".join(parts)
+
+
 def results_block(paths: Paths) -> str:
     quality, perf, reindex, agent = read_json(paths.quality), read_json(paths.perf), read_json(paths.reindex), read_json(paths.agent)
+    return f"{START}\n<!-- generated by `uv run newsearch report`; do not edit by hand -->\n\n{summary_markdown(quality, perf, reindex, agent)}\n\n{END}"
+
+
+def results_doc(paths: Paths) -> str:
+    """docs/results.md: every table, in full."""
+    quality, perf, reindex, agent = read_json(paths.quality), read_json(paths.perf), read_json(paths.reindex), read_json(paths.agent)
     parts = [
-        decision_markdown(evaluation.decide(quality, perf, reindex)),
-        pipeline_markdown(reindex) if reindex else "_No reindex recorded: `uv run newsearch reindex`._",
-        quality_markdown(quality) if quality else "_No relevance run recorded: `uv run newsearch eval`._",
-        perf_markdown(perf) if perf else "_No performance run recorded: `uv run newsearch bench`._",
-        agent_markdown(agent) if agent else "_No agent run recorded: `uv run newsearch agent-bench`._",
+        "# Results\n\n<!-- generated by `uv run newsearch report` from eval/results/; do not edit by hand -->\n\nThe short version is in the [README](../README.md#results).",
+        "## Verdict\n\n" + decision_markdown(evaluation.decide(quality, perf, reindex)),
+        "## Indexing pipeline\n\n" + (pipeline_markdown(reindex) if reindex else "_No reindex recorded: `uv run newsearch reindex`._"),
+        "## Relevance: the request as written\n\n" + (quality_markdown(quality) if quality else "_No relevance run recorded: `uv run newsearch eval`._"),
+        "## Agent: answers through MCP\n\n" + (agent_markdown(agent) if agent else "_No agent run recorded: `uv run newsearch agent-bench`._"),
+        "## Serving performance\n\n" + (perf_markdown(perf) if perf else "_No performance run recorded: `uv run newsearch bench`._"),
     ]
-    return f"{START}\n<!-- generated by `uv run newsearch report`; do not edit by hand -->\n\n" + "\n\n".join(parts) + f"\n\n{END}"
+    return "\n\n".join(parts) + "\n"
 
 
 def sync_readme(paths: Paths, check: bool) -> int:
-    """Rewrites the block between the README markers. With check=True, writes nothing and
-    returns 1 when the README does not match the result files."""
+    """Rewrites the block between the README markers and docs/results.md. With check=True,
+    writes nothing and returns 1 when either does not match the result files."""
     text = paths.readme.read_text(encoding="utf-8")
     assert START in text and END in text, "README.md lost its results markers"
     updated = text[: text.index(START)] + results_block(paths) + text[text.index(END) + len(END) :]
+    doc = results_doc(paths)
+    current = updated == text and paths.results_doc.exists() and paths.results_doc.read_text(encoding="utf-8") == doc
     if check:
-        print("README results are up to date" if updated == text else "README results are stale: run `uv run newsearch report`")
-        return 0 if updated == text else 1
+        print("README results and docs/results.md are up to date" if current else "README results or docs/results.md are stale: run `uv run newsearch report`")
+        return 0 if current else 1
     paths.readme.write_text(updated, encoding="utf-8")
-    print("README results section regenerated")
+    paths.results_doc.parent.mkdir(parents=True, exist_ok=True)
+    paths.results_doc.write_text(doc, encoding="utf-8")
+    print("README results section and docs/results.md regenerated")
     return 0
