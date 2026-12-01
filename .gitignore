@@ -10,6 +10,12 @@ data/pages/
 data/bodies/
 # Transcripts of the agent benchmark quote the articles the agent opened.
 data/agent/
+# Follow-up benchmarks have their own corpus root, with the same local caches.
+followup/*/data/pages/
+followup/*/data/bodies/
+followup/*/data/index/
+followup/*/data/agent/
+followup/*/local/
 # Optional licensed display font, dropped in by hand (see README).
 src/newsearch/static/fonts/local/
 # Rust build output.

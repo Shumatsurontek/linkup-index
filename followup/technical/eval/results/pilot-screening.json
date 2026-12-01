@@ -1,0 +1,361 @@
+{
+ "corpus": "technical",
+ "language": "English",
+ "split": "screen",
+ "depth": 10,
+ "rewrites": 3,
+ "rewriter": "claude-sonnet-5-5",
+ "summary": {
+  "screening": {
+   "questions": 17,
+   "summary_only": {
+    "as_asked": 3,
+    "rewritten": 5
+   },
+   "plus_prose": {
+    "as_asked": 15,
+    "rewritten": 17
+   }
+  },
+  "fact_check": {
+   "questions": 0,
+   "summary_only": {
+    "as_asked": 0,
+    "rewritten": 0
+   },
+   "plus_prose": {
+    "as_asked": 0,
+    "rewritten": 0
+   }
+  },
+  "gist": {
+   "questions": 0,
+   "summary_only": {
+    "as_asked": 0,
+    "rewritten": 0
+   },
+   "plus_prose": {
+    "as_asked": 0,
+    "rewritten": 0
+   }
+  },
+  "body": {
+   "questions": 17,
+   "summary_only": {
+    "as_asked": 3,
+    "rewritten": 5
+   },
+   "plus_prose": {
+    "as_asked": 15,
+    "rewritten": 17
+   }
+  }
+ },
+ "questions": [
+  {
+   "id": "te-ss01",
+   "need": "screening",
+   "searches": [
+    "CVE-2026-24515",
+    "CVE-2026-24515 vulnerability fix version",
+    "CVE-2026-24515 patched security advisory"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ss02",
+   "need": "screening",
+   "searches": [
+    "OpenSSL engineers presentations",
+    "OpenSSL engineers giving presentations conference",
+    "OpenSSL team talks presentations"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": false,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ss03",
+   "need": "screening",
+   "searches": [
+    "Diego Russo CPython JIT",
+    "Diego Russo JIT Arm",
+    "Diego Russo Python JIT contributor works on"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ss04",
+   "need": "screening",
+   "searches": [
+    "GOEXPERIMENT=nosizespecializedmalloc",
+    "Go 1.27 release notes size specialized malloc",
+    "nosizespecializedmalloc size-specialized memory allocation Go runtime"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ss05",
+   "need": "screening",
+   "searches": [
+    "Prisma",
+    "Prisma ORM example",
+    "Prisma database toolkit schema client"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ss06",
+   "need": "screening",
+   "searches": [
+    "y-cruncher pi digits",
+    "y-cruncher software record calculation Alexander Yee",
+    "y-cruncher pi world record trillion digits"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ss07",
+   "need": "screening",
+   "searches": [
+    "util/find-undoc-api.pl",
+    "find-undoc-api.pl undocumented API functions",
+    "find-undoc-api script lists undocumented"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ss08",
+   "need": "screening",
+   "searches": [
+    "index.golang.org endpoint",
+    "index.golang.org Go module index",
+    "Go module mirror index.golang.org proxy.golang.org"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ss09",
+   "need": "screening",
+   "searches": [
+    "Meerkat",
+    "Meerkat designed to",
+    "Meerkat app tool launch"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ss10",
+   "need": "screening",
+   "searches": [
+    "Cloudflare Quicksilver",
+    "Quicksilver key-value store configuration distributed edge Cloudflare",
+    "Quicksilver replicates configuration changes globally Cloudflare network"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ss11",
+   "need": "screening",
+   "searches": [
+    "MOLE hide",
+    "MOLE aims to hide",
+    "what is MOLE obfuscation conceal"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ss12",
+   "need": "screening",
+   "searches": [
+    "Procore",
+    "Procore construction software",
+    "Procore Technologies"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ss13",
+   "need": "screening",
+   "searches": [
+    "Kumar Aditya NumPy",
+    "Kumar Aditya NumPy free-threaded Python",
+    "Kumar Aditya CPython core developer NumPy thread safety"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ss14",
+   "need": "screening",
+   "searches": [
+    "bocpy",
+    "bocpy Python package behavior-oriented concurrency",
+    "bocpy implementation safety features"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ss15",
+   "need": "screening",
+   "searches": [
+    "RFC8446",
+    "RFC 8446 TLS 1.3",
+    "RFC 8446 Transport Layer Security version 1.3"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": false,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ss16",
+   "need": "screening",
+   "searches": [
+    "Cameron Balahan Go blog",
+    "Cameron Balahan Go team",
+    "Cameron Balahan wrote on behalf of the Go team"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ss17",
+   "need": "screening",
+   "searches": [
+    "Codename MDASH pilot maintainers",
+    "MDASH pilot open source maintainers response",
+    "Codename MDASH"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  }
+ ],
+ "drafting": {
+  "rejected": {
+   "screening": {
+    "the question names the story": 127,
+    "writer: nothing fits": 8,
+    "the tracked entity is in too many articles": 14,
+    "anchor is also in the title or summary": 2,
+    "anchor is not in the body, word for word": 1,
+    "the question does not name the tracked entity": 1,
+    "evidence is also in the title or summary": 1
+   }
+  },
+  "kept": {
+   "screening": 17
+  }
+ }
+}

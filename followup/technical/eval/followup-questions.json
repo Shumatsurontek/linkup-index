@@ -1,0 +1,372 @@
+[
+ {
+  "id": "te-ps01",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What does the OpenSSL audit write about CVE-2016-2181, and what status does it give that issue?",
+  "answer": "CVE-2016-2181, a DTLS replay protection denial-of-service issue, is named as a significant security issue that had already been addressed.",
+  "anchor": "CVE-2016-2181",
+  "source_article": "389ddafa13e3c713",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ps02",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What pi fact is attributed to the stand-up mathematician Matt Parker, and what does it say?",
+  "answer": "Matt Parker supplied a pi fact: co-prime probability is 6/π², and the sum of square unit fractions is π²/6.",
+  "anchor": "Matt Parker",
+  "source_article": "f8971d0375d71be4",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ps03",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What is reported about ISC, in terms of selling support contracts that give early access to security vulnerabilities?",
+  "answer": "ISC sells support contracts that include early access to security vulnerabilities; the model has had problems and public concerns, and OpenSSL could learn from its changes.",
+  "anchor": "ISC",
+  "source_article": "733e393df9f1e63b",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ps04",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What do OpenSSL's face-to-face meeting notes say about the CRYPTO_RWLOCK primitive, and what problem does it cause?",
+  "answer": "CRYPTO_RWLOCK is OpenSSL's traditional lock primitive; its read_lock and write_lock can return failure, complicating code. Proposals made it infallible or added a new internal API.",
+  "anchor": "CRYPTO_RWLOCK",
+  "source_article": "33a0a2ae9936427a",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ps05",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What does the TLS1_3_VERSION_DRAFT_TXT macro in OpenSSL's tls1.h tell you, and is it going to be removed?",
+  "answer": "A macro in tls1.h that reveals which TLSv1.3 draft version an OpenSSL checkout implements; it will be removed once the final standard is released.",
+  "anchor": "TLS1_3_VERSION_DRAFT_TXT",
+  "source_article": "d8a4d6deed89d99f",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ps06",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What does the Go blog post on the new encoding/json/v2 API say about CVE-2017-12635?",
+  "answer": "Cited as an example of duplicate JSON object member names being exploited by attackers; encoding/json accepted duplicates, which v2 now rejects.",
+  "anchor": "CVE-2017-12635",
+  "source_article": "c69a4026f5b4f206",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ps07",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What is reported about Barry Fussell in the OpenSSL TAC election results, and which committee seat did he win?",
+  "answer": "Barry Fussell (Cisco) was elected to a Technical Advisory Committee seat for Large Businesses.",
+  "anchor": "Barry Fussell",
+  "source_article": "ccb646c6bb11c176",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ps08",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What does the OpenSSL release notice say about CVE-2025-15468?",
+  "answer": "CVE-2025-15468 is a NULL dereference in the SSL_CIPHER_find() function when it receives an unknown cipher ID.",
+  "anchor": "CVE-2025-15468",
+  "source_article": "a9e72eb6c21f4020",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-pf01",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "Which NIST specification does the new LMS signature verification support in the OpenSSL 3.6 beta follow?",
+  "answer": "LMS signature verification is added as per NIST SP 800-208, and is present in both the FIPS and default providers.",
+  "anchor": "SP 800-208",
+  "source_article": "8e7af2b4a63d8cd1",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-pf02",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "What CVSS 4.0 severity score was assigned to the PHP session-handler flaw CVE-2026-126714 (phpAfterShell)?",
+  "answer": "phpAfterShell (CVE-2026-126714) scores 9.2 out of 10 (Critical) under CVSS 4.0.",
+  "anchor": "9.2",
+  "source_article": "0c86565354b6242e",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-pf03",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "Which OpenSSL FIPS validation certificate number is the base for the rebranded FIPS 140-2 certificates issued to Premium Support customers?",
+  "answer": "The rebranded OpenSSL FIPS 140-2 certificates are versions of certificate #4282.",
+  "anchor": "#4282",
+  "source_article": "09355e2ebe030ec4",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-pf04",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "When are the two live sessions of the OpenSSL Providers Workshop Users Track scheduled?",
+  "answer": "Two Users Track sessions: Dec 6, 2023 at 07:00 UTC and Dec 7, 2023 at 16:00 UTC, with registration links for each.",
+  "anchor": "Dec 6, 2023",
+  "source_article": "0a70f6f6d917b2bb",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-pf05",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "In the OpenSSL June 2025 contributors post, what constant did Kanagavel change to cut memory use, and what were the old and new values?",
+  "answer": "A constant was changed from 2048 to 512, reducing memory requested for the HashTable during RSA context creation in the PEI phase.",
+  "anchor": "512",
+  "source_article": "e9aebd02eed9d2dd",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-pf06",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "How much faster did Python start in Pyodide when loading from a memory snapshot compared with a cold initialization, and what were the timings?",
+  "answer": "About 4 times faster: 0.353 seconds from a memory snapshot versus 1.406 seconds initializing from scratch, for a simple Hello, world program.",
+  "anchor": "0.353",
+  "source_article": "041290f252c93975",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-pf07",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "For the new OpenSSL tutorial series accompanying version 3.2, in which directory of the release are the standalone C example files stored?",
+  "answer": "The standalone C sample files are in the demos/guide sub-directory of the OpenSSL 3.2 release.",
+  "anchor": "demos/guide",
+  "source_article": "aa6183f9d0aec397",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-pf08",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "How long is the full support period for OpenSSL 3.4 after its final release?",
+  "answer": "A one-year full support period starts at the final 3.4 release for regular releases, followed by one year of maintenance support.",
+  "anchor": "one-year full support period",
+  "source_article": "bc90ac1051214d70",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-pg01",
+  "split": "pilot",
+  "need": "gist",
+  "query": "Did OpenSSL extend the deadline for feedback on its draft mission and values statement, and until when?",
+  "answer": "Yes, OpenSSL extended the feedback period for its draft mission and values statement until 19 May 2023.",
+  "anchor": "19th May 2023",
+  "source_article": "f18e3c8ba30e2bb0",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-pg02",
+  "split": "pilot",
+  "need": "gist",
+  "query": "What is the new call-for-papers submission deadline for the OpenSSL Conference 2025?",
+  "answer": "The OpenSSL Conference 2025 extended its CFP submission deadline to June 22, 2025.",
+  "anchor": "June 22, 2025",
+  "source_article": "bb28b2ac96673751",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-pg03",
+  "split": "pilot",
+  "need": "gist",
+  "query": "Did the OpenSSL project formally adopt its Mission and Values Statement after community feedback, and how much support was there?",
+  "answer": "Yes. OpenSSL formally adopted the Mission and Values Statement after community feedback, with a clear majority (about 70%) agreeing.",
+  "anchor": "",
+  "source_article": "49ace0e05b0568af",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-pg04",
+  "split": "pilot",
+  "need": "gist",
+  "query": "What release cadence has OpenSSL announced after 4.0, and when are the next LTS and major versions due?",
+  "answer": "OpenSSL commits to a major release every two years: next LTS 4.2 in April 2027, then major 5.0 in October 2027.",
+  "anchor": "April 2027",
+  "source_article": "8438605fd844e704",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ss01",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about CVE-2026-24515, and which fix or version addresses it?",
+  "answer": "Addressed by upgrading the bundled libexpat to 2.7.4 (gh-144363), which also fixes CVE-2026-25210.",
+  "anchor": "CVE-2026-24515",
+  "source_article": "2df40109201e594e",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ss02",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about the OpenSSL Engineers, and how many presentations are they giving?",
+  "answer": "The OpenSSL Engineers present the workshop's Authors Track, which is split into 4 separate presentations, with audience questions after each talk and an open forum at the end.",
+  "anchor": "OpenSSL Engineers",
+  "source_article": "e9de5a88041487b8",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ss03",
+  "split": "screen",
+  "need": "screening",
+  "query": "What does this post say Diego Russo works on in the CPython JIT project?",
+  "answer": "Diego Russo is responsible for the JIT on ARM hardware and has recently started work on making the JIT friendly to profilers.",
+  "anchor": "Diego Russo",
+  "source_article": "5d2124a5bf3c459e",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ss04",
+  "split": "screen",
+  "need": "screening",
+  "query": "What does the Go 1.27 material say about the GOEXPERIMENT=nosizespecializedmalloc flag, and when should I use it?",
+  "answer": "Setting GOEXPERIMENT=nosizespecializedmalloc disables size-specialized allocation in Go 1.27; users should file an issue at go.dev/issue/new if needed.",
+  "anchor": "GOEXPERIMENT=nosizespecializedmalloc",
+  "source_article": "9a5e32c4f3995891",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ss05",
+  "split": "screen",
+  "need": "screening",
+  "query": "What does this article say about Prisma, and how is it used as an example?",
+  "answer": "Prisma is an ORM library written in TypeScript; its findMany on a User model infers return types from input values, used as an example for PEP 827.",
+  "anchor": "Prisma",
+  "source_article": "a6bd0e8bfb48f597",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ss06",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about y-cruncher, the software used for the pi digit calculations?",
+  "answer": "y-cruncher was used for pi records: version 0.5.4 for 5 trillion digits (2010); version 0.8.6 for 314 trillion digits (Nov 2025).",
+  "anchor": "y-cruncher",
+  "source_article": "4362877d1c0e32c6",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ss07",
+  "split": "screen",
+  "need": "screening",
+  "query": "What does the article say about the util/find-undoc-api.pl script, and what does it list?",
+  "answer": "The script util/find-undoc-api.pl lists the SSL API functions that lack documentation, which the project wants documented.",
+  "anchor": "util/find-undoc-api.pl",
+  "source_article": "f784eb376b820cf4",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ss08",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is said about the index.golang.org endpoint in this Go engineering post?",
+  "answer": "Used as the benchmark target, distributed worldwide and supporting TLS 1.3; 100 HTTP/1 requests took ~710 ms on Go 1.26 and ~150 ms on Go 1.27.",
+  "anchor": "index.golang.org",
+  "source_article": "1adae70ed0107eb3",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ss09",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about Meerkat, and what is it designed to do?",
+  "answer": "Meerkat is Cloudflare's experimental distributed consensus service, designed to manage its internal global control plane and powered by QuePaxa.",
+  "anchor": "Meerkat",
+  "source_article": "e4c8a7e81fa1447c",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ss10",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is Quicksilver, and what role does it play for Cloudflare?",
+  "answer": "Quicksilver is Cloudflare's distributed key-value store. The Zone Builder writes only changed keys to it, and Quicksilver propagates those changes across Cloudflare's network.",
+  "anchor": "Quicksilver",
+  "source_article": "d888d4590bb365d2",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ss11",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is MOLE, and what does it aim to hide, according to the source?",
+  "answer": "MOLE (\"Moderation Of unLinkable Endorsements\") is a new design that hides the token issuer's identity, so tokens can't be treated differently by issuer.",
+  "anchor": "MOLE",
+  "source_article": "0788fb8018607ef2",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ss12",
+  "split": "screen",
+  "need": "screening",
+  "query": "What does this article say about Procore?",
+  "answer": "Procore's Senior Manager of Data Engineering, Shishir Tewari, co-presented a GitHub Universe 2026 session with the author on agent skills.",
+  "anchor": "Procore",
+  "source_article": "d121304c3de64e9e",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ss13",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about Kumar Aditya's work on NumPy?",
+  "answer": "Kumar Aditya is working on NumPy changes that allow interoperability with the proposed buffer leasing PEP, though NumPy access to raw pointers is an interesting challenge.",
+  "anchor": "Kumar Aditya",
+  "source_article": "003a43963fe2ba3f",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ss14",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about the bocpy package, its implementation, and which safety features it currently has?",
+  "answer": "bocpy is a proof-of-concept BOC package on PyPI, built on subinterpreters; it runs in stable Python and has only isolation, not ownership, implemented.",
+  "anchor": "bocpy",
+  "source_article": "0aa6c8722952cdac",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ss15",
+  "split": "screen",
+  "need": "screening",
+  "query": "Is RFC8446 mentioned in this note, and what is said about it?",
+  "answer": "RFC8446 is the IETF document that published TLSv1.3, released one month before OpenSSL 1.1.1 came out.",
+  "anchor": "RFC8446",
+  "source_article": "fdc6dd0e3f4e460e",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ss16",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about Cameron Balahan in this Go blog post, and what did he write on the Go team's behalf?",
+  "answer": "Cameron Balahan wrote the 21 October 2026 post on behalf of the Go team, announcing the 2026 Go Developer Survey, open through November 3.",
+  "anchor": "Cameron Balahan",
+  "source_article": "0309219fc60b2459",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "te-ss17",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about the Codename MDASH pilot, including what it produced and how maintainers responded?",
+  "answer": "GitHub and Microsoft's MDASH pilot turned thousands of raw AI findings into 99 checked, private reports with suggested fixes for six open source projects; maintainers fixed over half.",
+  "anchor": "Codename MDASH",
+  "source_article": "4e521c21205fa9b1",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ }
+]

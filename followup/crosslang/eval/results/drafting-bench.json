@@ -1,0 +1,19 @@
+{
+ "rejected": {
+  "screening": {
+   "the question names the story": 28,
+   "the tracked entity is in too many articles": 23,
+   "the question does not name the tracked entity": 2,
+   "evidence is not in the body, word for word": 3,
+   "anchor is also in the title or summary": 1
+  },
+  "fact_check": {
+   "evidence is also in the title or summary": 1,
+   "anchor is not in the body, word for word": 1
+  }
+ },
+ "kept": {
+  "screening": 30,
+  "fact_check": 10
+ }
+}

@@ -1,0 +1,119 @@
+{
+  "snapshot_id": "58e0855a34ef",
+  "created_at": "2026-12-01T13:36:04Z",
+  "article_count": 423,
+  "indexed_fields": [
+    "title",
+    "summary"
+  ],
+  "note": "Feed descriptions only. Article bodies are not fetched or indexed.",
+  "with_summary": 420,
+  "with_date": 423,
+  "sources": {
+    "Cloudflare": 20,
+    "Debian Security": 30,
+    "Docker": 10,
+    "GitHub": 20,
+    "Go": 10,
+    "HashiCorp": 20,
+    "LWN": 15,
+    "Mozilla Security": 10,
+    "OpenSSL": 218,
+    "Python": 50,
+    "Ubuntu Security": 10,
+    "curl": 10
+  },
+  "feeds": [
+    {
+      "key": "debian_security_0",
+      "source": "Debian Security",
+      "url": "https://www.debian.org/security/dsa",
+      "items": 30,
+      "error": null
+    },
+    {
+      "key": "ubuntu_security_0",
+      "source": "Ubuntu Security",
+      "url": "https://ubuntu.com/security/notices/rss.xml",
+      "items": 10,
+      "error": null
+    },
+    {
+      "key": "github_0",
+      "source": "GitHub",
+      "url": "https://github.blog/feed/",
+      "items": 10,
+      "error": null
+    },
+    {
+      "key": "github_1",
+      "source": "GitHub",
+      "url": "https://github.blog/changelog/feed/",
+      "items": 10,
+      "error": null
+    },
+    {
+      "key": "cloudflare_0",
+      "source": "Cloudflare",
+      "url": "https://blog.cloudflare.com/rss/",
+      "items": 20,
+      "error": null
+    },
+    {
+      "key": "mozilla_security_0",
+      "source": "Mozilla Security",
+      "url": "https://blog.mozilla.org/security/feed/",
+      "items": 10,
+      "error": null
+    },
+    {
+      "key": "docker_0",
+      "source": "Docker",
+      "url": "https://www.docker.com/blog/feed/",
+      "items": 10,
+      "error": null
+    },
+    {
+      "key": "hashicorp_0",
+      "source": "HashiCorp",
+      "url": "https://www.hashicorp.com/blog/feed.xml",
+      "items": 20,
+      "error": null
+    },
+    {
+      "key": "curl_0",
+      "source": "curl",
+      "url": "https://daniel.haxx.se/blog/feed/",
+      "items": 10,
+      "error": null
+    },
+    {
+      "key": "go_0",
+      "source": "Go",
+      "url": "https://go.dev/blog/feed.atom",
+      "items": 10,
+      "error": null
+    },
+    {
+      "key": "python_0",
+      "source": "Python",
+      "url": "https://blog.python.org/feeds/posts/default",
+      "items": 50,
+      "error": null
+    },
+    {
+      "key": "lwn_0",
+      "source": "LWN",
+      "url": "https://lwn.net/headlines/rss",
+      "items": 15,
+      "error": null
+    },
+    {
+      "key": "openssl_0",
+      "source": "OpenSSL",
+      "url": "https://openssl-library.org/post/index.xml",
+      "items": 218,
+      "error": null
+    }
+  ]
+}

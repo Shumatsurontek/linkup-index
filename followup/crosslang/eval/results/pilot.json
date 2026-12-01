@@ -1,0 +1,396 @@
+{
+ "corpus": "crosslang",
+ "language": "French",
+ "split": "pilot",
+ "depth": 10,
+ "rewrites": 3,
+ "rewriter": "claude-sonnet-5-5",
+ "summary": {
+  "screening": {
+   "questions": 8,
+   "summary_only": {
+    "as_asked": 3,
+    "rewritten": 6
+   },
+   "plus_prose": {
+    "as_asked": 7,
+    "rewritten": 8
+   }
+  },
+  "fact_check": {
+   "questions": 8,
+   "summary_only": {
+    "as_asked": 8,
+    "rewritten": 8
+   },
+   "plus_prose": {
+    "as_asked": 8,
+    "rewritten": 8
+   }
+  },
+  "gist": {
+   "questions": 4,
+   "summary_only": {
+    "as_asked": 3,
+    "rewritten": 4
+   },
+   "plus_prose": {
+    "as_asked": 3,
+    "rewritten": 4
+   }
+  },
+  "body": {
+   "questions": 16,
+   "summary_only": {
+    "as_asked": 11,
+    "rewritten": 14
+   },
+   "plus_prose": {
+    "as_asked": 15,
+    "rewritten": 16
+   }
+  }
+ },
+ "questions": [
+  {
+   "id": "cr-ps01",
+   "need": "screening",
+   "searches": [
+    "Gosford Park Roger Ebert critique",
+    "Gosford Park Roger Ebert étoiles",
+    "Gosford Park Robert Altman accueil critique Ebert"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ps02",
+   "need": "screening",
+   "searches": [
+    "Stéphane Carcillo",
+    "Stéphane Carcillo OCDE économiste",
+    "Carcillo emploi chômage selon Stéphane Carcillo"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ps03",
+   "need": "screening",
+   "searches": [
+    "Armée du Salut centre d'hébergement",
+    "Armée du Salut gère foyer accueil sans-abri",
+    "Armée du Salut association hébergement d'urgence"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": false,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ps04",
+   "need": "screening",
+   "searches": [
+    "Alice De Lima Guimaraes Miss Auvergne test de culture générale Miss France",
+    "Miss Auvergne Alice De Lima Guimaraes note test culture",
+    "Miss Auvergne test de culture générale score Miss France"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ps05",
+   "need": "screening",
+   "searches": [
+    "24X National Exchange",
+    "24X National Exchange négociation actions américaines 24 heures sur 24",
+    "bourse 24X trading nocturne actions américaines"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ps06",
+   "need": "screening",
+   "searches": [
+    "Maros Sefcovic commissaire européen au commerce déclarations",
+    "Šefčovič commissaire commerce droits de douane",
+    "Sefcovic commerce UE États-Unis négociations"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ps07",
+   "need": "screening",
+   "searches": [
+    "Jaan Toots maire de Narva",
+    "Jaan Toots Narva",
+    "maire de Narva Estonie Toots"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ps08",
+   "need": "screening",
+   "searches": [
+    "Shin Ohashi nageur",
+    "Shin Ohashi natation",
+    "Ohashi nageur japonais ans record"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-pf01",
+   "need": "fact_check",
+   "searches": [
+    "serment roi Charles III Assemblée nationale loi adoptée abolition serment obligatoire",
+    "projet de loi serment député roi Charles III Québec adopté",
+    "Loi 1 serment au roi députés Assemblée nationale Québec plus obligatoire"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-pf02",
+   "need": "fact_check",
+   "searches": [
+    "Glucksmann LCI Canon français banquets financement",
+    "Canon français banquets financé par",
+    "Glucksmann Canon français dîners donateurs"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-pf03",
+   "need": "fact_check",
+   "searches": [
+    "Anita Anand intrusion intelligence artificielle service hors ligne",
+    "Anita Anand cyberattaque IA service gouvernement du Canada temporairement hors ligne",
+    "Anand piratage soupçonné IA Affaires mondiales systèmes"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-pf04",
+   "need": "fact_check",
+   "searches": [
+    "Madagascar personnes vivant avec le VIH 2025 ministère de la Santé",
+    "Madagascar VIH 2025 nombre de personnes séropositives par rapport à 2023",
+    "Madagascar VIH hausse cas 2023 2025 ministère Santé publique"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-pf05",
+   "need": "fact_check",
+   "searches": [
+    "nombre de tests VIH réalisés en France en 2025 hausse",
+    "dépistage VIH 2025 France millions de tests augmentation Santé publique France",
+    "tests de dépistage VIH 2025 hausse par rapport à 2024"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-pf06",
+   "need": "fact_check",
+   "searches": [
+    "Amos Nachoum ours polaire 2015 Arctique budget",
+    "Amos Nachoum photographe sous-marin ours polaire oursons financement",
+    "Amos Nachoum documentaire Arctique 2015 collecte"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-pf07",
+   "need": "fact_check",
+   "searches": [
+    "Institut Pasteur VIH contrôleurs naturels pourcentage personnes séropositives",
+    "contrôleurs du VIH cellules résistantes à l'épuisement Institut Pasteur",
+    "VIH contrôleurs sans traitement charge virale indétectable proportion"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-pf08",
+   "need": "fact_check",
+   "searches": [
+    "Édouard Philippe débats télévisés dîner Sénat Larcher présidentielle 2027",
+    "Édouard Philippe débat candidats 2027 dîner Gérard Larcher",
+    "Philippe accepte débats avant primaire droite Larcher Sénat dîner"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-pg01",
+   "need": "gist",
+   "searches": [
+    "pertes militaires russes Ukraine données fuitées Kremlin",
+    "nombre de soldats russes morts fuite de données estimation Peskov",
+    "Kremlin réagit fuite bilan morts armée russe Ukraine"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-pg02",
+   "need": "gist",
+   "searches": [
+    "Pew Research population musulmane mondiale 2070 projection",
+    "Pew Research Center musulmans 2020 2070 croissance population",
+    "nombre de musulmans dans le monde 2070 Pew"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-pg03",
+   "need": "gist",
+   "searches": [
+    "Sarkozy procès en appel financement libyen condamné peine",
+    "Sarkozy appel financement libyen campagne 2007 décision cour d'appel",
+    "Sarkozy verdict appel Kadhafi association de malfaiteurs"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": false,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-pg04",
+   "need": "gist",
+   "searches": [
+    "La Bola Negra film Cannes prix",
+    "La Bola Negra Festival de Cannes",
+    "La Bola Negra Los Javis Cannes Queer Palm"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  }
+ ]
+}

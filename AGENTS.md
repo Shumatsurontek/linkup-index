@@ -42,6 +42,7 @@ Python, `src/newsearch/`:
 | `evaluation.py` | Runs, blind pool, judgments, metrics, bootstrap, `decide()` | Metrics are pure functions |
 | `agentqueries.py` | Benchmark requests written by a second model | Run once per benchmark extension |
 | `agentbench.py` | An agent answers each query through each index, a judge grades it blind | Calls the `claude` CLI; `agent.json` |
+| `followup.py` | The follow-up benchmark: other corpora under `followup/`, question drafting and its checks, retrieval pilot, agent benchmark against `WIN` | Reuses `agentbench`; writes nothing under `eval/` except `followup.json` |
 | `perf.py` | Query-side benchmark: engine in-process, then three servers under one load generator | `perf-raw.json` → `perf.json` |
 | `report.py` | Formats result files: a short block for the README, every table in `docs/results.md`; `unit_costs` for the simulator | |
 | `api.py` | JSON endpoints and static files | One structured log line per search |
@@ -70,6 +71,10 @@ uv run newsearch index                 # stage 5 only
 uv run newsearch eval                  # relevance benchmark  -> eval/results/quality.json
 uv run newsearch bench                 # performance benchmark -> eval/results/perf.json, perf-raw.json
 uv run newsearch agent-bench           # CLAUDE (paid): agent answers + blind grades -> eval/results/agent.json
+uv run newsearch followup build        # NETWORK the first time: feeds, crawl and the two indexes of each follow-up corpus
+uv run newsearch followup pilot        # CLAUDE (paid, small): retrieval pilot on every follow-up corpus
+uv run newsearch followup bench        # CLAUDE (paid): the follow-up benchmark -> eval/results/followup.json
+uv run newsearch followup report       # rewrite followup/README.md (`--check` to verify only)
 uv run newsearch report                # rewrite the README results block and docs/results.md
 uv run newsearch report --check        # exit 1 if either is out of date
 uv run newsearch pending               # unjudged pairs (JSONL, blind order)
@@ -77,6 +82,8 @@ uv run newsearch judge QID AID relevant|not_relevant [--note TEXT] [--judge agen
 uv run newsearch ingest                # NETWORK: refresh the snapshot. Invalidates everything derived.
 ```
 
+`NEWSEARCH_ROOT=followup/crosslang uv run newsearch search "..."` (or `serve`, `mcp`) points any
+command at another corpus with the same layout; unset, every command works on the repository's own.
 `enrich` needs Ollama running with the model named in `indexer/src/enrich.rs` (`MODEL`).
 A Rust toolchain is required: there is no Python fallback for stages 2 to 5.
 `eval`, `bench` and `agent-bench` need all three arms, hence the local prose cache (`crawl`).
@@ -200,6 +207,20 @@ Agent (`agentbench.py`, constants at the top of the file)
   retrieved; not the index. A failed run is an answer not given, and is counted.
 - **Do not tune the agent or judge prompt on the results.** A new prompt is a new
   `*_PROMPT_VERSION` and a full re-run. The agent benchmark does not enter `config.DECISION`.
+
+Follow-up (`followup.py`, `followup/PROTOCOL.md`)
+- A separate question on separate articles: is there a need for which the body must be indexed?
+  It never changes `eval/queries.json`, `judgments.jsonl`, `config.DECISION` or the README verdict.
+- Each corpus is a root under `followup/` with the layout of `config.Paths`. The same-language
+  control reads the original snapshot in place and keeps its transcripts under `followup/news/`.
+- A question is kept only if `followup.check` can show, word for word, where its decisive passage
+  is. **Do not hand-edit `followup-questions.json`**, and do not loosen a check to keep a question.
+- `followup.WIN` and `PROTOCOL.md` are fixed before `bench` runs; the result file records the
+  protocol's hash. Changing a criterion after a run is a new protocol and a new run.
+- The agent prompt of the follow-up tells the agent the language of the articles and to reword:
+  title + summary must get its fair shot. It is the same prompt for both arms.
+
+Indexing cost
 - Indexing cost is measured by `pipeline.reindex`, per stage. The crawl is network-bound and the
   LLM is GPU-bound, so both report wall time and CPU time separately.
 - Do not compare numbers across machines; the result files record the machine and versions.
@@ -220,6 +241,9 @@ Agent (`agentbench.py`, constants at the top of the file)
 | `eval/results/quality.json` | `eval` | yes |
 | `eval/results/perf.json`, `perf-raw.json` | `bench` | yes |
 | `eval/results/agent.json` | `agent-bench` | yes |
+| `eval/results/followup.json`, `followup/README.md` | `followup bench`, `followup report` | yes, never by hand |
+| `followup/<corpus>/data/snapshot/`, `eval/followup-questions.json`, `eval/results/` | `followup build`, `pilot`, `bench` | yes |
+| `followup/<corpus>/data/{pages,bodies,index,agent}/`, `followup/<corpus>/local/` | same (article text, transcripts, copied passages) | **no** (gitignored) |
 | README block between `<!-- results:start/end -->`, `docs/results.md` | `report` | yes, never by hand |
 
 ## Adding an arm

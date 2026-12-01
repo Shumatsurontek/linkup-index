@@ -1,0 +1,362 @@
+{
+ "corpus": "news",
+ "language": "English",
+ "split": "pilot",
+ "depth": 10,
+ "rewrites": 3,
+ "rewriter": "claude-sonnet-5-5",
+ "summary": {
+  "screening": {
+   "questions": 8,
+   "summary_only": {
+    "as_asked": 5,
+    "rewritten": 8
+   },
+   "plus_prose": {
+    "as_asked": 8,
+    "rewritten": 8
+   }
+  },
+  "fact_check": {
+   "questions": 8,
+   "summary_only": {
+    "as_asked": 8,
+    "rewritten": 8
+   },
+   "plus_prose": {
+    "as_asked": 8,
+    "rewritten": 8
+   }
+  },
+  "gist": {
+   "questions": 2,
+   "summary_only": {
+    "as_asked": 2,
+    "rewritten": 2
+   },
+   "plus_prose": {
+    "as_asked": 2,
+    "rewritten": 2
+   }
+  },
+  "body": {
+   "questions": 16,
+   "summary_only": {
+    "as_asked": 13,
+    "rewritten": 16
+   },
+   "plus_prose": {
+    "as_asked": 16,
+    "rewritten": 16
+   }
+  }
+ },
+ "questions": [
+  {
+   "id": "ne-ps01",
+   "need": "screening",
+   "searches": [
+    "Back Young People Now campaign",
+    "\"Back Young People Now\" funded hosted",
+    "Back Young People Now campaign youth funding"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ps02",
+   "need": "screening",
+   "searches": [
+    "Wolf Biermann 90th birthday Berliner Ensemble",
+    "Wolf Biermann 90 Berliner Ensemble celebration",
+    "Biermann turns 90 Berliner Ensemble"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ps03",
+   "need": "screening",
+   "searches": [
+    "Kuma Academy",
+    "Kuma Academy Taiwan civil defense training",
+    "Kuma Academy Puma Shen"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ps04",
+   "need": "screening",
+   "searches": [
+    "European Investment Bank Airbus loan",
+    "EIB Airbus financing",
+    "European Investment Bank loan Airbus A350 research development"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ps05",
+   "need": "screening",
+   "searches": [
+    "Sparta II cargo ship Gulf of Finland",
+    "Sparta II vessel Gulf of Finland Russian ship",
+    "Sparta IV Sparta II ship Baltic incident"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ps06",
+   "need": "screening",
+   "searches": [
+    "Disha Ravi climate activist",
+    "Disha Ravi arrested toolkit Greta Thunberg",
+    "Disha Ravi Fridays for Future climate change said"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ps07",
+   "need": "screening",
+   "searches": [
+    "Tech Life BBC Tencent investment",
+    "Tencent plans to invest billion",
+    "BBC Tech Life Tencent"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-ps08",
+   "need": "screening",
+   "searches": [
+    "Horst Eckert",
+    "Horst Eckert pseudonym author",
+    "Horst Eckert Janosch writer works"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-pf01",
+   "need": "fact_check",
+   "searches": [
+    "S&P 500 closes in correction territory 10% below record high",
+    "S&P 500 correction November close below October peak",
+    "stocks Wall Street S&P 500 enters correction late November"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-pf02",
+   "need": "fact_check",
+   "searches": [
+    "iPad mini A20 Pro review battery replacement Apple charges",
+    "iPad mini A20 Pro battery replacement cost",
+    "iPad mini A20 Pro review"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-pf03",
+   "need": "fact_check",
+   "searches": [
+    "Grand Theft Auto 6 PC clone AI Claude",
+    "GTA 6 PC port AI-generated Claude Opus",
+    "GTA 6 clone Anthropic Claude model blamed PC"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-pf04",
+   "need": "fact_check",
+   "searches": [
+    "FlightAware Thanksgiving Day flights cancelled delayed storm",
+    "Thanksgiving storm flights canceled delayed within into out of United States FlightAware",
+    "Thanksgiving travel storm FlightAware cancellations delays Thursday"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-pf05",
+   "need": "fact_check",
+   "searches": [
+    "Starship upper stage caught by tower arms satellites deployed",
+    "Starship ship catch Starlink satellites deployed",
+    "Starship ship caught launch tower chopsticks test flight satellites"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-pf06",
+   "need": "fact_check",
+   "searches": [
+    "Gloucester cattle breed saved farmer auction last herd",
+    "Gloucester cattle Gloucestershire farmer rescued breed dispersal sale herd",
+    "Gloucester cattle rare breed history Lady Dowager Eleanor Hutchins"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-pf07",
+   "need": "fact_check",
+   "searches": [
+    "Lord Mann BBC investigation Jewish staff antisemitism adviser report",
+    "John Mann BBC review treatment of Jewish employees report expected",
+    "government antisemitism adviser BBC inquiry Jewish staff findings"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-pf08",
+   "need": "fact_check",
+   "searches": [
+    "UK-EU youth experience scheme annual cap number of participants",
+    "youth experience scheme UK EU places per year British young people EU citizens",
+    "youth mobility scheme UK EU cap 2026 participants"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-pg01",
+   "need": "gist",
+   "searches": [
+    "Strobe Talbott dies",
+    "Strobe Talbott obituary former deputy secretary of state Time",
+    "Strobe Talbott dead age"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "ne-pg02",
+   "need": "gist",
+   "searches": [
+    "Sánchez Spain election Feijóo Vox Europe migration defense Gaza",
+    "Spain election Sánchez defeat PP Vox coalition Europe implications",
+    "Feijóo government Spain NATO spending migration Israel Gaza policy"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  }
+ ]
+}
