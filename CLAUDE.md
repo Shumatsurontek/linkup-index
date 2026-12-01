@@ -15,4 +15,8 @@
 - `.mcp.json` registers this repo's own MCP server (`newsearch`). In a session opened here, its tools
   (`search`, `compare_indexes`, `disclose`, `benchmark`) query the local indexes: use them to answer
   "what does index X return for this request" instead of starting the HTTP server.
+- `uv run newsearch agent-bench` starts headless `claude -p` sessions of its own, from an empty
+  directory outside the repository. It runs fine from inside a session; it needs a logged-in
+  Claude Code (it cannot use `--bare`, which only accepts an API key) and it costs money.
+- If port 8000 is taken, it is probably the user's own `serve`: leave it, use another port.
 - Rust is in `indexer/`. `cargo` may not be on PATH in a non-login shell: it is in `~/.cargo/bin`.

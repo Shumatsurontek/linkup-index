@@ -86,6 +86,12 @@ REQUEST_WORDS = frozenset(
 )
 
 
+def focus_rules() -> dict:
+    """The rules above as data, for the Rust search server: it applies them, it does not define them."""
+    return {"clause": _CLAUSE.pattern, "exclusion_clause": f"(?i){_EXCLUSION_CLAUSE.pattern}", "exclusion_tail": f"(?is){_EXCLUSION_TAIL.pattern}",
+            "request_words": sorted(REQUEST_WORDS)}
+
+
 def focus(query: str) -> str:
     """What a written request is about: its text without the clauses that say what to exclude."""
     kept = []

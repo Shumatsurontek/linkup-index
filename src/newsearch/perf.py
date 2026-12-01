@@ -1,8 +1,9 @@
 """Query-side performance benchmark, one column per arm.
 
 Separate measurements, never mixed: engine latency (in-process, per query so it can be read
-against query length), API latency (end to end on localhost), behaviour under concurrent
-clients, server memory and CPU, and what each disclosure level costs in tokens.
+against query length), then the two servers that answer /api/search (the Python app and the
+Rust search server) driven by one compiled load generator: latency end to end, throughput,
+server CPU and memory. Last, what each disclosure level costs in tokens.
 Indexing cost is measured by `pipeline.reindex`, not here.
 Raw samples go to perf-raw.json; perf.json is computed from them by `summarize`.
 """
@@ -11,20 +12,19 @@ import json
 import math
 import os
 import platform
-import socket
 import sqlite3
 import statistics
 import subprocess
 import sys
 import threading
 import time
-from contextlib import contextmanager
+from contextlib import ExitStack
+from pathlib import Path
 
 import fastapi
-import httpx
 import uvicorn
 
-from newsearch import config, disclosure, evaluation, index, retrieval, snapshot
+from newsearch import config, disclosure, evaluation, index, indexer, retrieval, rustserver, snapshot
 from newsearch.config import Paths
 
 try:
@@ -34,12 +34,13 @@ except ImportError:  # dev dependency; without it memory and CPU are reported as
 
 WARMUPS = 50
 REPETITIONS = 50  # per query and arm, in-process
-API_REPETITIONS = 20  # per query and arm, over HTTP
 FRESH_CONNECTIONS = 20
 LOAD_LEVELS = (1, 8)  # concurrent clients
-LOAD_REQUESTS = 1200  # per arm and level
+LOAD_REQUESTS = 1200  # per server, arm and level
+LOAD_WARMUPS = 20  # per connection, before the clock starts
+PYTHON_WORKERS = max(LOAD_LEVELS)  # worker processes of the multi-process Python server: one per client of the highest level
+SERVER_SETTLE_S = 2.0
 RSS_SAMPLE_S = 0.05
-SERVER_START_TIMEOUT_S = 20.0
 REQUEST_TIMEOUT_S = 10.0
 
 
@@ -117,92 +118,41 @@ def measure_disclosure(paths: Paths, idx: index.Index, variant_id: str, queries:
     }
 
 
-# --- server process -------------------------------------------------------------------------
+# --- the two servers, one load generator ----------------------------------------------------
 
 
-@contextmanager
-def running_server():
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        port = probe.getsockname()[1]
-    process = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "newsearch.api:create_app", "--factory", "--host", "127.0.0.1",
-         "--port", str(port), "--no-access-log", "--log-level", "warning"],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,  # the structured search log is still produced, just discarded
-    )
-    base_url = f"http://127.0.0.1:{port}"
-    try:
-        deadline = time.monotonic() + SERVER_START_TIMEOUT_S
-        while True:
-            try:
-                httpx.get(f"{base_url}/api/health", timeout=1.0).raise_for_status()
-                break
-            except httpx.HTTPError:
-                if process.poll() is not None or time.monotonic() > deadline:
-                    raise RuntimeError("benchmark server did not start")
-                time.sleep(0.05)
-        yield process, base_url
-    finally:
-        process.terminate()
-        process.wait(timeout=10)
+def running_python(paths: Paths, workers: int = 1):
+    assert paths == config.PATHS, "the uvicorn factory serves the repository's own data"
+    return rustserver.on_free_port(lambda port: [sys.executable, "-m", "uvicorn", "newsearch.api:create_app", "--factory", "--host", "127.0.0.1",
+                                                 "--port", str(port), "--workers", str(workers), "--no-access-log", "--log-level", "warning"], "Python")
 
 
-def _get(client: httpx.Client, base_url: str, query: str, variant_id: str) -> httpx.Response:
-    return client.get(f"{base_url}/api/search", params={"q": query, "variant": variant_id, "limit": config.DEFAULT_LIMIT})
+# What answers GET /api/search. Same index files, same contract (tests/test_newsearch.py checks it).
+# `python` is what `newsearch serve` runs. `python_workers` is how that app is scaled across cores:
+# threads of one process queue on a lock inside SQLite (profiled), processes do not share it.
+SERVERS = {"python": running_python, "python_workers": lambda paths: running_python(paths, PYTHON_WORKERS), "rust": rustserver.running}
+SERVER_NOTES = {"python": "uvicorn, 1 process, sync endpoint in the default thread pool, structured log on",
+                "python_workers": f"the same app in {PYTHON_WORKERS} uvicorn worker processes",
+                "rust": "newsearch-indexer serve, experimental: 1 process, tiny_http, one ranking thread per core, structured log on; answers /api/search only"}
 
 
-def measure_api(base_url: str, queries: list[str], variant_ids: tuple[str, ...]) -> tuple[dict, dict]:
-    """One keep-alive client, one request at a time. The clock stops when the full body has
-    been received; the server-side retrieval time is read from the response afterwards."""
-    end_to_end: dict[str, list[float]] = {v: [] for v in variant_ids}
-    server_side: dict[str, list[float]] = {v: [] for v in variant_ids}
-    with httpx.Client(timeout=REQUEST_TIMEOUT_S) as client:
-        for step in range(WARMUPS):
-            for variant_id in variant_ids:
-                _get(client, base_url, queries[step % len(queries)], variant_id).raise_for_status()
-        for repetition in range(API_REPETITIONS):
-            for query in queries:
-                for variant_id in _rotated(variant_ids, repetition):
-                    started = time.perf_counter_ns()
-                    response = _get(client, base_url, query, variant_id)
-                    end_to_end[variant_id].append(_ms_since(started))
-                    response.raise_for_status()
-                    server_side[variant_id].append(response.json()["retrieval_ms"])
-    return end_to_end, server_side
-
-
-def load_run(base_url: str, queries: list[str], variant_id: str, clients: int, requests: int) -> dict:
-    """`clients` threads, each with its own connection, send `requests` in total."""
+def load_run(paths: Paths, base_url: str, queries_file: Path, variant_id: str, clients: int, requests: int) -> dict:
+    """`clients` keep-alive connections send `requests` in total. The generator is the Rust
+    `load` subcommand for both servers, so the client is not what is being compared."""
     assert requests % clients == 0, "requests must divide evenly between clients"
-    per_client = requests // clients
-    latencies: list[list[float]] = [[] for _ in range(clients)]
-    errors = [0] * clients
-    start = threading.Barrier(clients + 1)
+    run = indexer.run("load", paths, "--base-url", base_url, "--queries", str(queries_file), "--variant", variant_id, "--clients", str(clients),
+                      "--requests", str(requests), "--warmups", str(LOAD_WARMUPS), "--limit", str(config.DEFAULT_LIMIT), "--timeout-ms", str(int(REQUEST_TIMEOUT_S * 1000)))
+    run["client_cpu_s"] = run.pop("cpu_s")  # what indexer.run measured is the generator, not the server
+    return run
 
-    def worker(slot: int) -> None:
-        with httpx.Client(timeout=REQUEST_TIMEOUT_S) as client:
-            start.wait()
-            for step in range(per_client):
-                started = time.perf_counter_ns()
-                try:
-                    ok = _get(client, base_url, queries[(slot + step) % len(queries)], variant_id).status_code == 200
-                except httpx.HTTPError:
-                    ok = False
-                if ok:
-                    latencies[slot].append(_ms_since(started))
-                else:
-                    errors[slot] += 1
 
-    threads = [threading.Thread(target=worker, args=(slot,)) for slot in range(clients)]
-    for thread in threads:
-        thread.start()
-    start.wait()
-    started = time.perf_counter()
-    for thread in threads:
-        thread.join()
-    return {"variant": variant_id, "clients": clients, "requests": requests, "errors": sum(errors),
-            "duration_s": round(time.perf_counter() - started, 4), "latencies_ms": [value for per in latencies for value in per]}
+def _family(process) -> list:
+    """The server process and its worker processes."""
+    return [process, *process.children(recursive=True)]
+
+
+def _rss(process) -> int:
+    return sum(member.memory_info().rss for member in _family(process))
 
 
 class _RssSampler(threading.Thread):
@@ -212,39 +162,49 @@ class _RssSampler(threading.Thread):
 
     def run(self) -> None:
         while not self.stop.wait(RSS_SAMPLE_S):
-            self.peak = max(self.peak, self.process.memory_info().rss)
+            self.peak = max(self.peak, _rss(self.process))
 
 
 def _cpu_seconds(process) -> float:
-    times = process.cpu_times()
-    return times.user + times.system
+    return sum(times.user + times.system for times in (member.cpu_times() for member in _family(process)))
 
 
-def measure_server(queries: list[str], variant_ids: tuple[str, ...]) -> dict:
-    with running_server() as (popen, base_url):
-        monitored = psutil.Process(popen.pid) if psutil else None
-        rss_idle = monitored.memory_info().rss if monitored else None  # started, no search served yet
-        sampler = _RssSampler(monitored) if monitored else None
-        if sampler:
+def measure_servers(paths: Paths, queries: list[str], variant_ids: tuple[str, ...]) -> dict:
+    """Both servers are up for the whole measurement and take turns, so drift (thermal, caches)
+    is shared. A server's CPU is read only around its own runs; the other one is idle meanwhile."""
+    queries_file = paths.index / "bench-queries.json"
+    snapshot.write_atomic(queries_file, json.dumps(queries).encode("utf-8"))
+    with ExitStack() as stack:
+        started = {name: stack.enter_context(start(paths)) for name, start in SERVERS.items()}
+        # The Rust binary bundles its own SQLite, which need not be the version Python links.
+        rust_sqlite = rustserver.health(started["rust"][1])["sqlite"]
+        monitored = {name: psutil.Process(popen.pid) if psutil else None for name, (popen, _) in started.items()}
+        time.sleep(SERVER_SETTLE_S)  # worker processes finish starting
+        rss_idle = {name: _rss(process) if process else None for name, process in monitored.items()}  # started, no search served yet
+        # One unmeasured pass per server and arm: every worker opens its connections before the clock runs.
+        for name, (_, base_url) in started.items():
+            for variant_id in variant_ids:
+                load_run(paths, base_url, queries_file, variant_id, max(LOAD_LEVELS), LOAD_REQUESTS // 2)
+        samplers = {name: _RssSampler(process) for name, process in monitored.items() if process}
+        for sampler in samplers.values():
             sampler.start()
-
-        api_ms, api_server_ms = measure_api(base_url, queries, variant_ids)
 
         runs = []
         half = LOAD_REQUESTS // 2
         for clients in LOAD_LEVELS:
-            for order in (variant_ids, tuple(reversed(variant_ids))):  # forward then reversed: order effects cancel
+            for step, order in enumerate((variant_ids, tuple(reversed(variant_ids)))):  # forward then reversed: order effects cancel
                 for variant_id in order:
-                    cpu_before = _cpu_seconds(monitored) if monitored else None
-                    run = load_run(base_url, queries, variant_id, clients, half)
-                    run["cpu_s"] = round(_cpu_seconds(monitored) - cpu_before, 4) if monitored else None
-                    runs.append(run)
+                    for name in _rotated(tuple(SERVERS), step):
+                        process, base_url = monitored[name], started[name][1]
+                        cpu_before = _cpu_seconds(process) if process else None
+                        run = load_run(paths, base_url, queries_file, variant_id, clients, half)
+                        run["server_cpu_s"] = round(_cpu_seconds(process) - cpu_before, 4) if process else None
+                        runs.append({"server": name, **run})
 
-        if sampler:
+        for sampler in samplers.values():
             sampler.stop.set()
             sampler.join()
-        return {"api_ms": api_ms, "api_server_retrieval_ms": api_server_ms, "load": runs,
-                "rss_idle_bytes": rss_idle, "rss_peak_bytes": sampler.peak if sampler else None}
+        return {"load": runs, "rust_sqlite": rust_sqlite, "rss_bytes": {name: {"idle": rss_idle[name], "peak": samplers[name].peak if name in samplers else None} for name in SERVERS}}
 
 
 # --- summary --------------------------------------------------------------------------------
@@ -254,6 +214,30 @@ def _latency(samples: list[float]) -> dict:
     return {"n": len(samples), "p50_ms": percentile(samples, 50), "p95_ms": percentile(samples, 95)}
 
 
+def _load_summary(runs: list[dict]) -> dict:
+    latencies = [value for run in runs for value in run["latencies_ms"]]
+    retrieval = [value for run in runs for value in run["server_retrieval_ms"]]
+    ok = len(latencies)
+    # The server also answered the warm-up requests while its CPU was being read.
+    answered = ok + sum(run["warmup_requests"] for run in runs)
+    cpu = None if any(run["server_cpu_s"] is None for run in runs) else sum(run["server_cpu_s"] for run in runs)
+    p50 = percentile(latencies, 50) if ok else None
+    return {
+        "requests": sum(run["requests"] for run in runs),
+        "ok": ok,
+        "errors": sum(run["errors"] for run in runs),
+        "throughput_rps": round(ok / sum(run["duration_s"] for run in runs), 1),
+        "p50_ms": p50,
+        "p95_ms": percentile(latencies, 95) if ok else None,
+        # Ranking time as each server reports it in its responses; the rest of a request is HTTP and JSON.
+        "server_retrieval_p50_ms": percentile(retrieval, 50) if ok else None,
+        "server_retrieval_mean_ms": round(statistics.mean(retrieval), 4) if ok else None,
+        "overhead_p50_ms": round(p50 - percentile(retrieval, 50), 4) if ok else None,
+        "cpu_s_per_1k_requests": round(1000 * cpu / answered, 4) if cpu is not None and answered else None,
+        "client_cpu_s_per_1k_requests": round(1000 * sum(run["client_cpu_s"] for run in runs) / answered, 4) if answered else None,
+    }
+
+
 def summarize(raw: dict) -> dict:
     """perf.json: every number here is derived from perf-raw.json and nothing else."""
     queries = raw["queries"]
@@ -261,23 +245,6 @@ def summarize(raw: dict) -> dict:
     variants = {}
     for variant_id in raw["protocol"]["variants"]:
         per_query = raw["engine_ms"][variant_id]
-        load = {}
-        for clients in raw["protocol"]["load_levels"]:
-            runs = [run for run in raw["load"] if run["variant"] == variant_id and run["clients"] == clients]
-            latencies = [value for run in runs for value in run["latencies_ms"]]
-            ok = len(latencies)
-            cpu = None if any(run["cpu_s"] is None for run in runs) else sum(run["cpu_s"] for run in runs)
-            load[str(clients)] = {
-                "requests": sum(run["requests"] for run in runs),
-                "ok": ok,
-                "errors": sum(run["errors"] for run in runs),
-                "throughput_rps": round(ok / sum(run["duration_s"] for run in runs), 1),
-                "p50_ms": percentile(latencies, 50) if ok else None,
-                "p95_ms": percentile(latencies, 95) if ok else None,
-                "cpu_s_per_1k_requests": round(1000 * cpu / ok, 3) if cpu is not None and ok else None,
-            }
-        api = _latency(raw["api_ms"][variant_id])
-        server_p50 = percentile(raw["api_server_retrieval_ms"][variant_id], 50)
         variants[variant_id] = {
             "index_id": raw["indexes"][variant_id]["index_id"],
             "index_size_bytes": raw["indexes"][variant_id]["size_bytes"],
@@ -287,15 +254,20 @@ def summarize(raw: dict) -> dict:
             "engine_per_query": [{"id": q["id"], "kind": q["kind"], "words": q["words"], "median_ms": round(statistics.median(per_query[q["id"]]), 4)} for q in queries],
             "engine_total_s": round(sum(value for samples in per_query.values() for value in samples) / 1000, 4),
             "first_call": {"n": len(raw["first_call_ms"][variant_id]), "median_ms": statistics.median(raw["first_call_ms"][variant_id])},
-            "api": {**api, "server_retrieval_p50_ms": server_p50, "overhead_p50_ms": round(api["p50_ms"] - server_p50, 4)},
-            "load": load,
         }
     megabytes = lambda value: None if value is None else round(value / 1e6, 1)
+    serving = {}
+    for server in raw["protocol"]["servers"]:
+        serving[server] = {
+            "rss_idle_mb": megabytes(raw["rss_bytes"][server]["idle"]),
+            "rss_peak_mb": megabytes(raw["rss_bytes"][server]["peak"]),
+            "variants": {variant_id: {str(clients): _load_summary([run for run in raw["load"] if (run["server"], run["variant"], run["clients"]) == (server, variant_id, clients)])
+                                      for clients in raw["protocol"]["load_levels"]} for variant_id in raw["protocol"]["variants"]},
+        }
     return {
         **{key: raw[key] for key in ("run_at", "snapshot_id", "article_count", "environment", "protocol", "unavailable", "disclosure")},
         "variants": variants,
-        "server_rss_idle_mb": megabytes(raw["rss_idle_bytes"]),
-        "server_rss_peak_mb": megabytes(raw["rss_peak_bytes"]),
+        "serving": serving,
         "external_calls_per_search": {"network": 0, "model": 0},
     }
 
@@ -306,7 +278,7 @@ def _environment() -> dict:
         cpu = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True, check=False).stdout.strip() or cpu
     return {
         "python": platform.python_version(), "sqlite": sqlite3.sqlite_version, "fastapi": fastapi.__version__, "uvicorn": uvicorn.__version__,
-        "httpx": httpx.__version__, "platform": platform.platform(), "cpu": cpu, "cores": os.cpu_count(),
+        "platform": platform.platform(), "cpu": cpu, "cores": os.cpu_count(),
         "memory_gb": round(psutil.virtual_memory().total / 2**30) if psutil else None,
     }
 
@@ -318,20 +290,21 @@ def run(paths: Paths) -> dict:
     texts = [q["query"] for q in queries]
     control = indexes[variant_ids[0]]
 
+    served = measure_servers(paths, texts, variant_ids)
     raw = {
         "run_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "snapshot_id": control.snapshot_id,
         "article_count": control.article_count,
-        "environment": _environment(),
+        "environment": {**_environment(), "rust_sqlite": served.pop("rust_sqlite")},
         "protocol": {
             "variants": list(variant_ids),
             "columns": {v: list(config.VARIANTS[v].columns) for v in variant_ids},
             "queries": len(queries),
             "queries_by_kind": {kind: sum(1 for q in queries if q["kind"] == kind) for kind in sorted({q["kind"] for q in queries})},
-            "warmups": WARMUPS, "repetitions": REPETITIONS, "api_repetitions": API_REPETITIONS, "fresh_connections": FRESH_CONNECTIONS,
-            "load_levels": list(LOAD_LEVELS), "load_requests": LOAD_REQUESTS, "limit": config.DEFAULT_LIMIT,
-            "server": "uvicorn, 1 process, sync endpoint in the default thread pool, structured log on",
-            "load_generator": "Python threads with httpx keep-alive clients, same machine",
+            "warmups": WARMUPS, "repetitions": REPETITIONS, "fresh_connections": FRESH_CONNECTIONS,
+            "load_levels": list(LOAD_LEVELS), "load_requests": LOAD_REQUESTS, "load_warmups": LOAD_WARMUPS, "limit": config.DEFAULT_LIMIT,
+            "servers": list(SERVERS), "server_notes": SERVER_NOTES,
+            "load_generator": "newsearch-indexer load: Rust threads, one keep-alive connection each, same machine; the two servers take turns",
         },
         "unavailable": {} if psutil else {name: "psutil is not installed (uv sync installs it with the dev group)" for name in ("server_rss", "server_cpu")},
         "queries": [{key: q[key] for key in ("id", "kind", "words")} for q in queries],
@@ -339,7 +312,7 @@ def run(paths: Paths) -> dict:
         "engine_ms": measure_engine(indexes, queries),
         "first_call_ms": measure_first_call(paths, indexes, texts[0]),
         "disclosure": measure_disclosure(paths, indexes[variant_ids[-1]], variant_ids[-1], queries),
-        **measure_server(texts, variant_ids),
+        **served,
     }
     summary = summarize(raw)
     snapshot.write_atomic(paths.perf_raw, (json.dumps(raw, separators=(",", ":")) + "\n").encode("utf-8"))

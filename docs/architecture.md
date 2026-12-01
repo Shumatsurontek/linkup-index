@@ -4,6 +4,11 @@ One serving process, one indexing binary, a few SQLite files, four screens. The 
 that a change to how articles are indexed can be reindexed, compared, costed and decided in an
 afternoon, for a caller that is an agent reading ten result cards.
 
+Three benchmarks answer three different questions, and only the first one decides:
+relevance (`eval`: does the index put the right articles in the ten cards), performance
+(`bench`: what a query and a reindex cost), and the agent benchmark (`agent-bench`: does the
+agent's answer actually change).
+
 ## Flow
 
 ```
@@ -18,6 +23,7 @@ afternoon, for a caller that is an agent reading ten result cards.
 └───────────────────────────────────────────────────────────────┘   └──────────────────────────────┘
         eval/queries.json + eval/judgments.jsonl ──▶ evaluation ──▶ quality.json ─┐
         pipeline.reindex ──▶ reindex.json            perf ──▶ perf.json ──────────┼──▶ decide() ──▶ verdict
+        agent (claude -p) ──MCP, one index──▶ answers ──▶ blind judge ──▶ agent.json   (reported, does not decide)
 ```
 
 - **Feeds** (`ingest.py`): 25 RSS feeds, 12 publishers. The snapshot is one sorted JSONL file
@@ -33,7 +39,8 @@ afternoon, for a caller that is an agent reading ten result cards.
   story, descriptions of its actors for a caller who does not know the names, and the questions
   it answers.
 - **Index** (`index.rs` builds, `index.py` opens): one FTS5 file per arm, named after a hash of
-  everything it contains.
+  everything it contains. A build writes its own temp file and renames it; nothing writes to a
+  published file again, so servers map it into memory.
 - **Search** (`retrieval.py`): a short query is ranked as typed; a written request is first
   reduced to what it asks for. Either becomes an `OR` of quoted terms, ranked by one SQL statement.
 - **Disclose** (`disclosure.py`): a result starts as a card and grows only when asked.
@@ -54,6 +61,29 @@ instead of in-process fakes.
 Reconsider when: a stage needs to share state with the query side (an incremental index updated
 in place), or when the toolchain requirement costs more than the CPU it saves. Today pruning is
 about a third of its Python cost; the crawl and the model dominate a reindex and are unaffected.
+
+**0b. The search endpoint has a second, experimental implementation in Rust; Python stays the reference.**
+Why it exists: to measure what the query path costs outside Python. `serve.rs` answers
+`/api/search` on the same index files, with the arms, bounds and focusing patterns written for
+it by Python (`rustserver.server_config`), and a test holds its answers equal to Python's on
+every benchmark query.
+What the measurement showed (figures in the README, `perf.json`): for one request at a time it
+removes most of the HTTP and JSON overhead, which is a fraction of a millisecond; under
+concurrent clients it does more per core than the Python app, including against that app run as
+several worker processes, which is the fair comparison. Two of the gains found on the way were
+not about the language and were given to Python too: mapping the index file into memory, and
+the build race described above. One was not transferable: SQLite counts allocations under a
+process-wide lock that the standard `sqlite3` module cannot turn off, so threads of one Python
+process queue there; Python's answer is processes.
+Why it is not the default: it serves one endpoint. Disclosure, the MCP tools (the agent's real
+entry point), evaluation and the decision rule all run on `retrieval.search`, so adopting it
+today would mean two implementations of the ranking in production for a gain that only exists
+under load this project does not have. It is also not hardened: no bound on open connections,
+no timeout on a slow client, no reload.
+Adopt it when (this bar was written after the measurement, which is a weakness): sustained
+concurrent traffic makes CPU per request a real cost; the server also answers `disclose` and
+backs the MCP tools, so that Python no longer ranks in production; parity is still exact; and it
+has the bounds above. Until then: `newsearch serve-rust`, the benchmark, and the parity test.
 
 **1. The LLM works at indexing time, never at query time.**
 Why: a query stays one SQL statement on a local file, with no model latency, cost or failure mode.
@@ -95,6 +125,11 @@ can be re-scored when the labels grow.
 Reconsider when: the callers are people reading three results (then Hit@3, which is still
 reported), or when real agent traffic gives labels for free: what an agent opened after a
 search is a relevance judgment.
+Known weakness, measured: Recall@10 is computed on the request as written, and an LLM caller
+does not send it as written. In the agent benchmark the agent reworded most of its searches and
+its answers were as good on the control as on either candidate. Before another indexing arm is
+built on this metric, score the rankings on the searches agents actually typed (they are in the
+transcripts under `data/agent/`), and make the agent tasks hard enough not to be saturated.
 
 ## Growth scenarios
 
@@ -104,23 +139,28 @@ not measured here.
 | Scenario | Watch | Test to run | First change if it hurts |
 | --- | --- | --- | --- |
 | **Corpus ×10 and beyond** | Crawl and enrich wall time per reindex; engine p95 and CPU per query, which the cost simulator extrapolates in proportion to the index; index size | `newsearch ingest` over several days, then `newsearch reindex` and `newsearch bench` | Enrich only new articles (already cached per article); rank ids first and load the five rows in a second statement; a minimum-match rule to shrink the matched set |
-| **Traffic ×10** | p95 at 8+ clients; CPU-seconds per 1,000 requests per arm; errors | Add levels to `perf.LOAD_LEVELS` and drive them with a compiled load generator | More uvicorn workers: indexes are immutable and read-only, so workers need no coordination |
+| **Traffic ×10** | p95 at 8+ clients; CPU-seconds per 1,000 requests per arm and per server; errors | Raise `perf.LOAD_LEVELS`: the load generator is compiled and drives all three servers | Worker processes (measured: indexes are immutable and read-only, so they need no coordination); then the Rust server if CPU per request is what costs |
 | **More frequent refresh** | Stage wall times against the refresh interval; share of articles without prose; age of the benchmark against what is served | Run `reindex` on a schedule against a running server and check `/api/health` | Reload indexes on a signal instead of a restart; a retention rule (the snapshot merge never drops articles); move the caches off the working tree |
 
 The Evaluation screen has a cost simulator for these scenarios: it multiplies the measured cost
 of one article and one query by a corpus size, an ingest rate, a rebuild rate and a traffic.
 
 **Observed** (figures in the README): enrichment dominates a full reindex and the crawl comes
-second, while pruning and index builds are negligible; the prose arm costs several times the
-query CPU and index size of the other two; keywords add little at query time; focusing a written
+second, while pruning and index builds are negligible; the prose arm costs more query CPU and
+index size than the other two; keywords add little at query time; focusing a written
 request cuts its ranking time; a running server keeps serving its indexes through a reindex and
-needs a restart to pick up new ones.
+needs a restart to pick up new ones. On the serving side: one Python process gains little
+throughput from more clients and spends several times the CPU per request under contention;
+worker processes fix that at the price of memory; the Rust server does more per core than either. An index larger than a connection's page cache was read from the file
+again for every matched row until the file was memory-mapped.
 
 **Hypothesis**: that ranking time grows in proportion to the index (this engine scores every
 article that matches one word of the query; it was measured at one size only); that enrichment
-time grows linearly with the corpus and can be spread over several model instances; that the Python load generator, whose threads share one interpreter
-lock, limits the 8-client figures; that workers scale throughput linearly; that a body weight
-below the title's removes the prose arm's bias toward crawled publishers.
+time grows linearly with the corpus and can be spread over several model instances; that
+throughput keeps growing with workers beyond the eight clients measured; that a body weight
+below the title's removes the prose arm's bias toward crawled publishers. One earlier hypothesis
+was wrong and is recorded as such: the Python load generator was not what limited the 8-client
+figures, a lock inside SQLite was.
 
 Day-one infrastructure is one process and a few files because day-one traffic is one user.
 

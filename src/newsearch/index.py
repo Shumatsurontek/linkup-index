@@ -6,6 +6,8 @@ immutable: this module only finds, opens and garbage-collects them.
 """
 
 import sqlite3
+import time
+import warnings
 from pathlib import Path
 from typing import NamedTuple
 
@@ -54,14 +56,25 @@ def ensure(paths: Paths, columns: tuple[str, ...]) -> str:
 
 
 def remove_stale(paths: Paths, keep: set[str]) -> None:
-    """Deletes index files no current arm uses. A server still holding one keeps reading it."""
+    """Deletes index files no current arm uses. A server still holding one keeps reading it.
+    Also deletes the temp file of a build that was killed: no build outlives the stage timeout."""
     for file in paths.index.glob("news-*.sqlite*"):
-        if file.name.removeprefix("news-").split(".")[0] not in keep:
+        abandoned = file.suffix == ".tmp" and time.time() - file.stat().st_mtime > indexer.STAGE_TIMEOUT_S
+        if abandoned or file.name.removeprefix("news-").split(".")[0] not in keep:
             file.unlink()
 
 
 def open_index(paths: Paths, index_id: str) -> Index:
-    conn = sqlite3.connect(f"file:{index_path(paths, index_id)}?mode=ro", uri=True)
+    path = index_path(paths, index_id)
+    conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    # The whole file is mapped into memory. A connection's own page cache (2 MB by default) is
+    # smaller than the prose index: every matched row re-read its pages with read(), and under
+    # concurrent clients that was most of a request (measured: see perf.json). Safe because an
+    # index file is never modified after it is renamed into place.
+    size = path.stat().st_size
+    mapped = conn.execute(f"PRAGMA mmap_size = {size}").fetchone()
+    if mapped is None or mapped[0] < size:  # an operating condition, not a bug: results are identical, only slower
+        warnings.warn(f"this SQLite build cannot map {path.name} ({size} bytes) into memory; searches fall back to read()", RuntimeWarning, stacklevel=2)
     meta = dict(conn.execute("SELECT key, value FROM meta"))
     assert meta["index_id"] == index_id, "index file does not match its name"
     assert meta["tokenizer"] == TOKENIZER, "index built with a different tokenizer; rebuild it"

@@ -59,6 +59,7 @@ main > * { min-width: 0; }
 .control { --c: var(--control); --w: var(--control-wash); }
 .prose { --c: var(--prose); --w: var(--prose-wash); }
 .llm { --c: var(--llm); --w: var(--llm-wash); }
+.noise { --c: #9A948D; --w: #F4F1EC; }
 
 /* ---- query ---- */
 .query { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; margin-top: 22px; }
@@ -249,3 +250,20 @@ th.wide { width: 40%; }
   .scroll table { min-width: 760px; }
   .scroll svg { min-width: 700px; } /* wide charts scroll sideways rather than shrink to unreadable */
 }
+
+/* Evaluation: which server answers, the agent benchmark */
+.segs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 22px; }
+.segs .gr-label { margin-right: 6px; }
+.seg { font: 13px var(--sans); color: var(--gr-head); background: var(--gr-white); border: 1px solid var(--gr-border); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+.seg[aria-pressed="true"] { background: var(--gr-ink); border-color: var(--gr-ink); color: #fff; }
+.seg:focus-visible { outline: 2px solid var(--gr-coral); outline-offset: 2px; }
+table.agent td .big { font: 400 30px var(--serif); color: var(--gr-head); line-height: 1.1; }
+table.agent td .sub { display: block; }
+table.agent td, table.agent th { padding-right: 10px; }
+table.agent td:last-child, table.agent th:last-child { padding-right: 0; }
+table.agent tr.noise td { color: var(--gr-text); background: #FAF8F5; }
+table.gr-tbl tr.first td { border-top: 1px solid var(--gr-faded); }
+details.example { border-top: 1px solid var(--gr-border); padding: 12px 0; }
+details.example > summary { cursor: pointer; font-size: 15px; color: var(--gr-head); }
+.answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.answer { border: 1px solid var(--gr-faded); border-top: 3px solid var(--c); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; font-size: 14.5px; line-height: 1.5; }

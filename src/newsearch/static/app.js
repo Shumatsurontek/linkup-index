@@ -467,6 +467,79 @@ const SLIDERS = [
   ["cores", "CPU cores per server", 0.3, 1.81, 0.9, (v) => count(v)],
 ];
 const UTILISATION = 0.6; // a server is sized to run at 60% CPU, not 100%
+const SERVER_NAMES = { python: "Python app, 1 process", python_workers: "Python app, worker processes", rust: "Rust search server (experimental)" };
+
+// The servers that answer /api/search, measured with one load generator: one request at a time, then eight.
+function servingTable(perf) {
+  const arms = Object.keys(perf.variants), servers = Object.keys(perf.serving);
+  const levels = perf.protocol.load_levels.map(String), alone = levels[0], loaded = levels[levels.length - 1];
+  const measures = [
+    [`1 client · request p50`, alone, (l) => `${l.p50_ms.toFixed(2)} ms`, (l) => l.p50_ms],
+    [`${loaded} clients · throughput`, loaded, (l) => `${count(l.throughput_rps)} req/s`, (l) => -l.throughput_rps],
+    [`${loaded} clients · request p95`, loaded, (l) => `${l.p95_ms.toFixed(2)} ms`, (l) => l.p95_ms],
+    [`${loaded} clients · CPU per 1,000 requests`, loaded, (l) => (l.cpu_s_per_1k_requests == null ? "n/a" : `${l.cpu_s_per_1k_requests.toFixed(2)} s`), (l) => l.cpu_s_per_1k_requests],
+  ];
+  return h("table", { class: "gr-tbl" },
+    h("thead", {}, h("tr", {}, h("th", {}, "measure"), h("th", {}, "server"), arms.map((id) => h("th", { class: `num ${variant(id).role}` }, h("i", { class: "dot" }), id)))),
+    h("tbody", {}, measures.map(([label, level, show, value]) => servers.map((server, index) => h("tr", { class: index === 0 ? "first" : null },
+      index === 0 && h("td", { rowspan: servers.length }, label),
+      h("td", {}, SERVER_NAMES[server] ?? server),
+      arms.map((id) => {
+        const best = Math.min(...servers.map((other) => value(perf.serving[other].variants[id][level]) ?? Infinity));
+        const cell = perf.serving[server].variants[id][level];
+        return h("td", { class: "num", style: value(cell) === best ? "font-weight:700;color:var(--gr-head)" : null }, show(cell));
+      })))),
+      servers.map((server, index) => h("tr", { class: index === 0 ? "first" : null }, index === 0 && h("td", { rowspan: servers.length }, "memory (RSS), idle → peak"), h("td", {}, SERVER_NAMES[server] ?? server),
+        h("td", { class: "num", colspan: arms.length, style: "text-align:center" }, perf.serving[server].rss_idle_mb == null ? "n/a" : `${perf.serving[server].rss_idle_mb.toFixed(0)} → ${perf.serving[server].rss_peak_mb.toFixed(0)} MB`)))));
+}
+
+// What an agent answered through each index, graded blind. The control appears twice: its second run is the noise floor.
+function agentTable(agent) {
+  const inside = agent.summary.in_corpus, outside = agent.summary.out_of_corpus;
+  const role = (label) => (label === agent.protocol.noise_arm ? "noise" : variant(label).role);
+  const delta = (label) => {
+    const d = inside.delta_answer_score[label];
+    if (!d) return h("span", { class: "gr-caption" }, "the reference");
+    const decided = d.interval_points[0] > 0 || d.interval_points[1] < 0;
+    return [h("b", { style: `color:${decided ? (d.points > 0 ? "var(--gr-green)" : "var(--gr-coral)") : "var(--gr-text)"}` }, `${pt(d.points)} pt`), h("span", { class: "sub" }, `95% interval ${pt(d.interval_points[0])} to ${pt(d.interval_points[1])}`), h("span", { class: "sub" }, `${d.better} better, ${d.worse} worse`)];
+  };
+  return h("table", { class: "gr-tbl agent" },
+    h("thead", {}, h("tr", {}, ["index", "answer score", "vs control", "supported", "relevant cited", "rewords search", "out of corpus", "one answer"].map((name, i) => h("th", { class: i ? "num" : null }, name)))),
+    h("tbody", {}, agent.protocol.arms.map((label) => {
+      const arm = inside.arms[label];
+      return h("tr", { class: role(label) },
+        h("td", {}, h("span", { class: `gr-label ${role(label)}`, style: "white-space:nowrap" }, h("i", { class: "dot" }), label === agent.protocol.noise_arm ? "control, run again" : label)),
+        h("td", { class: "num" }, h("span", { class: "big" }, (100 * arm.answer_score).toFixed(1)), h("span", { class: "sub" }, `${arm.answers.yes} yes · ${arm.answers.partly} partly · ${arm.answers.no} no`)),
+        h("td", { class: "num" }, delta(label)),
+        h("td", { class: "num" }, percent(arm.supported_rate)),
+        h("td", { class: "num" }, arm.relevant_cited.toFixed(2), h("span", { class: "sub" }, arm.cites_relevant_rate == null ? "" : `≥ 1: ${percent(arm.cites_relevant_rate)}`)),
+        h("td", { class: "num" }, percent(arm.search_adds_words_rate)),
+        h("td", { class: "num" }, `${outside.arms[label].answers.yes} of ${outside.queries}`, h("span", { class: "sub" }, "say so")),
+        h("td", { class: "num" }, `${arm.tool_calls.toFixed(2)} calls`, h("span", { class: "sub" }, `${arm.latency_p50_s.toFixed(1)} s · $${arm.cost_usd.toFixed(3)}`)));
+    })));
+}
+
+function agentExamples(agent, changes) {
+  const rows = Object.fromEntries(agent.queries.map((row) => [row.id, row]));
+  const control = agent.protocol.control;
+  // The clearest cases first: the control agreed with itself, and the grade moved the furthest.
+  const score = { yes: 1, partly: 0.5, no: 0 };
+  const span = (change) => Math.max(...change.differing.map((label) => Math.abs(score[change.grades[label]] - score[change.grades[control]])));
+  const picked = [...changes].sort((a, b) => Number(b.control_stable) - Number(a.control_stable) || span(b) - span(a)).slice(0, AGENT_EXAMPLES);
+  const answer = (row, label) => {
+    const run = row.arms[label];
+    return h("div", { class: `answer ${variant(label).role}` },
+      h("span", { class: `gr-label ${variant(label).role}` }, h("i", { class: "dot" }), label, h("span", { class: `tag ${run.grade.answers_request === "yes" ? "gain" : run.grade.answers_request === "no" ? "regression" : ""}`, style: "margin-left:8px" }, `answers the request: ${run.grade.answers_request}`)),
+      h("p", {}, run.answer || "No answer."),
+      h("p", { class: "gr-caption" }, `Judge: ${run.grade.note} · ${run.tool_calls} tool call${run.tool_calls === 1 ? "" : "s"}, ${run.sources.length} article${run.sources.length === 1 ? "" : "s"} cited`));
+  };
+  return picked.map((change) => h("details", { class: "example" },
+    h("summary", {}, h("span", { class: "mono" }, change.id), " ", clip(change.query, 110), " ",
+      h("span", { class: "gr-caption" }, `· ${agent.protocol.arms.map((label) => change.grades[label]).join(" / ")}${change.control_stable ? "" : " · the control disagreed with itself"}`)),
+    h("p", { class: "gr-caption", style: "margin:10px 0" }, `Looking for: ${rows[change.id].intent}`),
+    h("div", { class: "answers" }, answer(rows[change.id], control), change.differing.map((label) => answer(rows[change.id], label)))));
+}
+const AGENT_EXAMPLES = 4;
 
 function simulate(unit, armId, input) {
   const arm = unit.arms[armId], each = unit.per_article;
@@ -475,7 +548,8 @@ function simulate(unit, armId, input) {
   const ingestCpu = input.daily * ((needs("crawl") ? each.crawl_cpu_s ?? 0 : 0) + (needs("prune") ? each.prune_cpu_s ?? 0 : 0));
   const rebuildCpu = input.refreshes * input.articles * arm.build_cpu_s_per_article;
   const llm = needs("enrich") && each.llm_instance_s != null ? input.daily * each.llm_instance_s : 0;
-  const queryCpu = arm.query_cpu_s * (1 - arm.ranking_share + arm.ranking_share * scale);
+  const served = arm.serving[input.server];
+  const queryCpu = served.query_cpu_s * (1 - served.ranking_share + served.ranking_share * scale);
   const cores = (input.qps * queryCpu) / UTILISATION + (ingestCpu + rebuildCpu) / 86400;
   return { servers: Math.max(1, Math.ceil(cores / input.cores)), cores, queryMs: 1000 * queryCpu, p95: arm.engine_p95_ms * scale, size: input.articles * arm.index_bytes_per_article,
     indexCpu: ingestCpu + rebuildCpu, llmInstances: llm / 86400, llmHours: llm / 3600, crawlBytes: needs("crawl") ? input.daily * (each.crawl_bytes ?? 0) : 0 };
@@ -483,7 +557,7 @@ function simulate(unit, armId, input) {
 
 function simulator(unit, quality) {
   const ids = Object.keys(unit.arms);
-  const input = { growth: 1 };
+  const input = { growth: 1, server: unit.servers[0] };
   const table = h("div", { class: "scroll" });
   const ceiling = app.benchmark.decision.rule.find((clause) => clause.includes("p95"))?.match(/under ([\d.]+) ms/)?.[1] ?? 10;
   const draw = () => {
@@ -514,7 +588,16 @@ function simulator(unit, quality) {
   const setGrowth = () => { input.growth = Number(growth.value); growthValue.textContent = input.growth === 1 ? "in proportion (this engine)" : input.growth === 0 ? "not at all (ideal)" : `as size^${input.growth.toFixed(2)}`; draw(); };
   growth.addEventListener("input", setGrowth);
   requestAnimationFrame(setGrowth);
-  return [h("div", { class: "sliders" }, SLIDERS.map(slider), h("label", { class: "slider" }, h("span", { class: "gr-label" }, "Ranking cost growth"), growthValue, growth)), table];
+  const servers = unit.servers.map((id) => {
+    const tab = h("button", { type: "button", class: "seg", "aria-pressed": String(id === input.server), onclick: () => {
+      input.server = id;
+      servers.forEach((other) => other.setAttribute("aria-pressed", String(other === tab)));
+      draw();
+    } }, SERVER_NAMES[id] ?? id);
+    return tab;
+  });
+  return [h("div", { class: "segs" }, h("span", { class: "gr-label" }, "Search served by"), servers),
+    h("div", { class: "sliders" }, SLIDERS.map(slider), h("label", { class: "slider" }, h("span", { class: "gr-label" }, "Ranking cost growth"), growthValue, growth)), table];
 }
 
 function forestPlot(quality) {
@@ -581,7 +664,7 @@ function latencyChart(perf) {
 
 function renderEvaluation() {
   ++app.ticket;
-  const { quality, perf, perf_table: table, decision, reindex, unit_costs: unit } = app.benchmark;
+  const { quality, perf, perf_table: table, decision, reindex, unit_costs: unit, agent, agent_changes: agentChanges } = app.benchmark;
   if (!quality) return mount(view, fig("Evaluation", "no run recorded", notice("", "Run ", h("code", { class: "mono" }, "uv run newsearch eval"), " and ", h("code", { class: "mono" }, "uv run newsearch bench"), ".")));
   const ids = [quality.control, ...quality.candidates];
   const stale = staleArms(quality), missing = missingArms(quality);
@@ -619,9 +702,21 @@ function renderEvaluation() {
         "An article is judged only if it reached the top 5 of some index, so this is a lower bound on true recall. ",
         quality.before && `“Before this round” is the previous system (${quality.before.note}), re-scored on the same queries and judgments.`)),
 
+    agent ? fig("Does a better index give the agent a better answer?", "the same agent, prompt and tool budget on each index; answers graded blind",
+      agent.partial && notice("", h("strong", {}, "Partial run. "), `Only ${agent.partial.length} queries were run.`),
+      h("div", { class: "figbody scroll" }, agentTable(agent)),
+      agentChanges.length > 0 && h("div", { class: "figbody" }, h("p", { class: "gr-label", style: "margin-bottom:10px" }, `${agentChanges.length} of ${agent.summary.in_corpus.queries} in-corpus answers changed grade with the index · ${agentChanges.filter((c) => c.control_stable).length} where the control agreed with itself · open one`), agentExamples(agent, agentChanges)),
+      h("p", { class: "figfoot" }, `Agent: ${agent.protocol.agent_model} through the MCP server locked to one index, at most ${agent.protocol.tool_budget} search or disclose calls, ${agent.protocol.answer_words} words; every index gives the same access to article text. `,
+        `Judge: ${agent.protocol.judge_model}, shown the request, its intent, the answer and what the agent retrieved, not the index. Answer score: yes = 1, partly = 0.5, no = 0, mean × 100, over ${agent.summary.in_corpus.queries} in-corpus queries. `,
+        `One run per cell: the grey row is the control run a second time, so its distance to the control is what chance alone produces. “Supported”: every claim of the answer is in what the agent retrieved, read on the ${agent.summary.in_corpus.queries_with_claims_in_every_arm} queries where every run made a claim; `,
+        `“relevant cited”: articles the answer relies on that the ranking benchmark judged relevant, per answer (≥ 1 on the ${agent.summary.in_corpus.queries_with_judged_citations} where every run cited a judged article). “Out of corpus”: the queries no article covers, where the right answer is to say so. `,
+        "“Rewords its search”: the first search the agent typed contains a word that is not in the request it was given. The ranking benchmark sends each request as written; the agent does not. ",
+        `Run ${agent.run_at}.`))
+      : fig("Does a better index give the agent a better answer?", "no agent run recorded", notice("", "Run ", h("code", { class: "mono" }, "uv run newsearch agent-bench"), " (needs the Claude Code command line).")),
+
     unit ? fig("What it costs at your scale", "move the sliders",
       h("div", { class: "figbody" }, simulator(unit, quality)),
-      h("p", { class: "figfoot" }, `Measured: the cost of one article and of one query, on ${unit.measured_on.articles} articles, ${unit.measured_on.machine}, ${unit.measured_on.clients} concurrent clients. `,
+      h("p", { class: "figfoot" }, `Measured: the cost of one article and of one query, on ${unit.measured_on.articles} articles, ${unit.measured_on.machine}, ${unit.measured_on.clients} concurrent clients, for each server that can answer a search. `,
         "Extrapolated: everything else. Servers = queries per second × CPU per query ÷ 60%, plus indexing. Index size and rebuild time are taken as proportional to the number of articles. ",
         "How ranking time grows with the index was not measured. This engine scores every article that matches one word of the query, so proportional growth is the expected case; ",
         "the last slider shows what an engine that skips non-competitive matches would buy. A model for a decision, not a quote."))
@@ -646,6 +741,12 @@ function renderEvaluation() {
           `${perf.environment.cpu}, ${perf.environment.cores} cores, Python ${perf.environment.python}, SQLite ${perf.environment.sqlite}. Run ${perf.run_at}.`)]
         : notice("", "Run ", h("code", { class: "mono" }, "uv run newsearch bench"), ".")),
 
+    perf && h("details", { class: "fig more", id: "serving" }, h("summary", {}, h("span", { class: "gr-title", style: "font-size:24px" }, "Serving a search: Python and Rust"), h("span", { class: "gr-caption" }, " · open")),
+      h("div", { class: "figbody scroll" }, servingTable(perf)),
+      h("p", { class: "figfoot" }, "Same index files, same answers (a test compares them on every benchmark query), one load generator for all. ",
+        `The Python app in one process is what “newsearch serve” runs; with ${perf.protocol.load_levels[perf.protocol.load_levels.length - 1]} worker processes it is how that app uses several cores. `,
+        "The Rust server is an experiment: it answers /api/search only. Bold = best of the three. Memory counts a memory-mapped index once per connection, although the pages are shared.")),
+
     perf && h("details", { class: "fig more" }, h("summary", {}, h("span", { class: "gr-title", style: "font-size:24px" }, "Every measurement"), h("span", { class: "gr-caption" }, " · open")),
       h("div", { class: "figbody scroll" }, h("table", { class: "gr-tbl" },
         h("thead", {}, h("tr", {}, h("th", {}, "measure"), ids.map((id) => h("th", { class: "num" }, id)), h("th", {}, "conditions"))),
@@ -662,6 +763,9 @@ function renderEvaluation() {
             h("td", {}, h("a", { class: "q", href: replay(query), "data-link": true }, query.query), h("span", { class: "sub" }, `top result, control: ${query.variants[quality.control].results[0]?.title ?? "none"}`)),
             h("td", { class: "mono" }, query.kind), ids.map(() => h("td", { class: "num" }, "—")), h("td", {})))))),
       h("p", { class: "figfoot" }, "Each cell: relevant articles in that index's ten cards, out of those known for the query.")));
+  // /evaluation?expand=serving opens that section: a link can point at a table that is folded by default.
+  const expand = new URLSearchParams(location.search).get("expand");
+  if (expand) view.querySelector(`details#${CSS.escape(expand)}`)?.setAttribute("open", "");
 }
 
 // ---------------------------------------------------------------- shell

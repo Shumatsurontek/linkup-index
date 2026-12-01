@@ -33,6 +33,9 @@ class Paths:
     def bodies(self) -> Path: return self.root / "data" / "bodies"
     @property
     def index(self) -> Path: return self.root / "data" / "index"
+    # Transcripts of the agent benchmark: they quote the articles the agent opened.
+    @property
+    def agent_runs(self) -> Path: return self.root / "data" / "agent"
 
     @property
     def queries(self) -> Path: return self.root / "eval" / "queries.json"
@@ -48,6 +51,8 @@ class Paths:
     def reindex(self) -> Path: return self.root / "eval" / "results" / "reindex.json"
     @property
     def previous_run(self) -> Path: return self.root / "eval" / "results" / "run-previous.json"
+    @property
+    def agent(self) -> Path: return self.root / "eval" / "results" / "agent.json"
     @property
     def readme(self) -> Path: return self.root / "README.md"
 
