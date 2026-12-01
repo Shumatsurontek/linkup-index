@@ -24,7 +24,9 @@ read it. The engine is exposed as an HTTP API with a UI, and as MCP tools.
   (everything that scores it) and `surfaces/` (HTTP API and UI, MCP tools, CLI). Imports only
   flow down, and `tests/test_architecture.py` enforces it.
 - Decisions, the query and indexing paths, and where each practice is enforced:
-  [`docs/architecture.md`](docs/architecture.md).
+  [`docs/architecture.md`](docs/architecture.md). How the shipped index works, step by step:
+  [`docs/plus-prose.png`](docs/plus-prose.png); the whole pipeline, animated, with the default
+  disclosure level of each surface: [`docs/pipeline.gif`](docs/pipeline.gif).
 
 ## Run it
 
