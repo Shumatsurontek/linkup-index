@@ -55,6 +55,8 @@ class Paths:
     def agent(self) -> Path: return self.root / "eval" / "results" / "agent.json"
     @property
     def readme(self) -> Path: return self.root / "README.md"
+    @property
+    def results_doc(self) -> Path: return self.root / "docs" / "results.md"
 
 
 PATHS = Paths(ROOT)
