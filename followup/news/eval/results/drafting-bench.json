@@ -1,0 +1,12 @@
+{
+ "rejected": {
+  "screening": {
+   "the question names the story": 67,
+   "the tracked entity is in too many articles": 10,
+   "evidence is not in the body, word for word": 1
+  }
+ },
+ "kept": {
+  "screening": 20
+ }
+}

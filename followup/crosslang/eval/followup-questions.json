@@ -1,0 +1,802 @@
+[
+ {
+  "id": "cr-ps01",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What did critic Roger Ebert say about the film Gosford Park, and what score did he give it?",
+  "answer": "Roger Ebert gave Gosford Park a perfect score, amid rapturous early reviews; he called it generous, sardonic and thematically rich.",
+  "anchor": "Roger Ebert",
+  "source_article": "2a801a48f73439d8",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ps02",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What is reported about Stéphane Carcillo, including his professional affiliation and what he says?",
+  "answer": "Stéphane Carcillo is a professor in the economics department of Sciences Po; he is quoted saying that youth unemployment is \"un effet de la conjoncture\" (an effect of the economic climate).",
+  "anchor": "Stéphane Carcillo",
+  "source_article": "c06bfc396cfa8e7d",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ps03",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What does the French press report about the Armée du Salut, particularly its role in running a shelter facility?",
+  "answer": "Armée du Salut runs the Paris Smap shelter; director Sylvie Doué says no one is sent back to the street.",
+  "anchor": "Armée du Salut",
+  "source_article": "f97d509a698c48e3",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ps04",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What is reported about Alice De Lima Guimaraes, Miss Auvergne, and her score on the Miss France culture test?",
+  "answer": "Alice De Lima Guimaraes, Miss Auvergne, earned the best mark on the 2026 Miss France culture test, 18/20, though she did not win the crown.",
+  "anchor": "Alice De Lima Guimaraes",
+  "source_article": "110a65ad8287376b",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ps05",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What is reported about 24X National Exchange and its plans for overnight US stock trading?",
+  "answer": "24X National Exchange is a start-up approved by the SEC in 2024 and targets the same overnight session starting Sunday 6 December.",
+  "anchor": "24X National Exchange",
+  "source_article": "5a8394e3fec3204d",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ps06",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What is reported about Maros Sefcovic's public statements and role as EU trade commissioner?",
+  "answer": "As EU trade commissioner, Maros Sefcovic said in October that the bilateral deal with Beijing would block \"several million\" hybrid vehicles from entering the EU over four years.",
+  "anchor": "Maros Sefcovic",
+  "source_article": "f8d70ee7de7ac891",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ps07",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What has been reported about Jaan Toots, the mayor of Narva in Estonia?",
+  "answer": "Jaan Toots, Narva's new mayor (Parti du centre), strongly opposed fully closing the Russian border, saying it would split families and threaten local jobs.",
+  "anchor": "Jaan Toots",
+  "source_article": "a362de1ada363bda",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ps08",
+  "split": "pilot",
+  "need": "screening",
+  "query": "What is reported about the swimmer Shin Ohashi, including his age and recent performances?",
+  "answer": "Shin Ohashi, a 17-year-old Japanese swimmer, broke the 200m breaststroke world record at the Asian Games final with 2:04.83.",
+  "anchor": "Shin Ohashi",
+  "source_article": "88188f8d9ab50bea",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-pf01",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "In the Quebec controversy over whether National Assembly members must swear an oath to King Charles III, when was the law that made that oath no longer mandatory adopted?",
+  "answer": "The law (loi 4) that made the oath of allegiance to the Crown no longer mandatory for Quebec National Assembly members was adopted in December 2022.",
+  "anchor": "décembre 2022",
+  "source_article": "e07449c238531806",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-pf02",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "Who is funding the Canon français banquets that Raphaël Glucksmann responded to in his 2026 LCI interview?",
+  "answer": "Billionaire Pierre-Édouard Stérin, described as ultraconservative, finances the Canon français banquets.",
+  "anchor": "Pierre-Édouard Stérin",
+  "source_article": "9882f44580805d45",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-pf03",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "Which Canadian government service was temporarily taken offline by the suspected AI-linked intrusion, according to Foreign Affairs Minister Anita Anand?",
+  "answer": "A web portal for submitting import and export permit applications and other trade certificates was temporarily taken offline.",
+  "anchor": "portail Web",
+  "source_article": "5e93ba036dbe7f41",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-pf04",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "How many people were living with HIV in Madagascar in 2025, according to the health ministry, and how does that compare with 2023?",
+  "answer": "Madagascar's health ministry counted over 36,000 people living with HIV in 2025, twice the number in 2023, though it says this understates the real epidemic.",
+  "anchor": "36 000",
+  "source_article": "ec0228a9e9c6183e",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-pf05",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "How many HIV tests were carried out in France in 2025, given the reported year-on-year rise in screenings?",
+  "answer": "Nearly 9 million HIV tests were carried out in 2025, a year-on-year increase in screenings in France.",
+  "anchor": "près de 9 millions",
+  "source_article": "54643b18e3ad2c1a",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-pf06",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "How much budget was raised for the 2015 Arctic documentary trip on which underwater photographer Amos Nachoum tried to photograph a polar bear with cubs?",
+  "answer": "A budget of one million dollars was obtained for the project, enough for only five days in the Arctic.",
+  "anchor": "un million de dollars",
+  "source_article": "c818993fdd52d8f8",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-pf07",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "Following the Institut Pasteur research on HIV cells that resist exhaustion, what share of people living with HIV are natural \"controllers\" who can keep the virus in check without treatment?",
+  "answer": "About 3 in 1,000 people living with HIV are controllers, per Asier Sáez-Cirión of the Institut Pasteur, who called them a minority.",
+  "anchor": "3 sur 1000",
+  "source_article": "6d7201b761b679f6",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-pf08",
+  "split": "pilot",
+  "need": "fact_check",
+  "query": "Did Édouard Philippe agree to televised debates with his rivals for the 2027 presidential race after the Senate dinner hosted by Gérard Larcher, and on what terms?",
+  "answer": "Philippe agreed to televised debates with Attal, Retailleau and Lisnard, but with no vote held at the end. Lisnard rejected that format without a primary.",
+  "anchor": "sans vote à l’issue",
+  "source_article": "07e62e0e205cc925",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-pg01",
+  "split": "pilot",
+  "need": "gist",
+  "query": "What do the recent leaked-data estimates say about Russian military deaths in the war in Ukraine, and how did the Kremlin react?",
+  "answer": "Leaked official statistics suggest Russian losses could exceed 700,000 dead after nearly five years of war; the Kremlin declined to comment.",
+  "anchor": "",
+  "source_article": "527486b82a9e8e5c",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-pg02",
+  "split": "pilot",
+  "need": "gist",
+  "query": "How much is the world's Muslim population projected to grow between 2020 and 2070, according to the Pew Research Center?",
+  "answer": "Muslim population projected to rise 80%, from 2.02 billion in 2020 to 3.64 billion in 2070, per Pew Research Center.",
+  "anchor": "",
+  "source_article": "961110ce0e5f3d08",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-pg03",
+  "split": "pilot",
+  "need": "gist",
+  "query": "What was the outcome of the appeal trial over Libyan financing of Nicolas Sarkozy's 2007 campaign, and what sentence did he receive?",
+  "answer": "On 30 November 2026 the Paris appeals court convicted Sarkozy of criminal association and sentenced him to 5 years in prison, with no immediate detention order.",
+  "anchor": "",
+  "source_article": "fc39a776a828e484",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-pg04",
+  "split": "pilot",
+  "need": "gist",
+  "query": "What award did the film La Bola Negra win at the Cannes Film Festival?",
+  "answer": "La Bola Negra won the Cannes best director prize (prix de la mise en scène).",
+  "anchor": "",
+  "source_article": "bbf36991ac70057f",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss01",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about Blaise Louembé in Gabon's PDG party recently?",
+  "answer": "Blaise Louembé is starting an internal reconciliation within the PDG at its 13th ordinary congress in Libreville, despite the absence of Ali Bongo loyalists.",
+  "anchor": "Blaise Louembé",
+  "source_article": "108ef11dc264a466",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss02",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about the Estonian company Milrem Robotics?",
+  "answer": "Estonian maker of unmanned ground vehicles; it was targeted by a sabotage attributed to Moscow, and Estonian authorities concluded Russian intelligence services carried out the attack.",
+  "anchor": "Milrem Robotics",
+  "source_article": "1d54abebfe69f2b6",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss03",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is Radio Télévision Saraounia (RTS), and what role does it have?",
+  "answer": "Radio Télévision Saraounia (RTS) is a private audiovisual media outlet in Niger, directed by Moussa Kaka, a former RFI correspondent.",
+  "anchor": "Saraounia",
+  "source_article": "fa455b97ec0ec19e",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss04",
+  "split": "screen",
+  "need": "screening",
+  "query": "What does the article report about the Christmas market at Quai de Genève in Geneva, including its prices and activities?",
+  "answer": "Free ice skating and mulled wine at 6.50 CHF (€7.09); also fondue, a Ferris wheel and making tree decorations.",
+  "anchor": "Quai de Genève",
+  "source_article": "6e4d32c250e1d54c",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss05",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about the brand Franklin Pet Food in this French article?",
+  "answer": "Co-founded ten years ago by Andrea El Hani; launched a pet advent calendar last year; growth this year, dog edition already sold out.",
+  "anchor": "Franklin Pet Food",
+  "source_article": "518a7a0a0b5ed9bf",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss06",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about the organisation Coalition PLUS and what it says in this article?",
+  "answer": "Coalition PLUS, grouping over 100 associations and NGOs, draws attention to the AIDS figures and says several factors may explain the situation, though data is hard to collect locally.",
+  "anchor": "Coalition PLUS",
+  "source_article": "f9b035ddba1efb75",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss07",
+  "split": "screen",
+  "need": "screening",
+  "query": "What is reported about Bjoern Seibert's position and his involvement in recent talks?",
+  "answer": "Bjoern Seibert is an adviser to European Commission President Ursula von der Leyen; he also took part in the discussions, as Zelensky indicated.",
+  "anchor": "Bjoern Seibert",
+  "source_article": "cd542a8dea74ce2c",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss08",
+  "split": "screen",
+  "need": "screening",
+  "query": "What has recently been reported about Vital Kamerhe?",
+  "answer": "Several senior UNC party officials signed a communiqué disowning Vital Kamerhe's remarks on conducting the war in eastern DRC, revealing internal party tensions.",
+  "anchor": "Vital Kamerhe",
+  "source_article": "353f3a720a6c6cfd",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss09",
+  "split": "screen",
+  "need": "screening",
+  "query": "What does this 28 November live report say about the Swedish defence manufacturer Saab, such as any contract or order it announced?",
+  "answer": "Saab announced an order from Ukraine's armed forces for Giraffe 1X radars worth €450 million ($492 million), with deliveries due in 2027.",
+  "anchor": "Saab",
+  "source_article": "8df93a8291c18096",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss10",
+  "split": "screen",
+  "need": "screening",
+  "query": "What has defence lawyer Éric Grosselle said about his client's position on the charges against him?",
+  "answer": "Grosselle says the accused admits the sexual assaults and voyeurism but contests the rapes, having taken that position from the start.",
+  "anchor": "Éric Grosselle",
+  "source_article": "b519bbec37c496a0",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss11",
+  "split": "screen",
+  "need": "screening",
+  "query": "What does the press report Bernard Jullien, a researcher at the University of Bordeaux, saying about the Chinese carmaker BYD?",
+  "answer": "Bernard Jullien told RFI that BYD wants to appear as little Chinese and as European as possible, and that a French plant would make French industrial diplomacy more favourable to Chinese carmakers.",
+  "anchor": "Bernard Jullien",
+  "source_article": "8a6d2c269050b2dc",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss12",
+  "split": "screen",
+  "need": "screening",
+  "query": "What statement has Daniel Borimirov, executive director of a Bulgarian football club, made to the press?",
+  "answer": "Daniel Borimirov, Levski Sofia executive director, hoped no more matches would be played at the Vélodrome stadium in Marseille.",
+  "anchor": "Daniel Borimirov",
+  "source_article": "c139d8c6d333d93d",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss13",
+  "split": "screen",
+  "need": "screening",
+  "query": "What has the Royal Osteoporosis Society said about osteopenia and osteoporosis?",
+  "answer": "Julie Thompson of the Royal Osteoporosis Society says osteopenia and osteoporosis are often asymptomatic until a disabling fracture occurs.",
+  "anchor": "Royal Osteoporosis Society",
+  "source_article": "077de2fa0022ddd9",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss14",
+  "split": "screen",
+  "need": "screening",
+  "query": "What role does Laurent Raviot have in French judicial proceedings, according to the press?",
+  "answer": "Laurent Raviot is the presiding judge (président) of the cour d'assises spécialement composée that handled the trial, and he explained the sentence.",
+  "anchor": "Laurent Raviot",
+  "source_article": "8b518a3e48c8ded6",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss15",
+  "split": "screen",
+  "need": "screening",
+  "query": "What has Canada's National Defence minister, David McGuinty, been reported saying about Canada's relationship with the United States?",
+  "answer": "Responding to a Pentagon fact sheet, McGuinty said Canada does not 'answer to the United States' (ne rendait pas de comptes aux États-Unis).",
+  "anchor": "David McGuinty",
+  "source_article": "79d633b26314aa79",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss16",
+  "split": "screen",
+  "need": "screening",
+  "query": "What has the French criminal intelligence service Sirasco recently reported in its latest note?",
+  "answer": "Sirasco's note, dated Monday 30 November, was consulted by franceinfo and France Inter; it covers the French criminal intelligence picture for 2020–2024.",
+  "anchor": "Sirasco",
+  "source_article": "3b28988f0ebf4c69",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss17",
+  "split": "screen",
+  "need": "screening",
+  "query": "What has been reported recently about the former prime minister Naftali Bennett?",
+  "answer": "Israeli media report Bennett continued his own discussions with outgoing PM Netanyahu, despite the failure of Eisenkot's talks, and he appears to insist on a national unity government.",
+  "anchor": "Naftali Bennett",
+  "source_article": "2d23805fb6288973",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss18",
+  "split": "screen",
+  "need": "screening",
+  "query": "What does the article report about Avi Issacharoff?",
+  "answer": "Co-creator of Fauda; former member of the Duvdevan undercover unit; became a journalist; helped evacuate families from Sderot on 7 October 2023.",
+  "anchor": "Avi Issacharoff",
+  "source_article": "b5430c28ad12a4d1",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss19",
+  "split": "screen",
+  "need": "screening",
+  "query": "What has been reported about Todd Blanche, the US attorney general, in recent French-language press coverage?",
+  "answer": "US Attorney General Todd Blanche said the government had appealed judge Mattivi's \"last-minute\" order, and wrote on X that Hasan offered no justification for his delay.",
+  "anchor": "Todd Blanche",
+  "source_article": "e827c906d80314e8",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-ss20",
+  "split": "screen",
+  "need": "screening",
+  "query": "What does the French press report about the swimmer Jenna Forester and her result in a recent world short-course championship race?",
+  "answer": "Jenna Forester finished second, behind Lani Pallister, in the women's 400m freestyle final at the short-course world championships, and ahead of Bingjie Li.",
+  "anchor": "Jenna Forester",
+  "source_article": "a17abe0f220a0d76",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs01",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about the company Megaspeed International?",
+  "answer": "Singapore-based company; Alice Huang, a Chinese businesswoman, was its former executive, and US officials suspect her of spying for China.",
+  "anchor": "Megaspeed International",
+  "source_article": "8da360b8d425693c",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs02",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is the association Faadiart, and what activities or events is it behind?",
+  "answer": "Faadiart is an association, headed by Anna Aminata Ciré Dia, that organised a tribute to sculptor Ousmane Sow at his house on 1 December 2026.",
+  "anchor": "Faadiart",
+  "source_article": "e001bce225704382",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs03",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about the Office central de lutte contre la corruption, the French anti-corruption police body, including its work and the officers who joined it?",
+  "answer": "Frédéric Vidal joined the Office central de lutte contre la corruption in 2013 and inherited a case that occupied him for ten years.",
+  "anchor": "Office central de lutte contre la corruption",
+  "source_article": "da34348744b7807b",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs04",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about the coach Bubista's career after his Cape Verde team's World Cup run?",
+  "answer": "Bubista led Cape Verde to the World Cup round of 16, then left after the tournament to coach Moroccan club RS Berkane.",
+  "anchor": "Bubista",
+  "source_article": "666f7038547ea524",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs05",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about the Ukrainian businessman Zhevago, including any French legal proceedings against him?",
+  "answer": "Zhevago's French probe over the 2022 Paris hôtel de Jarnac purchase was dropped; he is wanted by Kyiv and has a $1.1bn fortune.",
+  "anchor": "Zhevago",
+  "source_article": "4e4b13f72df97bae",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs06",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about Olesya Krivtsova, the young Russian journalist, including why she left Russia?",
+  "answer": "Olesya Krivtsova, 23, fled Arkhangelsk after being sentenced to six years in prison for Instagram posts denouncing the war; she now investigates Russia's war economy.",
+  "anchor": "Olesya Krivtsova",
+  "source_article": "c99ceebbb7b21cb0",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs07",
+  "split": "bench",
+  "need": "screening",
+  "query": "What decision did World Aquatics announce about its World Cup events in Canada, and why?",
+  "answer": "World Aquatics moved a diving World Cup leg from Montreal to Mexico and dropped an Ontario artistic swimming leg, citing Canada's ban on Russian and Belarusian athletes.",
+  "anchor": "World Aquatics",
+  "source_article": "cd60e0a7ab8cc91b",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs08",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about the actor Ryan Reynolds in a recent French-language news article?",
+  "answer": "Ryan Reynolds stars in the film 6 Underground, about a tech billionaire who assembles ultra-tech operatives to topple a brutal dictator; he co-owns Wrexham FC.",
+  "anchor": "Ryan Reynolds",
+  "source_article": "b32cd6141136a63d",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs09",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about the Facebook page \"The Royal Watcher\", and who runs it?",
+  "answer": "Facebook page with 22,000 followers, run by 57 people in Vietnam and one in Cambodia, publishing AI-generated fake royal scandal stories about Meghan Markle.",
+  "anchor": "The Royal Watcher",
+  "source_article": "36a7151c96938f44",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs10",
+  "split": "bench",
+  "need": "screening",
+  "query": "What has been reported about Gary Anandasangaree, Canada's public safety minister, in recent coverage of a Toronto gathering?",
+  "answer": "Anandasangaree told reporters the entity circulated ads and social media posts that did not specify the Toronto conference location, and said the event showed signs of subversion.",
+  "anchor": "Gary Anandasangaree",
+  "source_article": "5af4a648df979bbf",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs11",
+  "split": "bench",
+  "need": "screening",
+  "query": "What concerns has France raised about the Russian satellite Kosmos 2553?",
+  "answer": "France worried two years earlier that Kosmos 2553's unusual low orbit resembled a test to arm a future satellite with a nuclear payload.",
+  "anchor": "Kosmos 2553",
+  "source_article": "f1b104c92c9e3fb2",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs12",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about the Irish swimmer Wiffen at the short-course swimming world championships in Beijing?",
+  "answer": "Irish swimmer Wiffen won silver, more than 3 seconds behind the winner, in the race where Marchand took gold.",
+  "anchor": "Wiffen",
+  "source_article": "91cc58401781716e",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs13",
+  "split": "bench",
+  "need": "screening",
+  "query": "What has been reported recently about Hugues Moutouh, the French prefect?",
+  "answer": "Hugues Moutouh, then prefect of Centre-Val-de-Loire and Loiret, had his home searched in late July; he was later dismissed from his posts by the Council of Ministers.",
+  "anchor": "Hugues Moutouh",
+  "source_article": "0bcfe82c18e12b01",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs14",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about the wasp species Gonatopus quebecensis, recently discovered in Quebec?",
+  "answer": "Gonatopus quebecensis: a new parasitic wasp species found in Mauricie by Université Laval researchers, parasitizing aster leafhoppers and a possible biocontrol agent against crop pests.",
+  "anchor": "Gonatopus quebecensis",
+  "source_article": "67e7fc103363a947",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs15",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about Moussa Aden Migane, the préfet d'Obock, in the French-language press?",
+  "answer": "Moussa Aden Migane, prefect of Obock (Djibouti), called the area \"the Sangatte of Africa\", referring to the former migrant camp in northern France.",
+  "anchor": "Moussa Aden Migane",
+  "source_article": "d7abf06ccc469783",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs16",
+  "split": "bench",
+  "need": "screening",
+  "query": "What has the Tanzanian NGO Tech et Media Convergency said about the restriction on X and its role for the population?",
+  "answer": "Tech et Media Convergency is a Tanzanian NGO advocating digital-space protection; its representative Robert Matige says X is far more than a social network for Tanzanians.",
+  "anchor": "Tech et Media Convergency",
+  "source_article": "abfaf2654e1d0af5",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs17",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about what Heidi Bouchard said in the French press?",
+  "answer": "Heidi Bouchard, a victim's mother, said seeing the accused again after three years was very hard; she now looks at him with hatred.",
+  "anchor": "Heidi Bouchard",
+  "source_article": "3086cb660e5a358e",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs18",
+  "split": "bench",
+  "need": "screening",
+  "query": "What position or criticism is attributed to Nooshi Dadgostar in this news coverage?",
+  "answer": "Nooshi Dadgostar, leader of the Left Party, denounced the Centre Party on social media for breaking its promise not to become dependent on the Sweden Democrats.",
+  "anchor": "Nooshi Dadgostar",
+  "source_article": "8c98b0ccb6decbf8",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs19",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about RBC in this French-language article?",
+  "answer": "Abbey Xu, RBC economist, said US tariffs hit exposed sectors hard but effects on overall national activity remained relatively limited.",
+  "anchor": "RBC",
+  "source_article": "30f83d345add0510",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs20",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about Recep Tayyip Erdogan in this French article on Georgia and Turkey?",
+  "answer": "Turkish President Recep Tayyip Erdogan openly accuses Israel of genocide in Gaza.",
+  "anchor": "Recep Tayyip Erdogan",
+  "source_article": "b9991d312e75e7fa",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs21",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about Khalifa Haftar, especially his role in eastern Libya and his foreign ties?",
+  "answer": "Haftar backs the parallel administration in eastern Libya, and he has close ties to Russia and the United Arab Emirates.",
+  "anchor": "Khalifa Haftar",
+  "source_article": "a84b13f6a1060780",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs22",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about Patrick Taillon, the Université Laval constitutionalist?",
+  "answer": "Université Laval law professor and constitutionalist who said Judge Demers's wording on the oath to the king has changed since his 2023 class exercise.",
+  "anchor": "Patrick Taillon",
+  "source_article": "e63db2f89d079a67",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs23",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about the city of Olsztyn in connection with the Polish march for abortion rights?",
+  "answer": "A protester named Hanna travelled from Olsztyn, in northern Poland, to join the pro-abortion march at the presidential palace.",
+  "anchor": "Olsztyn",
+  "source_article": "bf5012e5735fef80",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs24",
+  "split": "bench",
+  "need": "screening",
+  "query": "What has been reported about Elisabeth Thand Ringqvist, and what position does she hold?",
+  "answer": "Elisabeth Thand Ringqvist leads the Centre Party (Parti du Centre). On Sunday 29 November she announced a reversal: the party would back Ulf Kristersson as prime minister.",
+  "anchor": "Elisabeth Thand Ringqvist",
+  "source_article": "8a199a03171099a7",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs25",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about Casper Grathwohl, and what role does he hold?",
+  "answer": "Casper Grathwohl is president of the language division of Oxford University Press (Presses universitaires d'Oxford) and is quoted about the word \"slopaganda\".",
+  "anchor": "Casper Grathwohl",
+  "source_article": "d68111616632a116",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs26",
+  "split": "bench",
+  "need": "screening",
+  "query": "Who is Kade Auberon, and what is reported about this character?",
+  "answer": "Kade Auberon is a solitary pilot played by Ryan Gosling, tasked with looking after a boy named Roan, played by Flynn Gray.",
+  "anchor": "Kade Auberon",
+  "source_article": "d35b1026e778a0e2",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs27",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about Tetyana Bilyk in this French-language article?",
+  "answer": "Tetyana Bilyk is a 32-year-old doctor at the city's paediatric hospital in Soumy, and the mother of 7-year-old Vania.",
+  "anchor": "Tetyana Bilyk",
+  "source_article": "562aebff3a1a4bec",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs28",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about Ulrich Siegmund, the AfD candidate?",
+  "answer": "AfD candidate for head of the Saxony-Anhalt regional government; his possible election, possibly on 8 December, would be a first in post-Nazi Germany.",
+  "anchor": "Ulrich Siegmund",
+  "source_article": "6795a3198ee2c5c0",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs29",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about the Russian bank Promsvyazbank in relation to Gagauzia, and why was it controversial?",
+  "answer": "In 2024 Gagauzia's executive signed a deal to send 2,000 lei monthly to 25,000 residents via Promsvyazbank, which was under international sanctions.",
+  "anchor": "Promsvyazbank",
+  "source_article": "2bd9756af5da21c1",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bs30",
+  "split": "bench",
+  "need": "screening",
+  "query": "What is reported about SHAPE, the NATO military headquarters in Mons, Belgium?",
+  "answer": "A former Canadian government employee, cleared 'secret', was an intern at SHAPE, NATO's Mons HQ, before her July arrest for espionage in Belgium.",
+  "anchor": "SHAPE",
+  "source_article": "ea3eafef3d6e200d",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bf01",
+  "split": "bench",
+  "need": "fact_check",
+  "query": "How did Jean-Luc Mélenchon perform in the first round of the last presidential election in Stéphane Peu's Seine-Saint-Denis constituency, the Communist MP who backs him for 2027?",
+  "answer": "Mélenchon won 60% of the votes in Peu's constituency in the first round of the last presidential election.",
+  "anchor": "60 %",
+  "source_article": "0c84595013103561",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bf02",
+  "split": "bench",
+  "need": "fact_check",
+  "query": "Which Somali clan did al-Shabab reach a truce with in October, and what happened to that clan's fighters afterward?",
+  "answer": "Al-Shabab made a truce in October with the Ma'awisley clan, whose fighters then withdrew from the front, hurting the government's campaign against the jihadists.",
+  "anchor": "Ma'awisley",
+  "source_article": "0e11229e520dff5a",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bf03",
+  "split": "bench",
+  "need": "fact_check",
+  "query": "How many complaints did the Commissioner of Official Languages receive over Air Canada's CEO Michael Rousseau's French-language condolence message, and what was the outcome of her investigation?",
+  "answer": "The commissioner, Kelly Burke, had registered 2,425 admissible complaints; Air Canada then signed a \"compliance agreement\" with her office.",
+  "anchor": "2425",
+  "source_article": "8f2e2aa1c1d48030",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bf04",
+  "split": "bench",
+  "need": "fact_check",
+  "query": "By how much did Argentina's twelve-month inflation fall under Javier Milei's austerity program, and from what starting level?",
+  "answer": "Argentina's twelve-month inflation fell from 161% to about 30% within under three years of Milei's austerity policy.",
+  "anchor": "161 %",
+  "source_article": "8103a9c8f07124d0",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bf05",
+  "split": "bench",
+  "need": "fact_check",
+  "query": "By how much did the estimated global economic cost of disinformation rise between 2024 and 2025, according to the Sopra Steria report?",
+  "answer": "The real increase is estimated at 5.1% between 2024 and 2025, though the 2024 and 2025 figures are not directly comparable.",
+  "anchor": "5,1%",
+  "source_article": "6add5e9f599dcc31",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bf06",
+  "split": "bench",
+  "need": "fact_check",
+  "query": "How much money did the Paris appeal court order Nicolas Sarkozy to pay the Libyan state in the Libyan financing case?",
+  "answer": "Sarkozy must pay five million euros to the Libyan state, jointly with Brice Hortefeux and Claude Guéant.",
+  "anchor": "cinq millions d’euros",
+  "source_article": "be841a11d119553e",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bf07",
+  "split": "bench",
+  "need": "fact_check",
+  "query": "How much of the vote did the left-wing party Podemos win in Spain's snap general election on 29 November 2026?",
+  "answer": "Podemos, running under its own label, won no seats in Congress and only 0.32% of the vote.",
+  "anchor": "0,32 %",
+  "source_article": "5d19a17e89f4fb92",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bf08",
+  "split": "bench",
+  "need": "fact_check",
+  "query": "How many refugee camps in Moyale, northern Kenya, are sheltering mothers and children who fled the Oromo-Somali fighting in Ethiopia?",
+  "answer": "Seven camps in Moyale shelter large numbers of mothers and children who fled the Oromo-Somali war in Ethiopia; Manyatta is one of them.",
+  "anchor": "sept camps",
+  "source_article": "de36f7b3e69c2de9",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bf09",
+  "split": "bench",
+  "need": "fact_check",
+  "query": "How many days did Sweden go without a functioning government after its September election, before Ulf Kristersson was re-elected prime minister?",
+  "answer": "78 full days of political deadlock passed before Sweden had a government, after the 13 September election.",
+  "anchor": "78",
+  "source_article": "7a9b863e0d76607e",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ },
+ {
+  "id": "cr-bf10",
+  "split": "bench",
+  "need": "fact_check",
+  "query": "For the 2025 Wildlife Photographer of the Year contest, how many photographs will the Natural History Museum exhibition feature?",
+  "answer": "The Natural History Museum exhibition will present 100 exceptional photographs from around the world, after winners are announced on 14 October.",
+  "anchor": "100",
+  "source_article": "01927cc8bc3b01d0",
+  "written_by": "claude-haiku-5-5 (followup-writer-v1)"
+ }
+]

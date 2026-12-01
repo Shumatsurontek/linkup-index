@@ -1,0 +1,396 @@
+{
+ "corpus": "technical",
+ "language": "English",
+ "split": "pilot",
+ "depth": 10,
+ "rewrites": 3,
+ "rewriter": "claude-sonnet-5-5",
+ "summary": {
+  "screening": {
+   "questions": 8,
+   "summary_only": {
+    "as_asked": 5,
+    "rewritten": 6
+   },
+   "plus_prose": {
+    "as_asked": 8,
+    "rewritten": 8
+   }
+  },
+  "fact_check": {
+   "questions": 8,
+   "summary_only": {
+    "as_asked": 8,
+    "rewritten": 8
+   },
+   "plus_prose": {
+    "as_asked": 8,
+    "rewritten": 8
+   }
+  },
+  "gist": {
+   "questions": 4,
+   "summary_only": {
+    "as_asked": 4,
+    "rewritten": 4
+   },
+   "plus_prose": {
+    "as_asked": 4,
+    "rewritten": 4
+   }
+  },
+  "body": {
+   "questions": 16,
+   "summary_only": {
+    "as_asked": 13,
+    "rewritten": 14
+   },
+   "plus_prose": {
+    "as_asked": 16,
+    "rewritten": 16
+   }
+  }
+ },
+ "questions": [
+  {
+   "id": "te-ps01",
+   "need": "screening",
+   "searches": [
+    "OpenSSL audit CVE-2016-2181",
+    "CVE-2016-2181 OpenSSL DTLS replay protection anti-replay audit",
+    "OpenSSL security audit report CVE-2016-2181 status"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ps02",
+   "need": "screening",
+   "searches": [
+    "Matt Parker pi stand-up mathematician",
+    "Matt Parker pi fact",
+    "Matt Parker pi digits Pi Day"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ps03",
+   "need": "screening",
+   "searches": [
+    "ISC BIND support contracts early access security vulnerabilities",
+    "Internet Systems Consortium sells support subscription advance notice security vulnerabilities",
+    "ISC BIND premium subscription advance vulnerability notification"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ps04",
+   "need": "screening",
+   "searches": [
+    "OpenSSL face-to-face meeting CRYPTO_RWLOCK",
+    "OpenSSL CRYPTO_RWLOCK problem face to face meeting notes",
+    "CRYPTO_RWLOCK OpenSSL locking primitive issue"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ps05",
+   "need": "screening",
+   "searches": [
+    "TLS1_3_VERSION_DRAFT_TXT",
+    "TLS1_3_VERSION_DRAFT_TXT tls1.h draft version removed",
+    "OpenSSL tls1.h TLS 1.3 draft version macro deprecated"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ps06",
+   "need": "screening",
+   "searches": [
+    "encoding/json/v2 CVE-2017-12635",
+    "Go blog encoding/json/v2 duplicate object names CVE-2017-12635",
+    "json v2 Go duplicate keys security vulnerability CouchDB"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ps07",
+   "need": "screening",
+   "searches": [
+    "Barry Fussell OpenSSL TAC election results",
+    "OpenSSL Technical Advisory Committee election results winners",
+    "Barry Fussell OpenSSL"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-ps08",
+   "need": "screening",
+   "searches": [
+    "CVE-2025-15468 OpenSSL",
+    "OpenSSL security advisory CVE-2025-15468",
+    "OpenSSL release notice vulnerability fixed CVE-2025-15468 severity"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-pf01",
+   "need": "fact_check",
+   "searches": [
+    "OpenSSL 3.6 beta LMS signature verification NIST SP 800-208",
+    "OpenSSL 3.6 LMS signature verification",
+    "OpenSSL 3.6.0 beta release new features LMS hash-based signatures"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-pf02",
+   "need": "fact_check",
+   "searches": [
+    "CVE-2026-126714",
+    "phpAfterShell PHP session handler CVE-2026-126714 CVSS 4.0",
+    "phpAfterShell session handler vulnerability CVSS score"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-pf03",
+   "need": "fact_check",
+   "searches": [
+    "OpenSSL FIPS 140-2 rebranded certificate Premium Support customers",
+    "OpenSSL FIPS 140-2 validation certificate number Premium Support rebrand",
+    "OpenSSL FIPS Object Module certificate #1747 rebranded"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-pf04",
+   "need": "fact_check",
+   "searches": [
+    "OpenSSL Providers Workshop Users Track live sessions",
+    "OpenSSL Providers Workshop Users Track schedule",
+    "OpenSSL Providers Workshop live session date time"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-pf05",
+   "need": "fact_check",
+   "searches": [
+    "OpenSSL June 2025 contributors Kanagavel memory",
+    "Kanagavel OpenSSL reduce memory usage constant changed from to",
+    "OpenSSL contributors June 2025 Kanagavel"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-pf06",
+   "need": "fact_check",
+   "searches": [
+    "Pyodide memory snapshot startup time faster cold start",
+    "Python Pyodide snapshot load vs initialization milliseconds",
+    "Cloudflare Workers Python memory snapshot cold start Pyodide"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-pf07",
+   "need": "fact_check",
+   "searches": [
+    "OpenSSL 3.2 tutorial series demos directory C example files",
+    "OpenSSL 3.2 release new tutorials standalone examples demos",
+    "OpenSSL 3.2 doc/designs tutorials demos directory"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-pf08",
+   "need": "fact_check",
+   "searches": [
+    "OpenSSL 3.4 support period",
+    "OpenSSL 3.4 release non-LTS supported for 13 months",
+    "OpenSSL release strategy standard support LTS 3.4"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-pg01",
+   "need": "gist",
+   "searches": [
+    "OpenSSL draft mission and values feedback deadline extended",
+    "OpenSSL mission values statement comments extended",
+    "OpenSSL mission statement draft feedback"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-pg02",
+   "need": "gist",
+   "searches": [
+    "OpenSSL Conference 2025 call for papers deadline extended",
+    "OpenSSL Conference 2025 CFP new submission deadline",
+    "OpenSSL Conference 2025 call for presentations"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-pg03",
+   "need": "gist",
+   "searches": [
+    "OpenSSL Mission and Values Statement adopted",
+    "OpenSSL mission and values statement community feedback vote",
+    "OpenSSL values statement OTC OMC vote approved"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "te-pg04",
+   "need": "gist",
+   "searches": [
+    "OpenSSL 4.0 release cadence LTS next major version",
+    "OpenSSL release policy after 4.0 time-based releases LTS",
+    "OpenSSL 4.0 released next LTS 5.0 schedule"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  }
+ ]
+}

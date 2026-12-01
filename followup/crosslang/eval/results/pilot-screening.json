@@ -1,0 +1,409 @@
+{
+ "corpus": "crosslang",
+ "language": "French",
+ "split": "screen",
+ "depth": 10,
+ "rewrites": 3,
+ "rewriter": "claude-sonnet-5-5",
+ "summary": {
+  "screening": {
+   "questions": 20,
+   "summary_only": {
+    "as_asked": 3,
+    "rewritten": 11
+   },
+   "plus_prose": {
+    "as_asked": 19,
+    "rewritten": 20
+   }
+  },
+  "fact_check": {
+   "questions": 0,
+   "summary_only": {
+    "as_asked": 0,
+    "rewritten": 0
+   },
+   "plus_prose": {
+    "as_asked": 0,
+    "rewritten": 0
+   }
+  },
+  "gist": {
+   "questions": 0,
+   "summary_only": {
+    "as_asked": 0,
+    "rewritten": 0
+   },
+   "plus_prose": {
+    "as_asked": 0,
+    "rewritten": 0
+   }
+  },
+  "body": {
+   "questions": 20,
+   "summary_only": {
+    "as_asked": 3,
+    "rewritten": 11
+   },
+   "plus_prose": {
+    "as_asked": 19,
+    "rewritten": 20
+   }
+  }
+ },
+ "questions": [
+  {
+   "id": "cr-ss01",
+   "need": "screening",
+   "searches": [
+    "Blaise Louembé PDG",
+    "Blaise Louembé Parti démocratique gabonais",
+    "Louembé PDG Gabon secrétaire général"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ss02",
+   "need": "screening",
+   "searches": [
+    "Milrem Robotics",
+    "Milrem Robotics entreprise estonienne robots",
+    "Milrem Robotics THeMIS drone terrestre"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ss03",
+   "need": "screening",
+   "searches": [
+    "Radio Télévision Saraounia",
+    "Radio Télévision Saraounia RTS Niger Dosso",
+    "Saraounia RTS chaîne radio télévision"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ss04",
+   "need": "screening",
+   "searches": [
+    "marché de Noël Quai de Genève",
+    "marché de Noël Genève quai prix activités",
+    "Noël Genève quai marché chalets patinoire tarifs"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ss05",
+   "need": "screening",
+   "searches": [
+    "Franklin Pet Food",
+    "Franklin Pet Food marque croquettes",
+    "Franklin Pet Food chien chat aliments"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ss06",
+   "need": "screening",
+   "searches": [
+    "Coalition PLUS",
+    "Coalition PLUS organisation association VIH sida",
+    "Coalition PLUS déclare"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": false,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ss07",
+   "need": "screening",
+   "searches": [
+    "Bjoern Seibert",
+    "Bjoern Seibert négociations",
+    "Bjoern Seibert poste discussions"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ss08",
+   "need": "screening",
+   "searches": [
+    "Vital Kamerhe",
+    "Vital Kamerhe actualité",
+    "Kamerhe UNC annonce"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ss09",
+   "need": "screening",
+   "searches": [
+    "Saab commande contrat direct 28 novembre",
+    "Saab fabricant suédois défense commande",
+    "Saab contrat armement suédois live"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ss10",
+   "need": "screening",
+   "searches": [
+    "Éric Grosselle avocat client charges",
+    "Me Éric Grosselle son client conteste les faits",
+    "Grosselle avocat de la défense mis en examen"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ss11",
+   "need": "screening",
+   "searches": [
+    "Bernard Jullien BYD",
+    "Bernard Jullien université de Bordeaux BYD constructeur chinois",
+    "Bernard Jullien chercheur Bordeaux automobile chinoise"
+   ],
+   "summary_only": {
+    "as_asked": true,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ss12",
+   "need": "screening",
+   "searches": [
+    "Daniel Borimirov directeur exécutif déclaration",
+    "Daniel Borimirov club bulgare",
+    "Borimirov directeur exécutif football bulgare a déclaré à la presse"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ss13",
+   "need": "screening",
+   "searches": [
+    "Royal Osteoporosis Society ostéopénie ostéoporose",
+    "Royal Osteoporosis Society",
+    "ostéopénie ostéoporose Royal Osteoporosis Society selon"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ss14",
+   "need": "screening",
+   "searches": [
+    "Laurent Raviot avocat",
+    "Laurent Raviot procès",
+    "Laurent Raviot"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ss15",
+   "need": "screening",
+   "searches": [
+    "David McGuinty États-Unis relation Défense nationale",
+    "McGuinty ministre de la Défense Canada États-Unis déclare",
+    "David McGuinty Washington partenaire défense américain"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ss16",
+   "need": "screening",
+   "searches": [
+    "Sirasco note renseignement criminel",
+    "Sirasco rapport criminalité organisée police judiciaire",
+    "Sirasco dernière note narcotrafic"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ss17",
+   "need": "screening",
+   "searches": [
+    "Naftali Bennett ancien Premier ministre",
+    "Naftali Bennett",
+    "Bennett ancien Premier ministre israélien élections"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ss18",
+   "need": "screening",
+   "searches": [
+    "Avi Issacharoff",
+    "Avi Issacharoff journaliste",
+    "Issacharoff Times of Israel Fauda"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ss19",
+   "need": "screening",
+   "searches": [
+    "Todd Blanche procureur général",
+    "Todd Blanche attorney general États-Unis",
+    "Todd Blanche ministre de la Justice américain"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": false
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  },
+  {
+   "id": "cr-ss20",
+   "need": "screening",
+   "searches": [
+    "Jenna Forester natation championnats du monde petit bassin",
+    "Jenna Forester",
+    "Forester Mondiaux petit bassin finale nageuse"
+   ],
+   "summary_only": {
+    "as_asked": false,
+    "rewritten": true
+   },
+   "plus_prose": {
+    "as_asked": true,
+    "rewritten": true
+   }
+  }
+ ],
+ "drafting": {
+  "rejected": {
+   "screening": {
+    "the tracked entity is in too many articles": 11,
+    "the question names the story": 22,
+    "the question does not name the tracked entity": 1,
+    "anchor is also in the title or summary": 2
+   }
+  },
+  "kept": {
+   "screening": 20
+  }
+ }
+}

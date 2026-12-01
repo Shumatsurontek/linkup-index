@@ -94,6 +94,10 @@ Snapshot `6f1d24c647e2`, 795 articles. Intervals are paired bootstraps over quer
 - **What would change that reading.** A caller that sends text as typed (a search box, a smaller
   model), or a task that needs every relevant article rather than one good answer. This agent
   benchmark is also saturated and ran each cell once.
+- **Where full text does pay: screening a name.** A separate follow-up, on other articles and
+  questions, asks about a person or organisation that only an article's body mentions. Rewording
+  cannot find what the title and summary never say, and full text wins there, across languages
+  and within one, by criteria fixed before the run: [`followup/README.md`](followup/README.md).
 - **`plus_keywords`** costs the most to build and helps the agent no more than the control.
 - **Rust serving stays an experiment.** It returns exactly what Python returns and does more per
   core, including against Python in worker processes, which is the fair comparison. It serves
@@ -111,6 +115,7 @@ refusal is final. Performance numbers are from one laptop.
 | | |
 | --- | --- |
 | [`docs/results.md`](docs/results.md) | every table, each query, the conditions of each measurement |
+| [`followup/`](followup/README.md) | the follow-up benchmark: where a full-text index pays for itself, its protocol and its corpora |
 | [`AGENTS.md`](AGENTS.md) | code map, all commands, invariants, benchmark protocols |
 | [`docs/architecture.md`](docs/architecture.md) | data flow, decisions that are expensive to change, what to watch as it grows |
 | `src/newsearch/` · `indexer/` | search, API, MCP, benchmarks (Python) · crawl, extraction, LLM keywords, index, experimental server (Rust) |
