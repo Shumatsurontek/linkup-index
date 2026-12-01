@@ -5,3 +5,10 @@ __pycache__/
 .context/
 # Derived from data/snapshot/articles.jsonl; rebuilt by `newsearch index` or on `newsearch serve`.
 data/index/
+# Local caches of publishers' pages and extracted full text: never committed, never redistributed.
+data/pages/
+data/bodies/
+# Optional licensed display font, dropped in by hand (see README).
+src/newsearch/static/fonts/local/
+# Rust build output.
+indexer/target/

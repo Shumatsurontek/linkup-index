@@ -1,96 +1,128 @@
 # Architecture
 
-One process, one SQLite file, three screens. The design goal is that a ranking change can be
-compared, measured and explained in an afternoon.
+One serving process, one indexing binary, a few SQLite files, four screens. The design goal is
+that a change to how articles are indexed can be reindexed, compared, costed and decided in an
+afternoon, for a caller that is an agent reading ten result cards.
 
 ## Flow
 
 ```
-feeds ──ingest──▶ data/snapshot/articles.jsonl ──index──▶ data/index/news-<id>.sqlite
- (network)         canonical JSONL                         FTS5, immutable, gitignored
-                   snapshot_id = sha256(file)[:12]                   │
-                                                                     ▼
-                        eval/queries.json ─┐            retrieval.search(index, query, variant)
-                        eval/judgments.jsonl ├─▶ evaluation ◀────────┤
-                                            │   quality.json         ├─▶ api  ─▶ Search / Compare
-                                            └─▶ perf ◀───────────────┘        ─▶ Evaluation
-                                                perf.json
+            indexing time                                              query time
+┌───────────────────────────────────────────────────────────────┐   ┌──────────────────────────────┐
+ Python      └────────── Rust: newsearch-indexer ──────────────┘     Python: API and MCP tools
+ 1 feeds ──▶ 2 crawl ──▶ 3 prune ──▶ 4 enrich ──▶ 5 index           6 search ──▶ 7 disclose
+ RSS         pages       prose       keywords      one FTS5 file     one SQL       L0 card
+ articles    (cache)     (cache)     (small LLM)   per arm           statement     L1 summary
+ .jsonl                  crawl.jsonl keywords.jsonl                               L2 passages
+                                                                                   L3 full text
+└───────────────────────────────────────────────────────────────┘   └──────────────────────────────┘
+        eval/queries.json + eval/judgments.jsonl ──▶ evaluation ──▶ quality.json ─┐
+        pipeline.reindex ──▶ reindex.json            perf ──▶ perf.json ──────────┼──▶ decide() ──▶ verdict
 ```
 
-- **Ingestion** (`ingest.py`) reads 25 RSS feeds from 12 publishers, keeps title, feed summary,
-  date, canonical URL and provenance, and merges into the existing snapshot. It is the only step
-  that needs the network and the only one that changes the corpus.
-- **Snapshot** (`snapshot.py`) is a single sorted JSONL file. Its hash is the corpus version
-  reported by every search response and every benchmark result.
-- **Index** (`index.py`) is built from the snapshot into a temp file and renamed to
-  `news-<snapshot_id>.sqlite`. A server resolves the snapshot id once at start and only opens
-  that file, so it serves one corpus version until it restarts, and an interrupted build or
-  refresh cannot damage what is being served.
-- **Retrieval** (`retrieval.py`) turns free text into an `OR` of quoted terms and runs one SQL
-  statement. The API, the relevance benchmark and the performance benchmark call the same function.
-- **Evaluation** (`evaluation.py`, `perf.py`) writes JSON result files; `report.py` formats them
-  for the README and the UI, so a number has one source.
+- **Feeds** (`ingest.py`): 25 RSS feeds, 12 publishers. The snapshot is one sorted JSONL file
+  whose hash is the corpus version.
+- **Crawl** (`crawl.rs`): fetches each article page once, politely, into a local cache.
+- **Prune** (`prune.rs`): turns a page into paragraphs under their headings with a cascade of
+  deterministic extractors (semantic container, then text density, then the whole document). The
+  approach follows [dompruner](https://github.com/dong7812/dompruner-py); the code is ours, with
+  no model. It was first written in Python; the Rust port returned the same paragraphs for
+  every article before the Python was deleted.
+- **Enrich** (`enrich.rs`): a 4.6B-parameter local model reads the title, the summary and the
+  lead of the prose and writes, as schema-constrained JSON, keywords for the article's main
+  story, descriptions of its actors for a caller who does not know the names, and the questions
+  it answers.
+- **Index** (`index.rs` builds, `index.py` opens): one FTS5 file per arm, named after a hash of
+  everything it contains.
+- **Search** (`retrieval.py`): a short query is ranked as typed; a written request is first
+  reduced to what it asks for. Either becomes an `OR` of quoted terms, ranked by one SQL statement.
+- **Disclose** (`disclosure.py`): a result starts as a card and grows only when asked.
+
+Stages 2 to 4 are cached and resumable. Only stages 1, 2 and 4 leave the machine or call a model,
+and none of them is on the query path.
 
 ## Decisions that are expensive to change
 
-**1. The corpus version is the hash of a canonical file, and judgments are keyed by
-`(query_id, article_id)` with `article_id = sha256(canonical URL)`.**
-Why: results stay reproducible across machines and refreshes, and a judgment survives a
-refresh. Content is first-seen-wins so the text that was judged does not change.
-Cost of changing: every stored judgment and result refers to these ids.
-Reconsider when: publishers' corrections must be reflected (needs versioned articles and
-re-judging), or the snapshot outgrows git (around 100 MB; move the file to object storage keyed
-by the same id).
+**0. The indexing stages are a separate Rust process; the boundary with Python is the files.**
+Why: the stages are batch jobs that read files and write files, so a process per stage needs no
+binding layer, can be run, timed and killed on its own, and uses every core for the one stage
+that is CPU-bound (pruning). The query side stays in Python, where the ranking is one SQL
+statement and iteration speed matters more than CPU.
+Cost of changing: the file layout is duplicated in `config.Paths` and `store::Paths`, a Rust
+toolchain is needed to run anything, and tests reach the stages through local HTTP servers
+instead of in-process fakes.
+Reconsider when: a stage needs to share state with the query side (an incremental index updated
+in place), or when the toolchain requirement costs more than the CPU it saves. Today pruning is
+about a third of its Python cost; the crawl and the model dominate a reindex and are unaffected.
 
-**2. SQLite FTS5 is the index, with ranking expressed as `bm25()` column weights.**
-Why: zero services, sub-millisecond queries at this size, and FTS5 was verified present in the
-target Python. The whole engine is one file that can be rebuilt in milliseconds.
-Cost of changing: `retrieval._SQL`, the tokenizer and the tie-break assume FTS5. The boundary is
-the signature `search(index, query, variant, limit, offset) -> SearchResult`; a replacement
-engine implements that and inherits both benchmarks and the UI.
-Reconsider when: ranking needs signals FTS5 cannot express (per-field length normalization,
-recency, embeddings), or serving needs more than one machine.
+**1. The LLM works at indexing time, never at query time.**
+Why: a query stays one SQL statement on a local file, with no model latency, cost or failure mode.
+The model's output is a file that can be read, diffed and evaluated before it serves anything.
+Cost of changing: query-time rewriting or reranking would put a model on the hot path and make
+latency, cost and availability depend on it.
+Reconsider when: an indexing-time arm clearly beats the control and the remaining misses are
+query-side (vocabulary the article never contained).
 
-**3. Queries are an `OR` of stemmed words: no stop-word list, no phrase or proximity, no minimum match.**
-Why: natural-language queries on short documents return nothing under `AND`; BM25's IDF already
-discounts common words. Stemming (`porter`) is part of the shared tokenizer.
-Cost of changing: it shifts every ranking, so all pooled judgments must be extended.
-Reconsider when: observed today. Out-of-corpus queries return five results, and about 40% of
-in-corpus top-5 slots are not relevant. A minimum-match rule is the next experiment.
+**2. Arms are separate physical indexes, identified by a hash of their inputs.**
+Why: it is the only way the control stays exactly the control. In FTS5 a zero-weight column still
+matches, and document length spans every indexed column. A content hash also means an index can
+never be served against inputs it was not built from.
+Cost of changing: index storage grows with the number of arms; today that is three small files.
+Reconsider when: an arm is shipped. Then it becomes the single index and the others are deleted.
 
-**4. Relevance is judged on the pooled top 5 of the compared variants, with binary labels.**
-Why: 79 judgments instead of thousands, and enough to say which of two rankings is better at the
-top.
-Cost of changing: metrics are only valid for the variants that fed the pool. A new variant adds
-unjudged articles, which show as `incomplete` until judged.
-Reconsider when: observed today. Hit@3 is 12/12 on both sides, so the benchmark cannot separate
-variants; it needs harder queries before it needs graded labels.
+**3. Publishers' text stays in a local cache; the repository commits what was derived from it.**
+Why: feed summaries are published for syndication, article bodies are not. Keywords, sizes and
+hashes are enough to rebuild two of the three arms and to verify the third.
+Cost of changing: committing the prose would make every arm reproducible from a clone, and would
+redistribute copyrighted text.
+Reconsider when: the corpus comes from a licensed source.
+
+**4. The crawler takes no for an answer.**
+Why: a 403 is the publisher's decision. Rotating User-Agents or driving a browser to get past it
+would change what this project is. The price is visible in the results: a third of the corpus
+has no prose, and the prose arm favours the rest.
+Reconsider when: there is an agreement with the publisher, or an official API.
+
+**5. The metric that decides is Recall@10, judged on the pooled top 5 of the compared arms, and
+the decision rule is written before the run.**
+Why: the caller is an agent that is shown ten cards and opens the ones it needs, so what matters
+is whether the right articles are among the ten, not which is first. Judging only what some arm
+ranked in its top 5 keeps the work to a few hundred labels; the rule keeps the control when the
+benchmark is not decisive.
+Cost of changing: recall is a lower bound (relevant articles nobody surfaced are unknown), and
+metrics are only valid for the arms that fed the pool. A run is kept as data so a past system
+can be re-scored when the labels grow.
+Reconsider when: the callers are people reading three results (then Hit@3, which is still
+reported), or when real agent traffic gives labels for free: what an agent opened after a
+search is a relevance judgment.
 
 ## Growth scenarios
 
-Limits marked **observed** come from `eval/results/perf.json` on this repo; **hypothesis** means
+Limits marked **observed** come from the result files in `eval/results/`; **hypothesis** means
 not measured here.
 
 | Scenario | Watch | Test to run | First change if it hurts |
 | --- | --- | --- | --- |
-| **Corpus ×10** (8k articles) | Engine p95; index build time and size; share of the corpus a query matches | `newsearch ingest` over several days (the merge accumulates), then `newsearch bench` | Rank ids first, then load the five rows in a second statement. Then a minimum-match rule to shrink the matched set |
-| **Traffic ×10** | p95 at 8+ clients; CPU-seconds per 1,000 requests; errors | Add levels to `perf.LOAD_LEVELS` and drive them with a compiled load generator, since the Python one may itself be the ceiling | More uvicorn workers. The index is immutable and read-only, so workers need no coordination |
-| **More frequent refresh** | Build time versus refresh interval; snapshot size in git; age of benchmark results versus served snapshot | Run `ingest` on a schedule against a running server and check `/api/health` | Reload the index on a signal instead of a restart; add a retention rule (the merge never drops old articles); move the snapshot out of git |
+| **Corpus ×10 and beyond** | Crawl and enrich wall time per reindex; engine p95 and CPU per query, which the cost simulator extrapolates in proportion to the index; index size | `newsearch ingest` over several days, then `newsearch reindex` and `newsearch bench` | Enrich only new articles (already cached per article); rank ids first and load the five rows in a second statement; a minimum-match rule to shrink the matched set |
+| **Traffic ×10** | p95 at 8+ clients; CPU-seconds per 1,000 requests per arm; errors | Add levels to `perf.LOAD_LEVELS` and drive them with a compiled load generator | More uvicorn workers: indexes are immutable and read-only, so workers need no coordination |
+| **More frequent refresh** | Stage wall times against the refresh interval; share of articles without prose; age of the benchmark against what is served | Run `reindex` on a schedule against a running server and check `/api/health` | Reload indexes on a signal instead of a restart; a retention rule (the snapshot merge never drops articles); move the caches off the working tree |
 
-What is **observed** today (figures in the README results table): engine latency is
-sub-millisecond and smaller than the HTTP and JSON overhead around it; going from 1 to 8 clients
-raises throughput and also raises CPU per request; the index build is negligible next to a
-network refresh. A running server keeps serving its snapshot through a refresh and needs a
-restart to pick up the new one (covered by `test_interrupted_build_leaves_the_previous_index_usable`).
+The Evaluation screen has a cost simulator for these scenarios: it multiplies the measured cost
+of one article and one query by a corpus size, an ingest rate, a rebuild rate and a traffic.
 
-What is **hypothesis**: that latency grows linearly with corpus size (it depends on how many
-articles a query matches, and `OR` with common words matches many); that the two-statement
-query helps (a one-off check on 10,000 synthetic documents during design went from 4.4 to 2.8 ms
-p50, but that script is not in this repo); that the Python load generator, whose threads share
-one interpreter lock, limits the 8-client figure; that workers scale throughput linearly; and
-that the build stays negligible at 10× or 100×.
+**Observed** (figures in the README): enrichment dominates a full reindex and the crawl comes
+second, while pruning and index builds are negligible; the prose arm costs several times the
+query CPU and index size of the other two; keywords add little at query time; focusing a written
+request cuts its ranking time; a running server keeps serving its indexes through a reindex and
+needs a restart to pick up new ones.
 
-Day-one infrastructure is one process and one file because day-one traffic is one user.
+**Hypothesis**: that ranking time grows in proportion to the index (this engine scores every
+article that matches one word of the query; it was measured at one size only); that enrichment
+time grows linearly with the corpus and can be spread over several model instances; that the Python load generator, whose threads share one interpreter
+lock, limits the 8-client figures; that workers scale throughput linearly; that a body weight
+below the title's removes the prose arm's bias toward crawled publishers.
+
+Day-one infrastructure is one process and a few files because day-one traffic is one user.
 
 ## Why both `AGENTS.md` and `CLAUDE.md`
 
