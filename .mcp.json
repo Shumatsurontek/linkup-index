@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "newsearch": {
+      "command": "uv",
+      "args": ["run", "newsearch", "mcp"]
+    }
+  }
+}
