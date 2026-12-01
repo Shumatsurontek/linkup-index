@@ -1,0 +1,203 @@
+{
+  "snapshot_id": "6f1d24c647e2",
+  "created_at": "2026-11-29T19:39:31Z",
+  "article_count": 795,
+  "indexed_fields": [
+    "title",
+    "summary"
+  ],
+  "note": "Feed descriptions only. Article bodies are not fetched or indexed.",
+  "with_summary": 791,
+  "with_date": 795,
+  "sources": {
+    "ABC News": 25,
+    "Al Jazeera": 25,
+    "BBC News": 202,
+    "CBS News": 30,
+    "CNBC": 30,
+    "DW": 144,
+    "France 24": 23,
+    "NPR": 17,
+    "Sky News": 6,
+    "The Guardian": 130,
+    "The New York Times": 149,
+    "The Washington Post": 14
+  },
+  "feeds": [
+    {
+      "key": "bbc_top",
+      "source": "BBC News",
+      "url": "https://feeds.bbci.co.uk/news/rss.xml",
+      "items": 23,
+      "error": null
+    },
+    {
+      "key": "bbc_world",
+      "source": "BBC News",
+      "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+      "items": 25,
+      "error": null
+    },
+    {
+      "key": "bbc_business",
+      "source": "BBC News",
+      "url": "https://feeds.bbci.co.uk/news/business/rss.xml",
+      "items": 55,
+      "error": null
+    },
+    {
+      "key": "bbc_tech",
+      "source": "BBC News",
+      "url": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+      "items": 21,
+      "error": null
+    },
+    {
+      "key": "bbc_politics",
+      "source": "BBC News",
+      "url": "https://feeds.bbci.co.uk/news/politics/rss.xml",
+      "items": 62,
+      "error": null
+    },
+    {
+      "key": "bbc_science",
+      "source": "BBC News",
+      "url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+      "items": 42,
+      "error": null
+    },
+    {
+      "key": "guardian_world",
+      "source": "The Guardian",
+      "url": "https://www.theguardian.com/world/rss",
+      "items": 45,
+      "error": null
+    },
+    {
+      "key": "guardian_us",
+      "source": "The Guardian",
+      "url": "https://www.theguardian.com/us-news/rss",
+      "items": 33,
+      "error": null
+    },
+    {
+      "key": "guardian_business",
+      "source": "The Guardian",
+      "url": "https://www.theguardian.com/uk/business/rss",
+      "items": 40,
+      "error": null
+    },
+    {
+      "key": "guardian_tech",
+      "source": "The Guardian",
+      "url": "https://www.theguardian.com/uk/technology/rss",
+      "items": 32,
+      "error": null
+    },
+    {
+      "key": "nyt_home",
+      "source": "The New York Times",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml",
+      "items": 13,
+      "error": null
+    },
+    {
+      "key": "nyt_world",
+      "source": "The New York Times",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
+      "items": 58,
+      "error": null
+    },
+    {
+      "key": "nyt_politics",
+      "source": "The New York Times",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/Politics.xml",
+      "items": 20,
+      "error": null
+    },
+    {
+      "key": "nyt_business",
+      "source": "The New York Times",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml",
+      "items": 48,
+      "error": null
+    },
+    {
+      "key": "nyt_tech",
+      "source": "The New York Times",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
+      "items": 23,
+      "error": null
+    },
+    {
+      "key": "npr_news",
+      "source": "NPR",
+      "url": "https://feeds.npr.org/1001/rss.xml",
+      "items": 10,
+      "error": null
+    },
+    {
+      "key": "npr_world",
+      "source": "NPR",
+      "url": "https://feeds.npr.org/1004/rss.xml",
+      "items": 10,
+      "error": null
+    },
+    {
+      "key": "aljazeera",
+      "source": "Al Jazeera",
+      "url": "https://www.aljazeera.com/xml/rss/all.xml",
+      "items": 25,
+      "error": null
+    },
+    {
+      "key": "dw",
+      "source": "DW",
+      "url": "https://rss.dw.com/rdf/rss-en-all",
+      "items": 144,
+      "error": null
+    },
+    {
+      "key": "france24",
+      "source": "France 24",
+      "url": "https://www.france24.com/en/rss",
+      "items": 24,
+      "error": null
+    },
+    {
+      "key": "cbs",
+      "source": "CBS News",
+      "url": "https://www.cbsnews.com/latest/rss/main",
+      "items": 30,
+      "error": null
+    },
+    {
+      "key": "abc",
+      "source": "ABC News",
+      "url": "https://abcnews.go.com/abcnews/topstories",
+      "items": 25,
+      "error": null
+    },
+    {
+      "key": "cnbc",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+      "items": 30,
+      "error": null
+    },
+    {
+      "key": "wapo_world",
+      "source": "The Washington Post",
+      "url": "https://feeds.washingtonpost.com/rss/world",
+      "items": 14,
+      "error": null
+    },
+    {
+      "key": "sky_world",
+      "source": "Sky News",
+      "url": "https://feeds.skynews.com/feeds/rss/world.xml",
+      "items": 6,
+      "error": null
+    }
+  ]
+}
