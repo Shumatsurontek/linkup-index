@@ -267,3 +267,4 @@ details.example { border-top: 1px solid var(--gr-border); padding: 12px 0; }
 details.example > summary { cursor: pointer; font-size: 15px; color: var(--gr-head); }
 .answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 .answer { border: 1px solid var(--gr-faded); border-top: 3px solid var(--c); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; font-size: 14.5px; line-height: 1.5; }
+.verdict .scope { margin-top: 12px; color: #C0BBB5; font-size: 15px; line-height: 1.5; max-width: 980px; }

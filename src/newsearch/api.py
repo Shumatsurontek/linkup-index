@@ -185,6 +185,7 @@ def create_app(paths: Paths = config.PATHS) -> FastAPI:
             # What an agent answered through each index, graded blind, and where the grade moved.
             "agent": agent,
             "agent_changes": agentbench.changed(agent) if agent else None,
+            "agent_better": agentbench.better_than_control(agent) if agent else None,
         }
 
     for route in ("/", "/compare", "/pipeline", "/evaluation"):

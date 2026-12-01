@@ -421,7 +421,7 @@ function armCards(quality, perf, reindex) {
       h("span", { class: "gr-label" }, h("i", { class: "dot" }), id === quality.control ? `${id} · control` : id),
       h("span", { class: "armlabel" }, quality.variants[id].label),
       h("span", { class: "gr-stat" }, percent(recall.mean), h("small", {}, "Recall@10")),
-      h("span", { class: "armline" }, `${recall.found} of ${all.recall.relevant_known} relevant articles reach the agent's ten cards`),
+      h("span", { class: "armline" }, `${recall.found} of ${all.recall.relevant_known} relevant articles are in the ten cards, each request sent as written`),
       delta
         ? h("span", { class: `armdelta ${decided ? (delta.points > 0 ? "good" : "bad") : "flat"}` }, `${pt(delta.points)} pt vs control`, h("small", {}, ` 95% interval ${pt(delta.interval_points[0])} to ${pt(delta.interval_points[1])}`))
         : h("span", { class: "armdelta flat" }, "the reference"),
@@ -504,7 +504,7 @@ function agentTable(agent) {
     return [h("b", { style: `color:${decided ? (d.points > 0 ? "var(--gr-green)" : "var(--gr-coral)") : "var(--gr-text)"}` }, `${pt(d.points)} pt`), h("span", { class: "sub" }, `95% interval ${pt(d.interval_points[0])} to ${pt(d.interval_points[1])}`), h("span", { class: "sub" }, `${d.better} better, ${d.worse} worse`)];
   };
   return h("table", { class: "gr-tbl agent" },
-    h("thead", {}, h("tr", {}, ["index", "answer score", "vs control", "supported", "relevant cited", "rewords search", "out of corpus", "one answer"].map((name, i) => h("th", { class: i ? "num" : null }, name)))),
+    h("thead", {}, h("tr", {}, ["index", "answer score", "vs control", "supported", "relevant cited", "its own search", "out of corpus", "one answer"].map((name, i) => h("th", { class: i ? "num" : null }, name)))),
     h("tbody", {}, agent.protocol.arms.map((label) => {
       const arm = inside.arms[label];
       return h("tr", { class: role(label) },
@@ -513,7 +513,7 @@ function agentTable(agent) {
         h("td", { class: "num" }, delta(label)),
         h("td", { class: "num" }, percent(arm.supported_rate)),
         h("td", { class: "num" }, arm.relevant_cited.toFixed(2), h("span", { class: "sub" }, arm.cites_relevant_rate == null ? "" : `≥ 1: ${percent(arm.cites_relevant_rate)}`)),
-        h("td", { class: "num" }, percent(arm.search_adds_words_rate)),
+        h("td", { class: "num" }, `${(100 * arm.first_search_recall).toFixed(1)}%`, h("span", { class: "sub" }, `reworded ${percent(arm.search_adds_words_rate)}`)),
         h("td", { class: "num" }, `${outside.arms[label].answers.yes} of ${outside.queries}`, h("span", { class: "sub" }, "say so")),
         h("td", { class: "num" }, `${arm.tool_calls.toFixed(2)} calls`, h("span", { class: "sub" }, `${arm.latency_p50_s.toFixed(1)} s · $${arm.cost_usd.toFixed(3)}`)));
     })));
@@ -664,7 +664,7 @@ function latencyChart(perf) {
 
 function renderEvaluation() {
   ++app.ticket;
-  const { quality, perf, perf_table: table, decision, reindex, unit_costs: unit, agent, agent_changes: agentChanges } = app.benchmark;
+  const { quality, perf, perf_table: table, decision, reindex, unit_costs: unit, agent, agent_changes: agentChanges, agent_better: agentBetter } = app.benchmark;
   if (!quality) return mount(view, fig("Evaluation", "no run recorded", notice("", "Run ", h("code", { class: "mono" }, "uv run newsearch eval"), " and ", h("code", { class: "mono" }, "uv run newsearch bench"), ".")));
   const ids = [quality.control, ...quality.candidates];
   const stale = staleArms(quality), missing = missingArms(quality);
@@ -690,12 +690,15 @@ function renderEvaluation() {
     h("section", { class: "fig verdict" },
       h("p", { class: "gr-label" }, "Verdict"),
       h("h1", { class: "gr-title", style: "margin-top:8px" }, decision.kept_control ? "Keep " : "Ship ", h("span", { class: "mono", style: "font-size:0.8em" }, decision.winner), " — ", h("span", { class: "gr-soft" }, decision.reason)),
+      h("p", { class: "scope" }, "The rule reads Recall@10 on literal queries: each request sent to the index exactly as written. ",
+        agent && (agentBetter.length > 0 ? `For the agent tested, ${agentBetter.join(" and ")} also gives better answers than ${quality.control}.`
+          : `For the agent tested, no index gives better answers than ${quality.control}: no reason there to switch from it.`)),
       h("div", { class: "checks" }, Object.entries(decision.arms).map(([id, arm]) => h("div", { class: "armchecks" },
         h("span", { class: `gr-label ${variant(id).role}`, style: "color:#fff" }, h("i", { class: "dot" }), id, arm.passes ? " · passes" : " · does not pass"),
         arm.checks.map((check) => h("div", { class: `verd ${check.passed ? "ok" : "ko"}` }, h("span", { class: "ic" }, check.passed ? "✓" : "✕"), h("span", {}, check.name, h("small", {}, check.detail))))))),
       h("details", { class: "rule" }, h("summary", {}, "The rule, written before the run"), h("ul", {}, decision.rule.map((clause) => h("li", {}, clause))))),
 
-    fig("Three indexes, side by side", "what an agent finds in ten cards, and what it costs",
+    fig("Three indexes, side by side", "what a request finds in ten cards when sent as written, and what it costs",
       h("div", { class: "figbody" }, armCards(quality, perf, reindex)),
       h("p", { class: "figfoot" }, `Recall@10: of the articles judged relevant for a query, the share that is in the ten cards the agent is shown. ${all.recall.eligible} in-corpus queries, ${all.recall.relevant_known} relevant articles, `,
         `${quality.judgments.pooled_pairs} judged (query, article) pairs: ${quality.judgments.agent} by the agent, ${quality.judgments.human} by a human, ${quality.judgments.unjudged} unjudged. `,
@@ -710,7 +713,8 @@ function renderEvaluation() {
         `Judge: ${agent.protocol.judge_model}, shown the request, its intent, the answer and what the agent retrieved, not the index. Answer score: yes = 1, partly = 0.5, no = 0, mean × 100, over ${agent.summary.in_corpus.queries} in-corpus queries. `,
         `One run per cell: the grey row is the control run a second time, so its distance to the control is what chance alone produces. “Supported”: every claim of the answer is in what the agent retrieved, read on the ${agent.summary.in_corpus.queries_with_claims_in_every_arm} queries where every run made a claim; `,
         `“relevant cited”: articles the answer relies on that the ranking benchmark judged relevant, per answer (≥ 1 on the ${agent.summary.in_corpus.queries_with_judged_citations} where every run cited a judged article). “Out of corpus”: the queries no article covers, where the right answer is to say so. `,
-        "“Rewords its search”: the first search the agent typed contains a word that is not in the request it was given. The ranking benchmark sends each request as written; the agent does not. ",
+        `“Its own search”: Recall@10 of the first search the agent typed, against the same judgments as the ranking benchmark (a lower bound: about ${Math.round(agent.summary.in_corpus.arms[agent.protocol.control].first_search_unjudged)} of its ten cards were never judged); “reworded” when that search contains a word that is not in the request. `,
+        "The ranking benchmark sends each request as written; the agent does not. ",
         `Run ${agent.run_at}.`))
       : fig("Does a better index give the agent a better answer?", "no agent run recorded", notice("", "Run ", h("code", { class: "mono" }, "uv run newsearch agent-bench"), " (needs the Claude Code command line).")),
 
