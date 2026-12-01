@@ -115,10 +115,13 @@ fn index_path(directory: &Path, index_id: &str) -> PathBuf {
 fn build_into(loaded: &Rows, columns: &[String], directory: &Path) -> Result<PathBuf, Fail> {
     fs::create_dir_all(directory)?;
     let target = index_path(directory, &loaded.index_id);
+    // The temp name is unique to this build. With a shared name, two processes building the same
+    // index (a server and an MCP session starting on a fresh clone) renamed each other's
+    // half-written file into place: readers saw a malformed database. A published file must
+    // never be written again, which is also what lets a server map it into memory.
     let mut tmp = target.as_os_str().to_owned();
-    tmp.push(".tmp");
-    let tmp = PathBuf::from(tmp);
-    let _ = fs::remove_file(&tmp);
+    tmp.push(format!(".{}-{:016x}.tmp", std::process::id(), fastrand::u64(..)));
+    let tmp = Unpublished(PathBuf::from(tmp));
 
     let mut stored: Vec<&str> = columns.iter().map(String::as_str).collect();
     if !stored.contains(&"keywords") {
@@ -126,7 +129,7 @@ fn build_into(loaded: &Rows, columns: &[String], directory: &Path) -> Result<Pat
     }
     stored.extend(STORED);
 
-    let mut conn = Connection::open(&tmp)?;
+    let mut conn = Connection::open(&tmp.0)?;
     conn.execute_batch(&schema(columns))?;
     let transaction = conn.transaction()?;
     {
@@ -149,8 +152,19 @@ fn build_into(loaded: &Rows, columns: &[String], directory: &Path) -> Result<Pat
     }
     transaction.commit()?;
     conn.close().map_err(|(_, error)| Fail::from(error))?;
-    fs::rename(&tmp, &target)?;
+    // Atomic, and harmless when another build won the race: both files have the same content.
+    fs::rename(&tmp.0, &target)?;
     Ok(target)
+}
+
+/// A build's temp file, removed when the build ends: after a failure nothing is left behind,
+/// after the rename there is nothing left to remove.
+struct Unpublished(PathBuf);
+
+impl Drop for Unpublished {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.0);
+    }
 }
 
 pub struct Options {

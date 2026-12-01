@@ -8,6 +8,8 @@ data/index/
 # Local caches of publishers' pages and extracted full text: never committed, never redistributed.
 data/pages/
 data/bodies/
+# Transcripts of the agent benchmark quote the articles the agent opened.
+data/agent/
 # Optional licensed display font, dropped in by hand (see README).
 src/newsearch/static/fonts/local/
 # Rust build output.

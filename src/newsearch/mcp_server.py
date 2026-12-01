@@ -5,8 +5,13 @@ contract as the HTTP API, shaped for progressive disclosure: `search` returns te
 cards, `disclose` returns more of one article only when asked, and `compare_indexes` runs one
 request against every index so the agent can see what each way of indexing changes.
 
+`build(only=...)` is the same engine locked to one index, with a tool budget: what the agent
+benchmark attaches, so that an agent can neither see nor choose the arm it is given.
+
 Nothing here ranks or evaluates: every tool calls the modules the HTTP API calls.
 """
+
+import threading
 
 from mcp.server.mcpserver import MCPServer
 
@@ -21,7 +26,55 @@ returns the paragraphs that answer your request, level 3 the full text. Use `com
 how the indexes differ on one request, and `benchmark` for the measured recall and cost of each."""
 
 
-def build(paths: Paths = config.PATHS) -> MCPServer:
+ARM_INSTRUCTIONS = """A news search engine over a frozen snapshot of articles.
+`search` returns ten result cards. `disclose` returns more of one article: level 2 = the paragraphs
+that answer your request, level 3 = the full text."""
+
+
+def _disclose(paths: Paths, article_id: str, level: int, query: str) -> dict:
+    if level not in (2, 3):
+        raise ValueError("level must be 2 (passages) or 3 (full text)")
+    try:
+        blocks = disclosure.load_body(paths, article_id)
+    except disclosure.BodyUnavailable as reason:
+        return {"article_id": article_id, "level": level, "available": False, "reason": str(reason)}
+    return {"article_id": article_id, "level": level, "available": True, **(disclosure.passages(blocks, query) if level == 2 else disclosure.body(blocks))}
+
+
+def _arm_server(paths: Paths, run, variant_id: str, budget: int) -> MCPServer:
+    """One index, two tools, `budget` calls in total. The answers name no index: the agent is
+    blind to its arm, and so is whoever reads its transcript."""
+    assert budget > 0, "a tool budget is a positive number of calls"
+    used, lock = [0], threading.Lock()
+
+    def spend() -> None:
+        with lock:
+            used[0] += 1
+            if used[0] > budget:
+                raise ValueError(f"tool budget used: {budget} calls were allowed. Answer now with what you have.")
+
+    server = MCPServer("newsearch", instructions=ARM_INSTRUCTIONS)
+
+    @server.tool()
+    def search(query: str, level: int = 0) -> dict:
+        """Ranked articles for a request. `query` can be keywords or a full written request.
+        level 0 = cards (id, title, source, date, keywords; a trailing * marks a keyword that matched),
+        level 1 = cards plus a short summary."""
+        spend()
+        answer = run(query, variant_id, AGENT_LIMIT, level)
+        return {key: value for key, value in answer.items() if key not in ("index", "retrieval_ms")}
+
+    @server.tool()
+    def disclose(article_id: str, level: int = 2, query: str = "") -> dict:
+        """More of one article. level 2 = the paragraphs that answer `query`, within a token
+        budget; level 3 = the full text. Some articles have no text available."""
+        spend()
+        return _disclose(paths, article_id, level, query)
+
+    return server
+
+
+def build(paths: Paths = config.PATHS, only: str | None = None, budget: int | None = None) -> MCPServer:
     arms: dict[str, str] = {}
     unavailable: dict[str, str] = {}
     for variant in config.VARIANTS.values():
@@ -50,6 +103,12 @@ def build(paths: Paths = config.PATHS) -> MCPServer:
             card["keywords"] = [k["text"] + (" *" if k["matched"] else "") for k in card["keywords"]]
         return {"index": variant_id, "focused": result.focused, "terms_ranked_on": len(result.terms), "retrieval_ms": round(result.retrieval_ms, 3),
                 "level": level, "tokens_estimate": sum(card["tokens_estimate"] for card in cards), "results": cards}
+
+    if only is not None:
+        assert budget is not None, "an arm-locked server needs a tool budget"
+        if only not in arms:
+            raise index.ArmUnavailable(unavailable.get(only, f"unknown index {only!r}"))
+        return _arm_server(paths, run, only, budget)
 
     server = MCPServer("newsearch", instructions=INSTRUCTIONS)
 
@@ -93,13 +152,7 @@ def build(paths: Paths = config.PATHS) -> MCPServer:
     def disclose(article_id: str, level: int = 2, query: str = "") -> dict:
         """More of one article, from the local prose cache. level 2 = the paragraphs that answer
         `query`, within a token budget; level 3 = the full pruned text."""
-        if level not in (2, 3):
-            raise ValueError("level must be 2 (passages) or 3 (full text)")
-        try:
-            blocks = disclosure.load_body(paths, article_id)
-        except disclosure.BodyUnavailable as reason:
-            return {"article_id": article_id, "level": level, "available": False, "reason": str(reason)}
-        return {"article_id": article_id, "level": level, "available": True, **(disclosure.passages(blocks, query) if level == 2 else disclosure.body(blocks))}
+        return _disclose(paths, article_id, level, query)
 
     @server.tool()
     def benchmark() -> dict:
@@ -124,6 +177,6 @@ def build(paths: Paths = config.PATHS) -> MCPServer:
     return server
 
 
-def main() -> None:
-    build().run("stdio")
+def main(only: str | None = None, budget: int | None = None) -> None:
+    build(only=only, budget=budget).run("stdio")
 

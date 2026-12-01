@@ -69,6 +69,16 @@ def _serve(args: argparse.Namespace) -> None:
     uvicorn.run("newsearch.api:create_app", factory=True, host=args.host, port=args.port, workers=1, access_log=False, log_level="warning")
 
 
+def _serve_rust(args: argparse.Namespace) -> None:
+    import subprocess
+
+    from newsearch import rustserver
+
+    # Experimental: the Python app stays the reference. This server answers the search endpoint only.
+    print(f"newsearch, Rust search server (experimental: /api/search and /api/health only) on http://{args.host}:{args.port}", file=sys.stderr)
+    sys.exit(subprocess.call(rustserver.command(PATHS, args.host, args.port, args.workers)))
+
+
 def _search(args: argparse.Namespace) -> None:
     from newsearch import index, retrieval
 
@@ -113,10 +123,22 @@ def _bench(_: argparse.Namespace) -> None:
     print(report.perf_markdown(perf.run(PATHS)))
 
 
-def _mcp(_: argparse.Namespace) -> None:
+def _agent_bench(args: argparse.Namespace) -> None:
+    from newsearch import agentbench, report
+
+    try:
+        result = agentbench.run(PATHS, only=set(args.only.split(",")) if args.only else None)
+    except agentbench.AgentUnavailable as reason:
+        sys.exit(f"newsearch agent-bench: {reason}")
+    print(report.agent_markdown(result))
+
+
+def _mcp(args: argparse.Namespace) -> None:
     from newsearch import mcp_server
 
-    mcp_server.main()
+    if (args.index is None) != (args.budget is None):
+        sys.exit("newsearch mcp: --index and --budget go together (one index, a bounded number of tool calls)")
+    mcp_server.main(only=args.index, budget=args.budget)
 
 
 def _report(args: argparse.Namespace) -> None:
@@ -133,6 +155,12 @@ def main() -> None:
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
     serve.set_defaults(run=_serve)
+
+    rust = commands.add_parser("serve-rust", help="EXPERIMENTAL: answer /api/search from the Rust search server (same contract, same index files)")
+    rust.add_argument("--host", default="127.0.0.1")
+    rust.add_argument("--port", type=int, default=8001)
+    rust.add_argument("--workers", type=int, help="ranking threads (default: one per core)")
+    rust.set_defaults(run=_serve_rust)
 
     commands.add_parser("ingest", help="NETWORK: refresh the snapshot from the RSS feeds").set_defaults(run=_ingest)
     commands.add_parser("crawl", help="NETWORK: fetch article pages (polite, resumable) and extract their prose").set_defaults(run=_crawl)
@@ -162,7 +190,14 @@ def main() -> None:
     commands.add_parser("eval", help="run the relevance benchmark and write eval/results/quality.json").set_defaults(run=_eval)
     commands.add_parser("bench", help="run the performance benchmark and write eval/results/perf*.json").set_defaults(run=_bench)
 
-    commands.add_parser("mcp", help="serve the engine as MCP tools over stdio, for an agent session").set_defaults(run=_mcp)
+    agent = commands.add_parser("agent-bench", help="CLAUDE: an agent answers every benchmark query through each index, a judge grades the answers -> eval/results/agent.json")
+    agent.add_argument("--only", help="comma-separated query ids: a smoke test; the result file is marked partial")
+    agent.set_defaults(run=_agent_bench)
+
+    mcp = commands.add_parser("mcp", help="serve the engine as MCP tools over stdio, for an agent session")
+    mcp.add_argument("--index", choices=sorted(config.VARIANTS), help="lock the server to one index: only `search` and `disclose`, the index is not named (agent benchmark)")
+    mcp.add_argument("--budget", type=int, help="with --index: the number of tool calls allowed in the session")
+    mcp.set_defaults(run=_mcp)
 
     report = commands.add_parser("report", help="regenerate the README results section from the result files")
     report.add_argument("--check", action="store_true", help="exit 1 if the README is out of date, write nothing")

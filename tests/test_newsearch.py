@@ -4,17 +4,21 @@ Each test names the decision it protects. Corpora are built in a temp directory;
 last section reads the shipped snapshot.
 """
 
+import asyncio
+import hashlib
+import itertools
 import json
-import sqlite3
-
 import shutil
+import sqlite3
 import subprocess
+import threading
 
 import pytest
-from conftest import FAST_CRAWL, FILLER, arm, article, fake_ollama, site
+from conftest import FAST_CRAWL, FILLER, arm, article, fake_ollama, site, write_corpus
+import httpx
 from fastapi.testclient import TestClient
 
-from newsearch import config, disclosure, evaluation, index, indexer, ingest, retrieval, snapshot
+from newsearch import agentbench, config, disclosure, evaluation, index, indexer, ingest, mcp_server, retrieval, rustserver, snapshot
 from newsearch.api import create_app
 
 CONTROL, PROSE, KEYWORDS = (config.VARIANTS[v] for v in config.EXPERIMENT)
@@ -277,6 +281,39 @@ def test_a_failed_build_leaves_the_previous_index_usable(corpus):
         index.open_index(paths, old)
 
 
+CONCURRENT_BUILDERS = 8
+CONCURRENT_ROUNDS = 4
+
+
+def test_concurrent_builds_publish_one_complete_file_and_never_touch_it_again(tmp_path):
+    """Protects "an index file is never modified after it is renamed into place", which every
+    reader relies on and which lets a server map the file into memory. With a temp name shared
+    by all builders, eight concurrent builds showed readers dozens of different half-written
+    files at the published path. Uses the shipped snapshot: a toy corpus builds too fast to race."""
+    columns = ",".join(KEYWORDS.columns)
+    build = lambda out: subprocess.Popen([str(indexer.binary()), "index", "--root", str(config.ROOT), "--columns", columns, "--out", str(out)], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    digest = lambda file: hashlib.sha256(file.read_bytes()).hexdigest()
+    reference = tmp_path / "reference"
+    assert build(reference).wait() == 0
+    expected = digest(next(reference.glob("news-*.sqlite")))  # a build is deterministic, byte for byte
+
+    for step in range(CONCURRENT_ROUNDS):
+        out, seen, done = tmp_path / f"round{step}", set(), threading.Event()
+
+        def watch():
+            while not done.is_set():
+                seen.update(digest(file) for file in out.glob("news-*.sqlite"))
+
+        watcher = threading.Thread(target=watch)
+        watcher.start()
+        builders = [build(out) for _ in range(CONCURRENT_BUILDERS)]
+        failures = [builder.communicate()[1].decode() for builder in builders if builder.wait() != 0]
+        done.set()
+        watcher.join()
+        assert failures == [] and seen <= {expected}, (failures[:1], len(seen))
+        assert [file.name for file in out.iterdir()] == [next(reference.glob("news-*.sqlite")).name] and digest(next(out.iterdir())) == expected  # no temp file left behind
+
+
 # --- evaluation -------------------------------------------------------------------------------
 
 R, N, U = "relevant", "not_relevant", None
@@ -366,6 +403,77 @@ def test_human_corrections_survive_later_agent_passes(tmp_path):
     assert (stored[("q1", "b")]["label"], stored[("q1", "b")]["judge"]) == (R, "agent")
 
 
+# --- the agent benchmark ----------------------------------------------------------------------
+
+
+def test_an_agent_locked_to_one_index_cannot_see_which_one_and_cannot_exceed_its_budget(corpus):
+    """The agent benchmark compares indexes through an agent: the agent must be blind to its
+    arm, get the same article text from every arm, and be stopped at the same number of calls."""
+    paths = corpus(FILLER + [article("a", "Port strike ends", "Dockers return to work")], keywords={"a": ["walkout"]}, bodies={"a": ["Dockers voted to end the strike after a pay offer."]})
+    call = lambda server, tool, **arguments: asyncio.run(server.call_tool(tool, arguments))
+    seen = {}
+    for variant_id in ARMS:
+        server = mcp_server.build(paths, only=variant_id, budget=2)
+        assert [tool.name for tool in asyncio.run(server.list_tools())] == ["search", "disclose"]
+        cards = call(server, "search", query="walkout").content[0].text
+        assert not any(name in cards for name in ARMS) and "retrieval_ms" not in cards
+        seen[variant_id] = [json.loads(cards)["results"], json.loads(call(server, "disclose", article_id="a", level=3).content[0].text)]
+        with pytest.raises(Exception, match="Error executing tool"):  # the third call is refused, not served
+            call(server, "search", query="strike")
+    assert [len(seen[v][0]) for v in ARMS] == [0, 0, 1]  # only the keyword index finds it
+    assert seen["summary_only"][1] == seen["plus_prose"][1] == seen["plus_keywords"][1] and seen["summary_only"][1]["available"]  # same body, whatever the index
+    with pytest.raises(index.ArmUnavailable):  # an index that cannot be built here is refused, not served empty
+        mcp_server.build(write_corpus(config.Paths(paths.root / "bare"), FILLER), only="plus_prose", budget=2)
+
+
+def session(*tool_calls, answer=None, cost=0.02):
+    """The event stream of one headless session: tool calls with their results, then the result."""
+    events = []
+    for number, (tool, arguments, returned, refused) in enumerate(tool_calls):
+        events.append({"type": "assistant", "message": {"content": [{"type": "tool_use", "id": f"t{number}", "name": f"mcp__newsearch__{tool}", "input": arguments}]}})
+        events.append({"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": f"t{number}", "is_error": refused, "content": [{"type": "text", "text": returned}]}]}})
+    if answer is not None:
+        events.append({"type": "result", "subtype": "success", "structured_output": answer, "total_cost_usd": cost, "duration_ms": 4200,
+                       "modelUsage": {agentbench.AGENT_MODEL: {"inputTokens": 10, "cacheReadInputTokens": 500, "cacheCreationInputTokens": 90, "outputTokens": 70}, "another-model": {"inputTokens": 999, "outputTokens": 999}}})
+    return [*events, {"type": "harness", "wall_s": 5.0, "failures": [] if answer is not None else ["timeout", "timeout"]}]
+
+
+def test_an_agent_run_is_read_from_its_transcript_and_a_failed_run_is_not_an_answer():
+    cards = json.dumps({"tokens_estimate": 700, "results": [{"id": "a", "keywords": ["walkout *", "port"]}]})
+    run = agentbench.read_run(session(("search", {"query": "strike"}, cards, False), ("disclose", {"article_id": "a"}, json.dumps({"tokens_estimate": 250, "passages": ["text"]}), False),
+                                      ("search", {"query": "more"}, "tool budget used", True), answer={"answer": "The strike ended.", "sources": ["a", "a", "b"], "found": True}))
+    assert (run["answered"], run["tool_calls"], run["searches"], run["discloses"], run["refused_calls"], run["tokens_disclosed"], run["first_search"]) == (True, 2, 1, 1, 1, 950, "strike")
+    assert [agentbench.adds_words("port strike ends", search) for search in ("Strike, port!", "dockers strike", None)] == [False, True, None]  # the agent brought a word of its own
+    assert (run["input_tokens"], run["output_tokens"], run["cost_usd"], run["latency_s"], run["sources"]) == (600, 70, 0.02, 4.2, ["a", "b"])  # the agent model only; sources deduplicated
+    assert "walkout\"" in run["evidence"] and " *" not in run["evidence"] and "tool budget used" not in run["evidence"]  # nothing tells the judge which index matched
+
+    failed = agentbench.read_run(session(("search", {"query": "x"}, cards, False)))
+    assert (failed["answered"], failed["answer"], failed["cost_usd"], failed["failures"]) == (False, "", None, ["timeout", "timeout"])
+    assert agentbench.judge(config.PATHS, {"id": "q", "query": "x", "intent": "y"}, failed)["answers_request"] == "no"  # graded without calling a model
+
+    judgments = {("q", "a"): {"label": "relevant"}, ("q", "b"): {"label": "not_relevant"}}
+    assert agentbench.cited("q", ["a", "b", "c"], judgments) == {"relevant": 1, "not_relevant": 1, "unjudged": 1, "cites_relevant": True}
+    assert agentbench.cited("q", ["c"], judgments)["cites_relevant"] is None and agentbench.cited("q", ["b"], judgments)["cites_relevant"] is False  # unjudged is unknown, not irrelevant
+
+
+def test_agent_arms_are_compared_on_the_same_queries_and_against_the_noise_floor():
+    labels = ["summary_only", "plus_prose", agentbench.NOISE_ARM]
+    graded = lambda answers, supported="yes", cites=True: {"answered": True, "grade": {"answers_request": answers, "supported": supported}, "cited": {"cites_relevant": cites, "relevant": int(bool(cites))}, "search_adds_words": True, "tool_calls": 1, "searches": 1, "discloses": 0,
+                                                            "refused_calls": 0, "tokens_disclosed": 100, "input_tokens": 1000, "output_tokens": 100, "cost_usd": 0.02, "latency_s": 4.0}
+    rows = [{"id": "q1", "split": "dev", "kind": "keyword", "query": "one", "arms": {"summary_only": graded("no", "no_claims", None), "plus_prose": graded("yes"), agentbench.NOISE_ARM: graded("no", "no_claims", None)}},
+            {"id": "q2", "split": "dev", "kind": "keyword", "query": "two", "arms": {"summary_only": graded("yes"), "plus_prose": graded("yes", "partly"), agentbench.NOISE_ARM: graded("partly")}},
+            {"id": "q3", "split": "dev", "kind": "keyword", "query": "three", "arms": {"summary_only": graded("partly"), "plus_prose": graded("yes"), agentbench.NOISE_ARM: graded("partly")}}]
+    summary = agentbench.summarize(rows, labels)
+    assert [summary["arms"][label]["answer_score"] for label in labels] == [0.5, 1.0, 0.3333]
+    assert (summary["delta_answer_score"]["plus_prose"]["points"], summary["delta_answer_score"]["plus_prose"]["better"], summary["delta_answer_score"]["plus_prose"]["worse"]) == (50.0, 2, 0)
+    assert summary["delta_answer_score"][agentbench.NOISE_ARM]["points"] == -16.67  # the control against itself: what chance alone moves
+    assert summary["queries_with_claims_in_every_arm"] == 2 and [summary["arms"][label]["supported_rate"] for label in labels] == [1.0, 0.5, 1.0]  # q1 is left out for every arm
+    assert summary["queries_with_judged_citations"] == 2 and summary["arms"]["summary_only"]["answers_without_claims"] == 1
+
+    result = {"protocol": {"control": "summary_only", "noise_arm": agentbench.NOISE_ARM, "arms": labels}, "queries": rows}
+    assert [(change["id"], change["differing"], change["control_stable"]) for change in agentbench.changed(result)] == [("q1", ["plus_prose"], True), ("q3", ["plus_prose"], True)]
+
+
 # --- API contract -----------------------------------------------------------------------------
 
 
@@ -391,7 +499,48 @@ def test_search_contract_validation_and_unavailable_arms(corpus):
     assert "X-Request-ID" in client.get("/api/search", params={"q": "x"}).headers
 
 
+HOSTILE = ["O'Brien's \"quoted\" plan", 'unbalanced " quote', "title:secret OR NOT (x) NEAR(a b)", "wild* ^card - + :", "émigré café", "🔥 fire", "?!", "a+b&c=d%20e#f",
+           "ı İstanbul ǅ ß straße", "naïve co-operate 3rd ²³ ①", "x" * config.MAX_QUERY_CHARS]
+INVALID = [{"q": "x", "variant": "nope"}, {"q": "x", "limit": 0}, {"q": "x", "limit": config.MAX_LIMIT + 1}, {"q": "x", "level": 2}, {"q": "x", "offset": config.MAX_OFFSET + 1},
+           {"q": "x", "offset": -1}, {"q": "x" * (config.MAX_QUERY_CHARS + 1)}, {"q": " ".join(f"w{i}" for i in range(config.MAX_QUERY_TOKENS + 1))}]
+FRAMEWORK_REJECTS = [{}, {"q": "x", "limit": "abc"}]  # FastAPI answers these itself, in its own words: only the status is compared
+PER_REQUEST = ("request_id", "retrieval_ms")
+
+
+def answers_match(python: TestClient, rust: httpx.Client, base_url: str, params: dict, body: bool = True) -> bool:
+    ours, theirs = python.get("/api/search", params=params), rust.get(f"{base_url}/api/search", params=params)
+    strip = lambda response: {key: value for key, value in response.json().items() if key not in PER_REQUEST}
+    return ours.status_code == theirs.status_code and (not body or strip(ours) == strip(theirs)) and "X-Request-ID" in theirs.headers
+
+
+def test_the_rust_search_server_answers_exactly_like_the_python_api(corpus):
+    """The Rust server is a second serving path for /api/search: it applies the arms, bounds and
+    focusing rules that `config.py` and `retrieval.py` define. Same statuses, same messages,
+    including for an arm whose inputs are missing."""
+    paths = corpus(FILLER + [article("a", "Budget vote passes", "The budget's \"vote\" passed"), article("b", "Émigré café reopens", "A naïve plan 🔥")])
+    python = TestClient(create_app(paths))
+    with rustserver.running(paths) as (_, base_url), httpx.Client(timeout=10) as rust:
+        assert rustserver.health(base_url)["variants"]["plus_keywords"] == {key: python.get("/api/health").json()["variants"]["plus_keywords"][key] for key in ("available", "index_id", "reason")}
+        requests = [{"q": q, "variant": "summary_only", "level": level} for q in ["budget vote", *HOSTILE] for level in disclosure.LEVELS] + [{"q": "budget"}, {"q": "x", "variant": "plus_keywords"}, *INVALID]
+        assert [params for params in requests if not answers_match(python, rust, base_url, params)] == []
+        assert [params for params in FRAMEWORK_REJECTS if not answers_match(python, rust, base_url, params, body=False)] == []
+        assert rust.get(f"{base_url}/api/search", params={"q": "x", "variant": "plus_keywords"}).status_code == 503 and rust.get(f"{base_url}/api/articles/a/body").status_code == 404
+
+
 # --- shipped data -----------------------------------------------------------------------------
+
+
+def test_the_rust_search_server_returns_the_same_cards_on_every_benchmark_query():
+    """Ranks, scores, match offsets, keywords, focusing and token estimates, for every benchmark
+    query, arm, level and two page sizes. An arm that cannot be built here must be refused by
+    both servers in the same words."""
+    python = TestClient(create_app(config.PATHS))
+    queries = [query["query"] for query in evaluation.load_queries(config.PATHS.queries)]
+    with rustserver.running(config.PATHS) as (_, base_url), httpx.Client(timeout=10) as rust:
+        requests = [{"q": q, "variant": variant, "level": level, "limit": limit} for q, variant, level, limit in itertools.product([*queries, *HOSTILE], ARMS, disclosure.LEVELS, (config.DEFAULT_LIMIT, 10))]
+        differing = [params for params in requests if not answers_match(python, rust, base_url, params)]
+        assert differing == [], (len(differing), len(requests))
+
 
 
 def test_shipped_snapshot_is_canonical_and_everything_derived_points_at_it():

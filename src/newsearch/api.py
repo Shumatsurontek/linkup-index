@@ -18,7 +18,7 @@ from fastapi import FastAPI, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from newsearch import config, disclosure, evaluation, index, pipeline, report, retrieval, snapshot
+from newsearch import agentbench, config, disclosure, evaluation, index, pipeline, report, retrieval, snapshot
 from newsearch.config import Paths
 
 STATIC_DIR = Path(__file__).parent / "static"
@@ -171,7 +171,7 @@ def create_app(paths: Paths = config.PATHS) -> FastAPI:
     @app.get("/api/benchmark")
     def benchmark() -> dict:
         """Latest runs, read from the files the benchmarks wrote, and the verdict they imply."""
-        quality, perf, reindex = report.read_json(paths.quality), report.read_json(paths.perf), report.read_json(paths.reindex)
+        quality, perf, reindex, agent = report.read_json(paths.quality), report.read_json(paths.perf), report.read_json(paths.reindex), report.read_json(paths.agent)
         return {
             "corpus_version": arm(config.EXPERIMENT[0]).snapshot_id,
             "serving_index_ids": arms,
@@ -182,6 +182,9 @@ def create_app(paths: Paths = config.PATHS) -> FastAPI:
             "decision": evaluation.decide(quality, perf, reindex),
             # What one article and one query cost: the inputs of the cost simulator.
             "unit_costs": report.unit_costs(reindex, perf) if reindex and perf else None,
+            # What an agent answered through each index, graded blind, and where the grade moved.
+            "agent": agent,
+            "agent_changes": agentbench.changed(agent) if agent else None,
         }
 
     for route in ("/", "/compare", "/pipeline", "/evaluation"):

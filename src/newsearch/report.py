@@ -1,13 +1,13 @@
 """Human-readable views of the benchmark result files.
 
 The numbers in the README and in the Evaluation screen are formatted here from quality.json,
-perf.json and reindex.json; they are never typed by hand.
+perf.json, reindex.json and agent.json; they are never typed by hand.
 """
 
 import json
 from pathlib import Path
 
-from newsearch import config, evaluation
+from newsearch import agentbench, config, evaluation
 from newsearch.config import Paths
 
 START, END = "<!-- results:start -->", "<!-- results:end -->"
@@ -57,29 +57,34 @@ def unit_costs(reindex: dict, perf: dict) -> dict:
         "llm_output_tokens": enrich["output_tokens"] / generated if generated else None,
     }
     needs = {"control": [], "prose": ["crawl", "prune"], "llm": ["crawl", "prune", "enrich"]}
+    levels = perf["protocol"]["load_levels"]
+
+    def serving_cost(server: str, variant_id: str) -> dict:
+        # CPU of one request under load, and the share of it that is ranking: that share grows
+        # with the index, the rest (HTTP, JSON) does not. The share is read without contention,
+        # from the ranking time the server reports in its own responses.
+        loaded, alone = (perf["serving"][server]["variants"][variant_id][str(pick(levels))] for pick in (max, min))
+        if loaded["cpu_s_per_1k_requests"] is None:
+            return {"query_cpu_s": None, "ranking_share": None}
+        return {"query_cpu_s": loaded["cpu_s_per_1k_requests"] / 1000,
+                "ranking_share": min(1.0, alone["server_retrieval_mean_ms"] / alone["cpu_s_per_1k_requests"])}
+
     arms = {}
     for variant_id, measured in perf["variants"].items():
         built = reindex["arms"].get(variant_id, {})
         if not built.get("available"):
             continue
-        levels = perf["protocol"]["load_levels"]
-        loaded, alone = measured["load"][str(max(levels))], measured["load"][str(min(levels))]
-        engine_mean_s = measured["engine_total_s"] / measured["engine"]["n"]
-        server_cpu_s = loaded["cpu_s_per_1k_requests"] / 1000 if loaded["cpu_s_per_1k_requests"] is not None else None
-        alone_cpu_s = alone["cpu_s_per_1k_requests"] / 1000 if alone["cpu_s_per_1k_requests"] is not None else None
         arms[variant_id] = {
             "stages": needs[reindex_role(variant_id)],
             "index_bytes_per_article": built["size_bytes"] / built["articles"],
             "build_cpu_s_per_article": built["build_cpu_ms_median"] / 1000 / built["articles"],
-            # CPU of one request under load, and the share of it that is ranking: that share grows
-            # with the index, the rest (HTTP, JSON) does not. The share is read without contention.
-            "query_cpu_s": server_cpu_s,
-            "ranking_share": min(1.0, engine_mean_s / alone_cpu_s) if alone_cpu_s else None,
+            "serving": {server: serving_cost(server, variant_id) for server in perf["serving"]},
             "engine_p95_ms": measured["engine"]["p95_ms"],
         }
     return {
         "measured_on": {"articles": articles, "machine": perf["environment"]["cpu"], "cores": perf["environment"]["cores"],
-                        "clients": max(perf["protocol"]["load_levels"]), "llm": enrich["model"], "llm_workers": enrich["options"]["workers"]},
+                        "clients": max(levels), "llm": enrich["model"], "llm_workers": enrich["options"]["workers"]},
+        "servers": list(perf["serving"]),
         "per_article": per_article,
         "arms": arms,
     }
@@ -213,23 +218,30 @@ def perf_rows(perf: dict) -> list[dict]:
          "conditions": f"sum of the {n_engine} in-process ranking calls of one arm"},
         {"measure": "Engine, first call on a new connection", "values": per_arm(lambda v: f"{v['first_call']['median_ms']:.2f} ms"),
          "conditions": f"median of {protocol['fresh_connections']} fresh connections; the file is in the OS page cache, so this is not a cold-disk figure"},
-        {"measure": "API end to end, p50 / p95", "values": per_arm(lambda v: f"{v['api']['p50_ms']:.2f} / {v['api']['p95_ms']:.2f} ms"),
-         "conditions": f"n = {perf['variants'][ids[0]]['api']['n']} per arm, one keep-alive client on localhost, clock stops when the full body is received"},
-        {"measure": "HTTP + JSON overhead, p50", "values": per_arm(lambda v: f"{v['api']['overhead_p50_ms']:.2f} ms"),
-         "conditions": "API p50 minus the retrieval time reported by the server in the same responses"},
     ]
-    for clients in protocol["load_levels"]:
-        level, plural = str(clients), "s" if clients > 1 else ""
-        rows.append({"measure": f"{clients} concurrent client{plural}: throughput · p95 · errors",
-                     "values": per_arm(lambda v: f"{v['load'][level]['throughput_rps']:.0f} req/s · {v['load'][level]['p95_ms']:.2f} ms · {v['load'][level]['errors']}"),
-                     "conditions": f"{protocol['load_requests']} requests per arm; {protocol['load_generator']}, so throughput is a lower bound"})
-        rows.append({"measure": f"Server CPU per 1,000 requests, {clients} client{plural}",
-                     "values": [reason("server_cpu")] if "server_cpu" in perf["unavailable"] else per_arm(lambda v: f"{v['load'][level]['cpu_s_per_1k_requests']:.2f} CPU-s"),
-                     "conditions": "user + system CPU seconds of the single server process, divided by successful requests"})
+    # From here on: one row per server. Same index files, same answers, same load generator.
+    for server, measured in perf["serving"].items():
+        served = lambda render: [render(measured["variants"][v]) for v in ids]
+        alone = str(min(protocol["load_levels"]))
+        rows += [
+            {"measure": f"{server} server: request end to end, p50 / p95", "values": served(lambda v: f"{v[alone]['p50_ms']:.2f} / {v[alone]['p95_ms']:.2f} ms"),
+             "conditions": f"n = {measured['variants'][ids[0]][alone]['ok']} per arm, one keep-alive client on localhost, clock stops when the full body is received; {protocol['server_notes'][server]}"},
+            {"measure": f"{server} server: HTTP + JSON overhead, p50", "values": served(lambda v: f"{v[alone]['overhead_p50_ms']:.2f} ms"),
+             "conditions": "request p50 minus the ranking time the server reports in the same responses"},
+        ]
+        for clients in protocol["load_levels"]:
+            level, plural = str(clients), "s" if clients > 1 else ""
+            rows.append({"measure": f"{server} server, {clients} client{plural}: throughput · p95 · errors",
+                         "values": served(lambda v: f"{v[level]['throughput_rps']:,.0f} req/s · {v[level]['p95_ms']:.2f} ms · {v[level]['errors']}"),
+                         "conditions": f"{protocol['load_requests']} requests per arm; load generator: {protocol['load_generator']}"})
+            rows.append({"measure": f"{server} server, {clients} client{plural}: CPU per 1,000 requests",
+                         "values": [reason("server_cpu")] if "server_cpu" in perf["unavailable"] else served(lambda v: f"{v[level]['cpu_s_per_1k_requests']:.2f} CPU-s"),
+                         "conditions": "user + system CPU seconds of the server process, divided by the requests it answered"})
+        rows.append({"measure": f"{server} server: memory (RSS), idle to peak",
+                     "values": [reason("server_rss")] if "server_rss" in perf["unavailable"] else [f"{measured['rss_idle_mb']:.0f} to {measured['rss_peak_mb']:.0f} MB"],
+                     "conditions": "all processes of that server, serving all arms; idle = started, before the first search; peak sampled every 50 ms across the whole run; "
+                                   "a memory-mapped index is counted once per connection that maps it, although the pages are shared"})
     rows += [
-        {"measure": "Server memory (RSS), idle to peak",
-         "values": [reason("server_rss")] if "server_rss" in perf["unavailable"] else [f"{perf['server_rss_idle_mb']:.0f} to {perf['server_rss_peak_mb']:.0f} MB"],
-         "conditions": "one uvicorn process serving all arms; idle = started, before the first search; peak sampled every 50 ms across the whole run"},
         {"measure": "Tokens disclosed per result: L0 card · L1 summary · L2 passages · L3 full text",
          "values": [" · ".join(f"{tokens[level]:.0f}" if tokens[level] is not None else UNAVAILABLE for level in ("L0", "L1", "L2", "L3"))],
          "conditions": f"mean over {perf['disclosure']['results']} top-5 results of the query set ({perf['disclosure']['results_with_prose']} with prose for L2 and L3); estimated as characters / 4"},
@@ -244,17 +256,53 @@ def perf_markdown(perf: dict) -> str:
     env = perf["environment"]
     rows = [[r["measure"], *(r["values"] if len(r["values"]) > 1 else r["values"] * len(ids)), r["conditions"]] for r in perf_rows(perf)]
     return (f"**Query-side performance** — snapshot `{perf['snapshot_id']}`, run {perf['run_at']} on {env['cpu']} ({env['cores']} cores, {env['memory_gb']} GB), "
-            f"Python {env['python']}, SQLite {env['sqlite']}, FastAPI {env['fastapi']}, uvicorn {env['uvicorn']}. Localhost reference point, not a capacity promise.\n\n"
+            f"Python {env['python']}, SQLite {env['sqlite']} (Python) and {env['rust_sqlite']} (Rust), FastAPI {env['fastapi']}, uvicorn {env['uvicorn']}. Localhost reference point, not a capacity promise.\n\n"
             + _table(["Measure", *ids, "Conditions"], rows))
 
 
+# --- what the agent does with each index ------------------------------------------------------
+
+
+def agent_markdown(agent: dict) -> str:
+    protocol = agent["protocol"]
+    inside, outside = agent["summary"]["in_corpus"], agent["summary"]["out_of_corpus"]
+    rate = lambda value: "n/a" if value is None else f"{100 * value:.0f}%"
+
+    def line(label: str) -> list[str]:
+        arm, off, delta = inside["arms"][label], outside["arms"][label], inside["delta_answer_score"].get(label)
+        return [f"`{label}`", f"{100 * arm['answer_score']:.1f}", " / ".join(str(arm["answers"][grade]) for grade in ("yes", "partly", "no")),
+                "—" if delta is None else f"{_points(delta)}, {delta['better']} better / {delta['worse']} worse", rate(arm["supported_rate"]), rate(arm["cites_relevant_rate"]),
+                f"{arm['relevant_cited']:.2f}", rate(arm["search_adds_words_rate"]),
+                f"{off['answers']['yes']} of {outside['queries']}", f"{arm['tool_calls']:.2f} ({arm['searches']:.2f} search, {arm['discloses']:.2f} disclose)",
+                f"{arm['input_tokens']:,.0f} / {arm['output_tokens']:,.0f}", f"{arm['tokens_disclosed']:,.0f}", f"${arm['cost_usd']:.3f}", f"{arm['latency_p50_s']:.1f} s"]
+
+    table = _table(["Index", f"Answer score, {inside['queries']} in-corpus queries", "yes / partly / no", "Δ vs control, 95% interval", f"Supported by the evidence (n = {inside['queries_with_claims_in_every_arm']})",
+                    f"Cites a judged-relevant article (n = {inside['queries_with_judged_citations']})", "Relevant articles cited per answer", "First search adds words that are not in the request", "Out of corpus: says so", "Tool calls per answer", "Tokens in / out", "Tokens the index disclosed", "Cost per answer", "Latency p50"],
+                   [line(label) for label in protocol["arms"]])
+    moved = agentbench.changed(agent)
+    stable = [row for row in moved if row["control_stable"]]
+    changes = _table(["id", "kind", "query", "grade (" + " / ".join(protocol["arms"]) + ")", "control agreed with itself"],
+                     [[row["id"], row["kind"], row["query"] if len(row["query"]) <= 70 else row["query"][:67] + "…", " / ".join(row["grades"][label] for label in protocol["arms"]), "yes" if row["control_stable"] else "no"] for row in moved])
+    failed = sum(arm["failed_runs"] for arm in inside["arms"].values()) + sum(arm["failed_runs"] for arm in outside["arms"].values())
+    return (
+        f"**Agent answers** — snapshot `{agent['snapshot_id']}`, run {agent['run_at']}" + (f", PARTIAL ({len(agent['partial'])} queries)" if agent["partial"] else "") + ". "
+        f"An agent (`{protocol['agent_model']}`, effort {protocol['effort']}, prompt `{protocol['agent_prompt']}`) answers each benchmark query through the MCP server locked to one index: "
+        f"at most {protocol['tool_budget']} `search` or `disclose` calls, {protocol['answer_words']} words, the same access to article text for every index. "
+        f"`{protocol['judge_model']}` grades each answer against the query's intent and against what the agent retrieved, without knowing the index (prompt `{protocol['judge_prompt']}`). "
+        f"Answer score: yes = 1, partly = 0.5, no = 0, mean x 100. One run per cell; `{protocol['noise_arm']}` is the control run a second time, "
+        f"so its difference with the control is what run-to-run noise alone produces. {failed} failed runs; {agent['evidence_truncated']} answers graded on truncated evidence.\n\n{table}\n\n"
+        f"Queries where an index got a different grade than the control: {len(moved)} of {inside['queries']}, {len(stable)} of them where the control agreed with itself.\n\n" + (changes if moved else "")
+    )
+
+
 def results_block(paths: Paths) -> str:
-    quality, perf, reindex = read_json(paths.quality), read_json(paths.perf), read_json(paths.reindex)
+    quality, perf, reindex, agent = read_json(paths.quality), read_json(paths.perf), read_json(paths.reindex), read_json(paths.agent)
     parts = [
         decision_markdown(evaluation.decide(quality, perf, reindex)),
         pipeline_markdown(reindex) if reindex else "_No reindex recorded: `uv run newsearch reindex`._",
         quality_markdown(quality) if quality else "_No relevance run recorded: `uv run newsearch eval`._",
         perf_markdown(perf) if perf else "_No performance run recorded: `uv run newsearch bench`._",
+        agent_markdown(agent) if agent else "_No agent run recorded: `uv run newsearch agent-bench`._",
     ]
     return f"{START}\n<!-- generated by `uv run newsearch report`; do not edit by hand -->\n\n" + "\n\n".join(parts) + f"\n\n{END}"
 
