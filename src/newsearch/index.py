@@ -64,7 +64,9 @@ def remove_stale(paths: Paths, keep: set[str]) -> None:
             file.unlink()
 
 
-def open_index(paths: Paths, index_id: str) -> Index:
+def open_index(paths: Paths, index_id: str, tokenizer: str = TOKENIZER) -> Index:
+    """`tokenizer` is what the caller expects the file to be built with: only an experiment
+    (`tuning.py`) passes anything but the served one."""
     path = index_path(paths, index_id)
     conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     # The whole file is mapped into memory. A connection's own page cache (2 MB by default) is
@@ -77,7 +79,7 @@ def open_index(paths: Paths, index_id: str) -> Index:
         warnings.warn(f"this SQLite build cannot map {path.name} ({size} bytes) into memory; searches fall back to read()", RuntimeWarning, stacklevel=2)
     meta = dict(conn.execute("SELECT key, value FROM meta"))
     assert meta["index_id"] == index_id, "index file does not match its name"
-    assert meta["tokenizer"] == TOKENIZER, "index built with a different tokenizer; rebuild it"
+    assert meta["tokenizer"] == tokenizer, "index built with a different tokenizer; rebuild it"
     return Index(conn, meta["snapshot_id"], index_id, int(meta["article_count"]), tuple(meta["columns"].split(",")))
 
 

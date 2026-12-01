@@ -1,0 +1,243 @@
+{"query_id": "a01", "article_id": "303a1be0911da0c4", "label": "not_relevant", "judge": "agent", "note": "Odour monitoring tech"}
+{"query_id": "a01", "article_id": "4d4cda97b22f9625", "label": "not_relevant", "judge": "agent", "note": "Airline bankruptcy"}
+{"query_id": "a01", "article_id": "6e4d9724deb7083d", "label": "not_relevant", "judge": "agent", "note": "US-China AI politics"}
+{"query_id": "a01", "article_id": "7faa2660158c49ce", "label": "not_relevant", "judge": "agent", "note": "UK Rosebank oilfield politics"}
+{"query_id": "a01", "article_id": "96f19cb282a512de", "label": "not_relevant", "judge": "agent", "note": "German courts AI lawsuits"}
+{"query_id": "a01", "article_id": "d4203e4b48076f57", "label": "not_relevant", "judge": "agent", "note": "UK by-elections"}
+{"query_id": "a01", "article_id": "e6af0b3a2e40c497", "label": "not_relevant", "judge": "agent", "note": "Nvidia governance"}
+{"query_id": "a01", "article_id": "f2475865a43d1fb3", "label": "not_relevant", "judge": "agent", "note": "US permitting bill"}
+{"query_id": "a02", "article_id": "210c71fefa4073b5", "label": "not_relevant", "judge": "agent", "note": "Obituary of the Nigerian actor Pete Edochie."}
+{"query_id": "a02", "article_id": "52a9ba1c39a9dd87", "label": "not_relevant", "judge": "agent", "note": "About an AI-generated John Motson voice in a video game."}
+{"query_id": "a02", "article_id": "6d26c82acb7988d2", "label": "not_relevant", "judge": "agent", "note": "About a Sri Lankan asylum seeker the UK sent to Eswatini."}
+{"query_id": "a02", "article_id": "9e2025e9a2c58d55", "label": "not_relevant", "judge": "agent", "note": "About a newborn baby who survived Ebola."}
+{"query_id": "a02", "article_id": "b2b5c2ca37a05d4d", "label": "not_relevant", "judge": "agent", "note": "About places to visit in the GTA VI video game."}
+{"query_id": "a03", "article_id": "072040c989bfecb3", "label": "not_relevant", "judge": "agent", "note": "Kenya politics"}
+{"query_id": "a03", "article_id": "a6f37c5e91a3202e", "label": "not_relevant", "judge": "agent", "note": "Nvidia trading rumor"}
+{"query_id": "a03", "article_id": "b1ab2f9bb838f0ee", "label": "not_relevant", "judge": "agent", "note": "Ukraine media restrictions"}
+{"query_id": "a03", "article_id": "d18c2700770b96ec", "label": "not_relevant", "judge": "agent", "note": "Anthropic IPO"}
+{"query_id": "a03", "article_id": "e61623718150f3be", "label": "not_relevant", "judge": "agent", "note": "Nvidia/Asian stocks"}
+{"query_id": "a03", "article_id": "e6a7da621d570a67", "label": "not_relevant", "judge": "agent", "note": "Nvidia CEO"}
+{"query_id": "a04", "article_id": "1908686a75796fb0", "label": "not_relevant", "judge": "agent", "note": "About Nvidia's stock rally fading; unrelated to pensions."}
+{"query_id": "a04", "article_id": "5dea7b00a7fcc78c", "label": "not_relevant", "judge": "agent", "note": "About a cancelled government hiring process in India; unrelated to pensions."}
+{"query_id": "a04", "article_id": "fcc7c76d0a213ffb", "label": "not_relevant", "judge": "agent", "note": "About a cyberattack on the DWP, not young people planning for life without a state pension."}
+{"query_id": "a05", "article_id": "11b1dc5da5508853", "label": "not_relevant", "judge": "agent", "note": "Congressional probes of Trump allies"}
+{"query_id": "a05", "article_id": "13f674deb92181ad", "label": "not_relevant", "judge": "agent", "note": "German firms in Ukraine"}
+{"query_id": "a05", "article_id": "1f0eb26939b83aab", "label": "not_relevant", "judge": "agent", "note": "FinCEN cyber incident; financial sector but not the bank closure"}
+{"query_id": "a05", "article_id": "7ad1634159ffa9f9", "label": "not_relevant", "judge": "agent", "note": "Crypto token drop"}
+{"query_id": "a05", "article_id": "8b2a1afc48b5844b", "label": "not_relevant", "judge": "agent", "note": "Tariffs"}
+{"query_id": "a05", "article_id": "b2d5b9b970d7b586", "label": "not_relevant", "judge": "agent", "note": "SpaceX/Iran"}
+{"query_id": "a05", "article_id": "c86c1918c4da4cc1", "label": "not_relevant", "judge": "agent", "note": "Falklands"}
+{"query_id": "a05", "article_id": "deb84ffc187010ec", "label": "not_relevant", "judge": "agent", "note": "Airline bankruptcy, not a bank"}
+{"query_id": "a05", "article_id": "ecdd4924ebadebbf", "label": "not_relevant", "judge": "agent", "note": "Tesla Cybertruck"}
+{"query_id": "a05", "article_id": "f67b9ffdc8fde70c", "label": "not_relevant", "judge": "agent", "note": "Melania Trump children reunification"}
+{"query_id": "a06", "article_id": "455d79badba8838e", "label": "not_relevant", "judge": "agent", "note": "US FCC/Disney licensing"}
+{"query_id": "a06", "article_id": "4ad1cf93d1945700", "label": "not_relevant", "judge": "agent", "note": "NFL owner obituary"}
+{"query_id": "a06", "article_id": "54df38f2e42bf223", "label": "not_relevant", "judge": "agent", "note": "Food trend"}
+{"query_id": "a06", "article_id": "789ad182ca9dea07", "label": "not_relevant", "judge": "agent", "note": "US politics"}
+{"query_id": "a06", "article_id": "8795e9d3c3e28090", "label": "not_relevant", "judge": "agent", "note": "Huawei AI chips"}
+{"query_id": "a06", "article_id": "aa40604eb349e04d", "label": "not_relevant", "judge": "agent", "note": "Solo dining trend, not China or female gaze"}
+{"query_id": "a06", "article_id": "da9c922ba02a1320", "label": "not_relevant", "judge": "agent", "note": "Video game review"}
+{"query_id": "a06", "article_id": "ffcb617306f512b8", "label": "not_relevant", "judge": "agent", "note": "UK Christmas market"}
+{"query_id": "a07", "article_id": "1a4c4f3b08cb65ee", "label": "not_relevant", "judge": "agent", "note": "Smartwatches"}
+{"query_id": "a07", "article_id": "239dc0d549d701d3", "label": "not_relevant", "judge": "agent", "note": "Close call: it covers NHS shift scheduling and burnout, but not the health effects of night work or sleep strategies"}
+{"query_id": "a07", "article_id": "2e82e64cd7bbce13", "label": "not_relevant", "judge": "agent", "note": "AI in US retail"}
+{"query_id": "a07", "article_id": "33bf00b6f933540f", "label": "not_relevant", "judge": "agent", "note": "Pharmacy closures"}
+{"query_id": "a07", "article_id": "5a31ee5fb2a99b9c", "label": "not_relevant", "judge": "agent", "note": "Retirement saving"}
+{"query_id": "a07", "article_id": "6184ce6c4193d014", "label": "not_relevant", "judge": "agent", "note": "Cancer exercise"}
+{"query_id": "a07", "article_id": "ab0c15ab8f08aa7c", "label": "not_relevant", "judge": "agent", "note": "Contraception"}
+{"query_id": "a07", "article_id": "f114462612f5e87a", "label": "not_relevant", "judge": "agent", "note": "Christmas costs"}
+{"query_id": "a08", "article_id": "072040c989bfecb3", "label": "not_relevant", "judge": "agent", "note": "Kenyan politics"}
+{"query_id": "a08", "article_id": "30f362f3b8203431", "label": "not_relevant", "judge": "agent", "note": "Airbus loan dispute"}
+{"query_id": "a08", "article_id": "93741d05d81014d6", "label": "not_relevant", "judge": "agent", "note": "Huawei trial"}
+{"query_id": "a08", "article_id": "c0a29fa8c0abcfe6", "label": "not_relevant", "judge": "agent", "note": "UK government social media spending"}
+{"query_id": "a08", "article_id": "d27c313a3612fa92", "label": "not_relevant", "judge": "agent", "note": "US tech stocks; 'Congress' is US Congress"}
+{"query_id": "a08", "article_id": "d4ab2da257ed61c8", "label": "not_relevant", "judge": "agent", "note": "Google Belgian data centre"}
+{"query_id": "a09", "article_id": "50648477f294148c", "label": "not_relevant", "judge": "agent", "note": "France debt"}
+{"query_id": "a09", "article_id": "a12d127e8f0cc206", "label": "not_relevant", "judge": "agent", "note": "UK mortgage payments"}
+{"query_id": "a09", "article_id": "d77348f11814633d", "label": "not_relevant", "judge": "agent", "note": "Jensen Huang plaque"}
+{"query_id": "a09", "article_id": "df98f028c092ecb6", "label": "not_relevant", "judge": "agent", "note": "UK car finance compensation"}
+{"query_id": "a10", "article_id": "38e98e84f3626b0f", "label": "not_relevant", "judge": "agent", "note": "Influencer marketing"}
+{"query_id": "a10", "article_id": "526be67366523033", "label": "not_relevant", "judge": "agent", "note": "Scottish hospital scandal"}
+{"query_id": "a10", "article_id": "6d93bfcf9a924544", "label": "not_relevant", "judge": "agent", "note": "Trade deal"}
+{"query_id": "a10", "article_id": "ab0c15ab8f08aa7c", "label": "not_relevant", "judge": "agent", "note": "Contraceptive pill trends, not menopause HRT shortages"}
+{"query_id": "a10", "article_id": "ae9847a66c9f00c2", "label": "not_relevant", "judge": "agent", "note": "Germany news blog"}
+{"query_id": "a10", "article_id": "dec2ba74c83f5ed8", "label": "not_relevant", "judge": "agent", "note": "SNAP cuts"}
+{"query_id": "a10", "article_id": "e61623718150f3be", "label": "not_relevant", "judge": "agent", "note": "Nvidia/Asia stocks"}
+{"query_id": "a12", "article_id": "9862120873fd4b80", "label": "not_relevant", "judge": "agent", "note": "Russia-Ukraine strikes"}
+{"query_id": "a12", "article_id": "e6430c4f0b912788", "label": "not_relevant", "judge": "agent", "note": "Elephant attack in Cameroon"}
+{"query_id": "a13", "article_id": "1a4c4f3b08cb65ee", "label": "not_relevant", "judge": "agent", "note": "Smartwatches in healthcare"}
+{"query_id": "a13", "article_id": "544c4ad368254b71", "label": "not_relevant", "judge": "agent", "note": "Huw Edwards documentary"}
+{"query_id": "a13", "article_id": "651069f4348630d4", "label": "not_relevant", "judge": "agent", "note": "UK migration figures"}
+{"query_id": "a13", "article_id": "8e5e9af2cbc0d730", "label": "not_relevant", "judge": "agent", "note": "Azerbaijan opposition leader"}
+{"query_id": "a13", "article_id": "96f19cb282a512de", "label": "not_relevant", "judge": "agent", "note": "AI lawsuits in Germany, not SLAPPs"}
+{"query_id": "a13", "article_id": "9cefa7338ff2db8d", "label": "not_relevant", "judge": "agent", "note": "Church abuse compensation"}
+{"query_id": "a13", "article_id": "a768835e3bf88a8d", "label": "not_relevant", "judge": "agent", "note": "US rightwing group"}
+{"query_id": "a13", "article_id": "afbfe855f62cfc99", "label": "not_relevant", "judge": "agent", "note": "NYC criminal justice"}
+{"query_id": "a13", "article_id": "babec6722bf50f57", "label": "not_relevant", "judge": "agent", "note": "SpaceX retraction demand; not about the anti-SLAPP law"}
+{"query_id": "a13", "article_id": "d8267e1a1357da60", "label": "not_relevant", "judge": "agent", "note": "UK-EU participation fee"}
+{"query_id": "a14", "article_id": "072040c989bfecb3", "label": "not_relevant", "judge": "agent", "note": "About Kenyan politics."}
+{"query_id": "a14", "article_id": "239dc0d549d701d3", "label": "not_relevant", "judge": "agent", "note": "AI for healthcare staff scheduling; no Cuban."}
+{"query_id": "a14", "article_id": "2e82e64cd7bbce13", "label": "not_relevant", "judge": "agent", "note": "About AI in retail."}
+{"query_id": "a14", "article_id": "4ee6e4758a557021", "label": "not_relevant", "judge": "agent", "note": "A personal essay about a typewriter."}
+{"query_id": "a14", "article_id": "94cdbd22cc216418", "label": "not_relevant", "judge": "agent", "note": "About bipartisan AI regulation in Congress; no Cuban."}
+{"query_id": "a14", "article_id": "96b18355215fdc7d", "label": "not_relevant", "judge": "agent", "note": "About AI companies and NYC office space."}
+{"query_id": "a14", "article_id": "afaebfa6e6e00d60", "label": "not_relevant", "judge": "agent", "note": "About UK air conditioning."}
+{"query_id": "a14", "article_id": "bd0ed2699aaa4269", "label": "not_relevant", "judge": "agent", "note": "About AI and encryption."}
+{"query_id": "a14", "article_id": "be80df8629a85a27", "label": "not_relevant", "judge": "agent", "note": "About Nvidia and Republicans."}
+{"query_id": "a14", "article_id": "d2d1bd018ba86ddd", "label": "not_relevant", "judge": "agent", "note": "About crisis mode and democracy."}
+{"query_id": "a14", "article_id": "f4a3363dc328d6a0", "label": "not_relevant", "judge": "agent", "note": "About Russia's AI ambitions."}
+{"query_id": "a15", "article_id": "0ff725cb7ee00c2d", "label": "not_relevant", "judge": "agent", "note": "Nvidia investigation"}
+{"query_id": "a15", "article_id": "15eb69b0e203adae", "label": "not_relevant", "judge": "agent", "note": "Costa Rica/Albanese"}
+{"query_id": "a15", "article_id": "1eb8d221fffcf519", "label": "not_relevant", "judge": "agent", "note": "Afghanistan blast"}
+{"query_id": "a15", "article_id": "48ac4f18f5cf5602", "label": "not_relevant", "judge": "agent", "note": "Falklands files"}
+{"query_id": "a15", "article_id": "74925bbffbad47b0", "label": "not_relevant", "judge": "agent", "note": "Food banks"}
+{"query_id": "a15", "article_id": "74b233a91706b47b", "label": "not_relevant", "judge": "agent", "note": "Finnish airspace"}
+{"query_id": "a15", "article_id": "86b839e6246c0190", "label": "not_relevant", "judge": "agent", "note": "Nvidia scandal"}
+{"query_id": "a15", "article_id": "c0da4664392e0f5d", "label": "not_relevant", "judge": "agent", "note": "Duterte trial"}
+{"query_id": "a15", "article_id": "e9b7cd7e436da581", "label": "not_relevant", "judge": "agent", "note": "Disgust research"}
+{"query_id": "a16", "article_id": "1908686a75796fb0", "label": "not_relevant", "judge": "agent", "note": "Nvidia stock and AI investment; nothing on healthcare scheduling."}
+{"query_id": "a16", "article_id": "33bf00b6f933540f", "label": "not_relevant", "judge": "agent", "note": "Pharmacy closures in England; no AI rostering."}
+{"query_id": "a16", "article_id": "7fe5a12658c19c7c", "label": "not_relevant", "judge": "agent", "note": "AI wealth concentration."}
+{"query_id": "a16", "article_id": "f4a3363dc328d6a0", "label": "not_relevant", "judge": "agent", "note": "Russia's AI ambitions."}
+{"query_id": "h01", "article_id": "1c5b88d83c350cb9", "label": "not_relevant", "judge": "agent", "note": "Russia-Ukraine strike"}
+{"query_id": "h01", "article_id": "3c7a6577a7d2967f", "label": "not_relevant", "judge": "agent", "note": "Pro-Iranian plot in Germany, not Kuwait"}
+{"query_id": "h01", "article_id": "5a850f2b874f83e6", "label": "not_relevant", "judge": "agent", "note": "Drone light show"}
+{"query_id": "h01", "article_id": "74d2fe0e13fcf191", "label": "not_relevant", "judge": "agent", "note": "Drone industry partnerships"}
+{"query_id": "h01", "article_id": "805a5265d7d9567b", "label": "not_relevant", "judge": "agent", "note": "Myanmar air strikes"}
+{"query_id": "h01", "article_id": "9d0ad16dc2e41c3a", "label": "not_relevant", "judge": "agent", "note": "Delivery drone noise"}
+{"query_id": "h02", "article_id": "aa27e239802137ef", "label": "not_relevant", "judge": "agent", "note": "Albania protests; unrelated."}
+{"query_id": "h02", "article_id": "baa5159e683060d8", "label": "not_relevant", "judge": "agent", "note": "Opinion piece that mentions Starlink in the context of Ukraine and Musk's power; nothing about Iran using it against US troops or SpaceX denying that."}
+{"query_id": "h03", "article_id": "16129c6452e2229c", "label": "not_relevant", "judge": "agent", "note": "A history exhibition on colonialism and Nazism."}
+{"query_id": "h03", "article_id": "25ffc24242610ec3", "label": "not_relevant", "judge": "agent", "note": "About German pension policy."}
+{"query_id": "h03", "article_id": "57ff9d6858977381", "label": "not_relevant", "judge": "agent", "note": "About Poundland's collapse in the UK."}
+{"query_id": "k01", "article_id": "612cdc5d8c04d46a", "label": "not_relevant", "judge": "agent", "note": "Council fraud case; unrelated."}
+{"query_id": "k01", "article_id": "b44b02e6131aa138", "label": "not_relevant", "judge": "agent", "note": "Satellite defence contract; unrelated."}
+{"query_id": "k01", "article_id": "ed6be3b7079f886a", "label": "not_relevant", "judge": "agent", "note": "Falklands Sea Lion drilling dispute, not Rosebank."}
+{"query_id": "k02", "article_id": "33bf00b6f933540f", "label": "not_relevant", "judge": "agent", "note": "About pharmacy closures in England."}
+{"query_id": "k02", "article_id": "3b4f8cad49dc8ea1", "label": "not_relevant", "judge": "agent", "note": "About the COP31 climate talks."}
+{"query_id": "k04", "article_id": "0be5abc595763330", "label": "not_relevant", "judge": "agent", "note": "About video game developers; Manchester mentioned only as a setting."}
+{"query_id": "k06", "article_id": "001535c747dc9030", "label": "not_relevant", "judge": "agent", "note": "General European preparedness; not DWP."}
+{"query_id": "k06", "article_id": "002158da7f559b34", "label": "not_relevant", "judge": "agent", "note": "FIFA cyberattack, different incident."}
+{"query_id": "k06", "article_id": "3c7a6577a7d2967f", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "k06", "article_id": "55e2b2322373a593", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "l01", "article_id": "1920eabf47140cca", "label": "not_relevant", "judge": "agent", "note": "Explainer on fossil fuels."}
+{"query_id": "l01", "article_id": "42bd33436ce02c28", "label": "not_relevant", "judge": "agent", "note": "Poundland staff, not a utility."}
+{"query_id": "l01", "article_id": "50760e70c321e422", "label": "not_relevant", "judge": "agent", "note": "Poundland administration, not a utility."}
+{"query_id": "l01", "article_id": "59894947bbbb369f", "label": "not_relevant", "judge": "agent", "note": "Welfare reform analysis."}
+{"query_id": "l01", "article_id": "7d35d2fcb3518fc0", "label": "not_relevant", "judge": "agent", "note": "Compass delisting; not Thames Water."}
+{"query_id": "l01", "article_id": "a0fb4b4000454816", "label": "not_relevant", "judge": "agent", "note": "Israeli politics."}
+{"query_id": "l01", "article_id": "aa27e239802137ef", "label": "not_relevant", "judge": "agent", "note": "Albania protests."}
+{"query_id": "l01", "article_id": "caef90e446db99fd", "label": "not_relevant", "judge": "agent", "note": "Graduates emigrating."}
+{"query_id": "l02", "article_id": "4f080bc8669ee396", "label": "not_relevant", "judge": "agent", "note": "East German coffee history."}
+{"query_id": "l02", "article_id": "a4dc5259a9cdd297", "label": "not_relevant", "judge": "agent", "note": "Germany's report on religious freedom."}
+{"query_id": "l02", "article_id": "b6459954c1cdec66", "label": "not_relevant", "judge": "agent", "note": "Ukrainian attacks on Russian ships; war news, not media rules."}
+{"query_id": "l02", "article_id": "bd2989bb59a13283", "label": "not_relevant", "judge": "agent", "note": "UK e-scooter rules."}
+{"query_id": "l02", "article_id": "e52398fe57f2a9f5", "label": "not_relevant", "judge": "agent", "note": "About fake copyright strikes against journalists in general, not Ukraine's wartime rules."}
+{"query_id": "l03", "article_id": "622ab8b1bc5d0bc5", "label": "not_relevant", "judge": "agent", "note": "Russian satellite internet in Ukraine war."}
+{"query_id": "l03", "article_id": "a6201a0063e79d01", "label": "not_relevant", "judge": "agent", "note": "Nuclear blast effects on satellites."}
+{"query_id": "l03", "article_id": "d52746cd46ef47e3", "label": "not_relevant", "judge": "agent", "note": "UK politics."}
+{"query_id": "l03", "article_id": "e6a7da621d570a67", "label": "not_relevant", "judge": "agent", "note": "Nvidia CEO resignation."}
+{"query_id": "l03", "article_id": "fb1df87992db7f28", "label": "not_relevant", "judge": "agent", "note": "SpaceX share price and Musk's share donations."}
+{"query_id": "l04", "article_id": "09430622de10d3b4", "label": "not_relevant", "judge": "agent", "note": "UK migration"}
+{"query_id": "l04", "article_id": "0c6353675b4dbbaf", "label": "not_relevant", "judge": "agent", "note": "European energy prices"}
+{"query_id": "l04", "article_id": "27cd622204d39096", "label": "not_relevant", "judge": "agent", "note": "EU enlargement vetoes"}
+{"query_id": "l04", "article_id": "5d508163cf4d3d68", "label": "not_relevant", "judge": "agent", "note": "Saudi GDP contraction"}
+{"query_id": "l04", "article_id": "a5f78865eb9c6790", "label": "not_relevant", "judge": "agent", "note": "US tariffs"}
+{"query_id": "l04", "article_id": "ae9d7b2be9f1bc73", "label": "not_relevant", "judge": "agent", "note": "Birmingham rent"}
+{"query_id": "l04", "article_id": "baa1056c7f8b2656", "label": "not_relevant", "judge": "agent", "note": "US stock correction"}
+{"query_id": "l04", "article_id": "c0a29fa8c0abcfe6", "label": "not_relevant", "judge": "agent", "note": "UK govt social media spend"}
+{"query_id": "l05", "article_id": "0352b0cbf8cc18c3", "label": "not_relevant", "judge": "agent", "note": "EU budget talks; no Magyar-Zelenskyy meeting."}
+{"query_id": "l05", "article_id": "114d15396196af5e", "label": "not_relevant", "judge": "agent", "note": "UK-EU reset economics, not Hungary-Ukraine."}
+{"query_id": "l05", "article_id": "44152ec84e5f1404", "label": "not_relevant", "judge": "agent", "note": "EU-UK car scheme."}
+{"query_id": "l05", "article_id": "74d2fe0e13fcf191", "label": "not_relevant", "judge": "agent", "note": "Germany-Ukraine drone cooperation, not Hungary."}
+{"query_id": "l05", "article_id": "b2d5b9b970d7b586", "label": "not_relevant", "judge": "agent", "note": "Iran/Starlink, unrelated."}
+{"query_id": "l05", "article_id": "d0a72d694aee94d4", "label": "not_relevant", "judge": "agent", "note": "Israeli politics."}
+{"query_id": "l06", "article_id": "18918156d1ef1306", "label": "not_relevant", "judge": "agent", "note": "About paying for life admin services."}
+{"query_id": "l06", "article_id": "6496743a07ccf82e", "label": "not_relevant", "judge": "agent", "note": "About influencer marketing."}
+{"query_id": "l06", "article_id": "6d1b107871dbc8b3", "label": "not_relevant", "judge": "agent", "note": "Weather story, not about sales."}
+{"query_id": "l06", "article_id": "a6ddd1de81383d75", "label": "not_relevant", "judge": "agent", "note": "Story about storm power outages."}
+{"query_id": "l06", "article_id": "ac443095661b77d9", "label": "not_relevant", "judge": "agent", "note": "About how reliable durable goods are, not holiday sales."}
+{"query_id": "p01", "article_id": "dbacc66829c5076b", "label": "not_relevant", "judge": "agent", "note": "About climate loss and damage funding, not the earthquake."}
+{"query_id": "p02", "article_id": "7583f52321a2849b", "label": "not_relevant", "judge": "agent", "note": "Cairo road crash."}
+{"query_id": "p02", "article_id": "ecdfe4a283180e5d", "label": "not_relevant", "judge": "agent", "note": "UK migration figures."}
+{"query_id": "p04", "article_id": "21a6f8d0051db304", "label": "not_relevant", "judge": "agent", "note": "Fender guitar trademark dispute"}
+{"query_id": "p04", "article_id": "30f362f3b8203431", "label": "not_relevant", "judge": "agent", "note": "Airbus loan trade dispute"}
+{"query_id": "p04", "article_id": "d86c256fa093ebc1", "label": "not_relevant", "judge": "agent", "note": "Climate science"}
+{"query_id": "p04", "article_id": "deab0b2cafb9f1c4", "label": "not_relevant", "judge": "agent", "note": "Airline suspension"}
+{"query_id": "p04", "article_id": "ee9170cab937b166", "label": "not_relevant", "judge": "agent", "note": "UK PM influencer row"}
+{"query_id": "p05", "article_id": "072040c989bfecb3", "label": "not_relevant", "judge": "agent", "note": "Kenya politics"}
+{"query_id": "p05", "article_id": "0fc261c50eafed3c", "label": "not_relevant", "judge": "agent", "note": "Minneapolis attack"}
+{"query_id": "p05", "article_id": "25ffc24242610ec3", "label": "not_relevant", "judge": "agent", "note": "German pensions"}
+{"query_id": "p05", "article_id": "291e539f1390dc95", "label": "not_relevant", "judge": "agent", "note": "EU enlargement; Albania mentioned only in passing"}
+{"query_id": "p05", "article_id": "5d508163cf4d3d68", "label": "not_relevant", "judge": "agent", "note": "Saudi economy"}
+{"query_id": "p05", "article_id": "b01d274b685a0a88", "label": "not_relevant", "judge": "agent", "note": "BBC antisemitism probe"}
+{"query_id": "p05", "article_id": "caa8d2ba0f954381", "label": "not_relevant", "judge": "agent", "note": "Spain election"}
+{"query_id": "p05", "article_id": "cc6f1b92e33952b8", "label": "not_relevant", "judge": "agent", "note": "Spain far right"}
+{"query_id": "p05", "article_id": "deb84ffc187010ec", "label": "not_relevant", "judge": "agent", "note": "Airline bankruptcy"}
+{"query_id": "p06", "article_id": "629cb57439f662dc", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "p06", "article_id": "84aba926a54f3d83", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "p06", "article_id": "956caf1d9a8d36e9", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "p06", "article_id": "9a7842517a73449f", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "p06", "article_id": "a3588fbbc6962ad8", "label": "not_relevant", "judge": "agent", "note": "F1 race, not Marquez"}
+{"query_id": "p06", "article_id": "b2771b84f0a3ba8f", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "p06", "article_id": "bd2989bb59a13283", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "p06", "article_id": "c4fbb2e39578f283", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "p06", "article_id": "f3562558f86ab8d4", "label": "not_relevant", "judge": "agent", "note": ""}
+{"query_id": "p07", "article_id": "13380afeb5e3c853", "label": "not_relevant", "judge": "agent", "note": "Spain election."}
+{"query_id": "p07", "article_id": "564a179f35018900", "label": "not_relevant", "judge": "agent", "note": "Genetic genealogy cold cases."}
+{"query_id": "p07", "article_id": "7bcb43d2c51ea9d4", "label": "not_relevant", "judge": "agent", "note": "Taiwan local election results."}
+{"query_id": "p07", "article_id": "8795e9d3c3e28090", "label": "not_relevant", "judge": "agent", "note": "Huawei and China's AI push; tech restrictions, not new tariff announcement."}
+{"query_id": "p07", "article_id": "983ff7ae64ee207c", "label": "not_relevant", "judge": "agent", "note": "Serbian media arrest."}
+{"query_id": "p08", "article_id": "002158da7f559b34", "label": "not_relevant", "judge": "agent", "note": "FIFA cyberattack"}
+{"query_id": "p08", "article_id": "0dbca64456401660", "label": "not_relevant", "judge": "agent", "note": "General electrification, no Cybertruck"}
+{"query_id": "p08", "article_id": "12ead7c29904d533", "label": "not_relevant", "judge": "agent", "note": "OpenAI vs Apple lawsuit"}
+{"query_id": "p08", "article_id": "1c5b88d83c350cb9", "label": "not_relevant", "judge": "agent", "note": "Ukraine war"}
+{"query_id": "p08", "article_id": "9355a71827b32551", "label": "not_relevant", "judge": "agent", "note": "Nvidia CEO"}
+{"query_id": "p08", "article_id": "e6a7da621d570a67", "label": "not_relevant", "judge": "agent", "note": "Nvidia CEO"}
+{"query_id": "p09", "article_id": "01ce204fae6c672f", "label": "not_relevant", "judge": "agent", "note": "Turtle smuggling"}
+{"query_id": "p09", "article_id": "06941e1d9f942e4b", "label": "relevant", "judge": "agent", "note": "Net migration falls to tens of thousands, with political analysis"}
+{"query_id": "p09", "article_id": "16811b85117e66ce", "label": "not_relevant", "judge": "agent", "note": "Australian election"}
+{"query_id": "p09", "article_id": "2a5260d421270e27", "label": "not_relevant", "judge": "agent", "note": "iPhone review"}
+{"query_id": "p09", "article_id": "322a86aa18fe9398", "label": "not_relevant", "judge": "agent", "note": "Netanyahu trial"}
+{"query_id": "p09", "article_id": "3dc7aee55f092f0a", "label": "not_relevant", "judge": "agent", "note": "Anthropic stock"}
+{"query_id": "p09", "article_id": "4ca1ab8cf6e45471", "label": "not_relevant", "judge": "agent", "note": "Ice hockey"}
+{"query_id": "p09", "article_id": "54df38f2e42bf223", "label": "not_relevant", "judge": "agent", "note": "Food trend"}
+{"query_id": "p09", "article_id": "6a0e814497aa44e5", "label": "not_relevant", "judge": "agent", "note": "Migrants reaching Greece, not UK net migration"}
+{"query_id": "p09", "article_id": "7347d444ec5d4cc1", "label": "not_relevant", "judge": "agent", "note": "European car makers"}
+{"query_id": "p09", "article_id": "79af71bc59b20ad7", "label": "not_relevant", "judge": "agent", "note": "Car review"}
+{"query_id": "p09", "article_id": "b2771b84f0a3ba8f", "label": "not_relevant", "judge": "agent", "note": "Burnham's No 10 North office"}
+{"query_id": "p09", "article_id": "cc4c1c18d6169eba", "label": "not_relevant", "judge": "agent", "note": "Shrinking population and NEETs; does not cover net migration figures"}
+{"query_id": "p09", "article_id": "d822fc03aa190f33", "label": "not_relevant", "judge": "agent", "note": "Iran plot"}
+{"query_id": "p09", "article_id": "deb84ffc187010ec", "label": "not_relevant", "judge": "agent", "note": "Airline bankruptcy"}
+{"query_id": "p09", "article_id": "e0c9e8cf3d8f9397", "label": "not_relevant", "judge": "agent", "note": "Earthquake"}
+{"query_id": "p10", "article_id": "5597adb6deec8d93", "label": "not_relevant", "judge": "agent", "note": "Hungary-Ukraine relations."}
+{"query_id": "p10", "article_id": "e231e30d7fdd29d1", "label": "relevant", "judge": "agent", "note": "Directly about Pakistan sending troops to defend Saudi Arabia against the Houthis."}
+{"query_id": "p11", "article_id": "047bb9228064600e", "label": "not_relevant", "judge": "agent", "note": "Marijuana bunker"}
+{"query_id": "p11", "article_id": "07d9155781b83857", "label": "not_relevant", "judge": "agent", "note": "Nvidia CEO affair"}
+{"query_id": "p11", "article_id": "227abf2cebee7a8f", "label": "not_relevant", "judge": "agent", "note": "Rainforest fund"}
+{"query_id": "p11", "article_id": "33bf00b6f933540f", "label": "not_relevant", "judge": "agent", "note": "Pharmacy closures"}
+{"query_id": "p11", "article_id": "389423d86fb504cb", "label": "not_relevant", "judge": "agent", "note": "TV show rundown, CTE test, not doping"}
+{"query_id": "p11", "article_id": "747174c3457a2bba", "label": "not_relevant", "judge": "agent", "note": "GTA VI gamers"}
+{"query_id": "p11", "article_id": "91701301b091b2d4", "label": "not_relevant", "judge": "agent", "note": "Brexit food deal"}
+{"query_id": "p11", "article_id": "e1fe904595a6043e", "label": "not_relevant", "judge": "agent", "note": "UK-EU treaty"}
+{"query_id": "p12", "article_id": "10f78cdc2264c848", "label": "not_relevant", "judge": "agent", "note": "Anthropic IPO, not OpenAI v Apple."}
+{"query_id": "p12", "article_id": "35a215f2cdc89527", "label": "not_relevant", "judge": "agent", "note": "Data center zoning."}
+{"query_id": "p12", "article_id": "83f15f0534cfe476", "label": "not_relevant", "judge": "agent", "note": "Nvidia CEO apology."}
+{"query_id": "p12", "article_id": "baba656d6de419fc", "label": "not_relevant", "judge": "agent", "note": "iPad mini review."}
+{"query_id": "p12", "article_id": "be9d3bdd80850a13", "label": "not_relevant", "judge": "agent", "note": "Trump portfolio and Nvidia."}
+{"query_id": "p12", "article_id": "d7944e82cdc93086", "label": "not_relevant", "judge": "agent", "note": "Chinese chip stocks."}
+{"query_id": "p12", "article_id": "de43d1dc5c69286a", "label": "not_relevant", "judge": "agent", "note": "Nevis Bitcoin deal."}
+{"query_id": "q01", "article_id": "1aef64a14ae860d0", "label": "relevant", "judge": "agent", "note": "Opinion piece on Trump, power and Huang's reinstatement. Close call, since the excerpt focuses on the board."}
+{"query_id": "q01", "article_id": "696191e017c32919", "label": "not_relevant", "judge": "agent", "note": "About congressional questioning over the alleged affair and chip leaks. It does not cover Trump's role in the reinstatement."}
+{"query_id": "q01", "article_id": "e6a7da621d570a67", "label": "not_relevant", "judge": "agent", "note": "Covers Huang's resignation, before the reinstatement. Trump is not mentioned."}
+{"query_id": "q02", "article_id": "45f5071859ce4628", "label": "relevant", "judge": "agent", "note": "Live updates as polls close, covering election-night results."}
+{"query_id": "q02", "article_id": "644acbb8b21c9f82", "label": "relevant", "judge": "agent", "note": "Live blog on the vote count, reporting the right-wing majority."}
+{"query_id": "q02", "article_id": "7c53dce65ddccdaa", "label": "not_relevant", "judge": "agent", "note": "Voter interviews with no results."}
+{"query_id": "q02", "article_id": "ac8d7dafa0605158", "label": "relevant", "judge": "agent", "note": "Live blog reporting the result: PP wins and Sánchez loses."}
+{"query_id": "q02", "article_id": "f10346ea63c5a3b5", "label": "not_relevant", "judge": "agent", "note": "Close call: turnout update during voting, not the outcome."}
+{"query_id": "q04", "article_id": "57ff9d6858977381", "label": "not_relevant", "judge": "agent", "note": "Close call: it's about who's to blame for the collapse (the US owner Gordon Brothers), not what happens to the shops or staff."}
+{"query_id": "q05", "article_id": "3b4f8cad49dc8ea1", "label": "relevant", "judge": "agent", "note": "Reports that COP31 ended with no agreement because countries were divided over the reference to fossil fuels."}
+{"query_id": "q06", "article_id": "72dcc7511f082803", "label": "relevant", "judge": "agent", "note": "Reports the talks have ended."}
+{"query_id": "q08", "article_id": "1f41b65b53923fdd", "label": "not_relevant", "judge": "agent", "note": "About the Dangote Refinery IPO, which has nothing to do with Anthropic."}
+{"query_id": "q08", "article_id": "52945e4afe3324e0", "label": "not_relevant", "judge": "agent", "note": "About Nvidia, Trump and the market; Anthropic isn't mentioned."}
+{"query_id": "q08", "article_id": "d27c313a3612fa92", "label": "relevant", "judge": "agent", "note": "Close call: it's mostly about Nvidia, but it reports Anthropic's shares falling below the IPO price and what that says about AI stocks."}

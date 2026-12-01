@@ -18,7 +18,7 @@ from conftest import FAST_CRAWL, FILLER, arm, article, fake_ollama, site, write_
 import httpx
 from fastapi.testclient import TestClient
 
-from newsearch import agentbench, config, disclosure, evaluation, followup, index, indexer, ingest, mcp_server, retrieval, rustserver, snapshot
+from newsearch import agentbench, config, disclosure, evaluation, followup, index, indexer, ingest, mcp_server, retrieval, rustserver, snapshot, tuning
 from newsearch.api import create_app
 
 CONTROL, PROSE, KEYWORDS = (config.VARIANTS[v] for v in config.EXPERIMENT)
@@ -312,6 +312,21 @@ def test_concurrent_builds_publish_one_complete_file_and_never_touch_it_again(tm
         watcher.join()
         assert failures == [] and seen <= {expected}, (failures[:1], len(seen))
         assert [file.name for file in out.iterdir()] == [next(reference.glob("news-*.sqlite")).name] and digest(next(out.iterdir())) == expected  # no temp file left behind
+
+
+def test_an_experimental_tokenizer_builds_a_separate_file_that_servers_refuse(corpus, tmp_path):
+    """Experiments build with other tokenizers; a served index must never be one of them."""
+    paths = corpus(FILLER + [article("a", "Strikers return", "The striking workers went back")])
+    served = index.ensure(paths, CONTROL.columns)
+    built = indexer.index(paths, CONTROL.columns, out=tmp_path, tokenizer="unicode61 remove_diacritics 2")
+    assert built["index_id"] != served  # the tokenizer is part of the identity
+    plain = tuning.Scratch(paths.root, tmp_path)
+    with pytest.raises(AssertionError, match="different tokenizer"):
+        index.open_index(plain, built["index_id"])
+    unstemmed = index.open_index(plain, built["index_id"], "unicode61 remove_diacritics 2")
+    assert ids(unstemmed, "strike", CONTROL) == [] and ids(index.open_index(paths, served), "strike", CONTROL) == ["a"]  # porter: strike ~ strikers, striking
+    with pytest.raises(RuntimeError, match="tokenizer must be one of"):
+        indexer.index(paths, CONTROL.columns, out=tmp_path, tokenizer="porter'); DROP TABLE meta; --")
 
 
 # --- evaluation -------------------------------------------------------------------------------

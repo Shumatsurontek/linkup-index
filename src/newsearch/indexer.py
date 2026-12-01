@@ -88,6 +88,7 @@ def enrich(paths: Paths, *, ollama_url: str | None = None, timeout_ms: int | Non
     return run("enrich", paths, *_flags(ollama_url=ollama_url, timeout_ms=timeout_ms))
 
 
-def index(paths: Paths, columns: tuple[str, ...], *, out: Path | None = None, if_missing: bool = False) -> dict:
-    """Stage 5. Raises ArmUnavailable when the columns' inputs are not on this machine."""
-    return run("index", paths, "--columns", ",".join(columns), *_flags(out=out), *(["--if-missing"] if if_missing else []))
+def index(paths: Paths, columns: tuple[str, ...], *, out: Path | None = None, if_missing: bool = False, tokenizer: str | None = None) -> dict:
+    """Stage 5. Raises ArmUnavailable when the columns' inputs are not on this machine.
+    `tokenizer` other than config.TOKENIZER is for experiments (`tuning.py`): servers refuse to open those files."""
+    return run("index", paths, "--columns", ",".join(columns), *_flags(out=out, tokenizer=tokenizer), *(["--if-missing"] if if_missing else []))

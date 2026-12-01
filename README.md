@@ -119,6 +119,7 @@ refusal is final. Performance numbers are from one laptop.
 | | |
 | --- | --- |
 | [`docs/results.md`](docs/results.md) | every table, each query, the conditions of each measurement |
+| [`docs/tuning.md`](docs/tuning.md) | other tokenizers, more weight on the prose, LLM keywords next to it: none beats the shipped configuration |
 | [`followup/`](followup/README.md) | the follow-up benchmark: where a full-text index pays for itself, its protocol and its corpora |
 | [`AGENTS.md`](AGENTS.md) | code map, all commands, invariants, benchmark protocols |
 | [`docs/architecture.md`](docs/architecture.md) | data flow, decisions that are expensive to change, what to watch as it grows |

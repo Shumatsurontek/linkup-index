@@ -43,6 +43,7 @@ Python, `src/newsearch/`:
 | `agentqueries.py` | Benchmark requests written by a second model | Run once per benchmark extension |
 | `agentbench.py` | An agent answers each query through each index, a judge grades it blind | Calls the `claude` CLI; `agent.json` |
 | `followup.py` | The follow-up benchmark: other corpora under `followup/`, question drafting and its checks, retrieval pilot, agent benchmark against `WIN` | Reuses `agentbench`; writes nothing under `eval/` except `followup.json` |
+| `tuning.py` | Other tokenizers, a weight grid, LLM keywords next to the prose; a rule fixed before the run | Scratch indexes in `data/index/tuning/`; its judgments in `eval/tuning/` |
 | `perf.py` | Query-side benchmark: engine in-process, then three servers under one load generator | `perf-raw.json` → `perf.json` |
 | `report.py` | Formats result files: a short block for the README, every table in `docs/results.md`; `unit_costs` for the simulator | |
 | `api.py` | JSON endpoints and static files | One structured log line per search |
@@ -75,6 +76,7 @@ uv run newsearch followup build        # NETWORK the first time: feeds, crawl an
 uv run newsearch followup pilot        # CLAUDE (paid, small): retrieval pilot on every follow-up corpus
 uv run newsearch followup bench        # CLAUDE (paid): the follow-up benchmark -> eval/results/followup.json
 uv run newsearch followup report       # rewrite followup/README.md (`--check` to verify only)
+uv run newsearch tune                  # CLAUDE (paid, small): tokenizers and weights -> eval/results/tuning.json, docs/tuning.md
 uv run newsearch report                # rewrite the README results block and docs/results.md
 uv run newsearch report --check        # exit 1 if either is out of date
 uv run newsearch pending               # unjudged pairs (JSONL, blind order)
@@ -95,7 +97,8 @@ Two languages
 - A stage has exactly one implementation. Do not re-implement stage logic in `indexer.py` or
   anywhere in Python; change the Rust and its tests.
 - The file layout is the contract. A change to it is made in `config.Paths` and `store::Paths` together.
-- `TOKENIZER` exists on both sides; `index.open_index` asserts they agree.
+- `TOKENIZER` exists on both sides; `index.open_index` asserts they agree. `index --tokenizer` accepts
+  only the strings in `index.rs` `TOKENIZERS`, for experiments; a server refuses any other file.
 
 Two serving paths
 - `retrieval.search` behind `api.py` is the reference: the UI, the MCP tools, `eval`, the
@@ -241,6 +244,7 @@ Indexing cost
 | `eval/results/quality.json` | `eval` | yes |
 | `eval/results/perf.json`, `perf-raw.json` | `bench` | yes |
 | `eval/results/agent.json` | `agent-bench` | yes |
+| `eval/tuning/judgments.jsonl`, `eval/results/tuning.json`, `docs/tuning.md` | `tune` | yes; kept apart from `eval/judgments.jsonl` |
 | `eval/results/followup.json`, `followup/README.md` | `followup bench`, `followup report` | yes, never by hand |
 | `followup/<corpus>/data/snapshot/`, `eval/followup-questions.json`, `eval/results/` | `followup build`, `pilot`, `bench` | yes |
 | `followup/<corpus>/data/{pages,bodies,index,agent}/`, `followup/<corpus>/local/` | same (article text, transcripts, copied passages) | **no** (gitignored) |

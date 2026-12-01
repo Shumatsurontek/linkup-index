@@ -164,6 +164,20 @@ def _followup(args: argparse.Namespace) -> None:
         sys.exit(f"newsearch followup {args.step}: {reason}")
 
 
+def _tune(args: argparse.Namespace) -> None:
+    from newsearch import agentbench, tuning
+
+    if not args.check:
+        try:
+            decision = tuning.run()["decision"]
+        except agentbench.AgentUnavailable as reason:
+            sys.exit(f"newsearch tune: {reason}")
+        print(("change to " + decision["chosen_on_dev"]) if decision["adopt"] else "keep the shipped configuration")
+        for item in decision["checks"]:
+            print(f"  {'pass' if item['passed'] else 'FAIL'}  {item['name']}: {item['detail']}")
+    sys.exit(tuning.report(check_only=args.check))
+
+
 def _mcp(args: argparse.Namespace) -> None:
     from newsearch import mcp_server
 
@@ -229,6 +243,10 @@ def main() -> None:
     follow.add_argument("step", choices=["build", "pilot", "bench", "report"], help="build: NETWORK the first time; pilot and bench: CLAUDE, paid; report: rewrite followup/README.md")
     follow.add_argument("--check", action="store_true", help="with report: exit 1 if followup/README.md is out of date, write nothing")
     follow.set_defaults(run=_followup)
+
+    tune = commands.add_parser("tune", help="CLAUDE (paid, small): try other tokenizers and weights against a rule fixed in tuning.py -> eval/results/tuning.json, docs/tuning.md")
+    tune.add_argument("--check", action="store_true", help="exit 1 if docs/tuning.md is out of date, run nothing")
+    tune.set_defaults(run=_tune)
 
     mcp = commands.add_parser("mcp", help="serve the engine as MCP tools over stdio, for an agent session")
     mcp.add_argument("--index", choices=sorted(config.VARIANTS), help="lock the server to one index: only `search` and `disclose`, the index is not named (agent benchmark)")
