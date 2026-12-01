@@ -43,7 +43,7 @@ Python, `src/newsearch/`:
 | `agentqueries.py` | Benchmark requests written by a second model | Run once per benchmark extension |
 | `agentbench.py` | An agent answers each query through each index, a judge grades it blind | Calls the `claude` CLI; `agent.json` |
 | `perf.py` | Query-side benchmark: engine in-process, then three servers under one load generator | `perf-raw.json` → `perf.json` |
-| `report.py` | Formats result files for the README and the UI; `unit_costs` for the simulator | |
+| `report.py` | Formats result files: a short block for the README, every table in `docs/results.md`; `unit_costs` for the simulator | |
 | `api.py` | JSON endpoints and static files | One structured log line per search |
 | `mcp_server.py` | The same engine as MCP tools (stdio); `build(only=, budget=)` locks it to one index | Calls the modules the API calls |
 | `cli.py` | `newsearch <command>` | Thin dispatch |
@@ -70,8 +70,8 @@ uv run newsearch index                 # stage 5 only
 uv run newsearch eval                  # relevance benchmark  -> eval/results/quality.json
 uv run newsearch bench                 # performance benchmark -> eval/results/perf.json, perf-raw.json
 uv run newsearch agent-bench           # CLAUDE (paid): agent answers + blind grades -> eval/results/agent.json
-uv run newsearch report                # rewrite the README results block
-uv run newsearch report --check        # exit 1 if the README block is out of date
+uv run newsearch report                # rewrite the README results block and docs/results.md
+uv run newsearch report --check        # exit 1 if either is out of date
 uv run newsearch pending               # unjudged pairs (JSONL, blind order)
 uv run newsearch judge QID AID relevant|not_relevant [--note TEXT] [--judge agent] [--from-file F]
 uv run newsearch ingest                # NETWORK: refresh the snapshot. Invalidates everything derived.
@@ -189,6 +189,11 @@ Agent (`agentbench.py`, constants at the top of the file)
   name, and the same `disclose` (same article text) whatever the index. Model, effort, prompt,
   tool budget and answer length are constants; built-in tools are off; sessions start in an
   empty directory outside the repository so that this file is not in the agent's context.
+- Evaluators at three levels. Single step, code: Recall@10 of the first search the agent typed,
+  against `judgments.jsonl` (`agentbench.step`; a card nobody judged counts for nothing). Trajectory,
+  code: tool calls, tokens, latency. Final response: the judge's grades, and whether a cited
+  article is judged relevant. All are pure functions of a transcript: adding one re-scores the
+  cached runs, it does not re-run the agent.
 - One run per (query, arm), plus the control a second time (`control_again`): the noise floor.
   Read every difference with the control against the control's difference with itself.
 - The judge is another model. It sees the request, the intent, the answer and what the agent
@@ -215,7 +220,7 @@ Agent (`agentbench.py`, constants at the top of the file)
 | `eval/results/quality.json` | `eval` | yes |
 | `eval/results/perf.json`, `perf-raw.json` | `bench` | yes |
 | `eval/results/agent.json` | `agent-bench` | yes |
-| README block between `<!-- results:start/end -->` | `report` | yes, never by hand |
+| README block between `<!-- results:start/end -->`, `docs/results.md` | `report` | yes, never by hand |
 
 ## Adding an arm
 

@@ -9,6 +9,16 @@ A judge model then grades each answer without knowing which index produced it.
     agent  = `claude -p`, built-in tools off, only `search` and `disclose` attached
     judge  = `claude -p`, another model, no tools, structured output
 
+An agent is evaluated at three levels (the split LangSmith's evaluation guide uses for agents):
+
+    single step     the first search the agent typed: are the judged-relevant articles in its ten cards? (code)
+    trajectory      tool calls, searches, disclosures, tokens, latency (code)
+    final response  does the answer address the intent, is it supported by what was retrieved (LLM judge);
+                    does it cite an article the ranking benchmark judged relevant (code)
+
+The single step is what ties this benchmark to the ranking one: `eval` scores Recall@10 on the
+request as written, this scores it on what the agent actually sent.
+
 The agent is not deterministic and the CLI exposes no temperature, so the control is run twice.
 The second control run is the noise floor: a difference between an index and the control means
 something only if it is larger than the control's difference with itself.
@@ -171,9 +181,11 @@ def read_run(events: list[dict]) -> dict:
                 text = content if isinstance(content, str) else "".join(part.get("text", "") for part in content or [])
                 call["refused"] = bool(block.get("is_error"))  # a call past the budget, or an invalid one
                 try:
-                    call["tokens_disclosed"] = 0 if call["refused"] else json.loads(text).get("tokens_estimate", 0)
+                    returned = {} if call["refused"] else json.loads(text)
                 except json.JSONDecodeError:
-                    call["tokens_disclosed"] = 0
+                    returned = {}
+                call["tokens_disclosed"] = returned.get("tokens_estimate", 0)
+                call["ids"] = [card["id"] for card in returned.get("results", [])]
                 calls.append(call)
                 if not call["refused"]:
                     evidence.append(f"[{call['tool']} {json.dumps(call['input'], ensure_ascii=False)}]\n{text}")
@@ -189,6 +201,7 @@ def read_run(events: list[dict]) -> dict:
         "found": output.get("found"),
         # What the agent typed into `search` first: an agent is free to reword the request it was given.
         "first_search": next((call["input"].get("query", "") for call in calls if call["tool"] == "search"), None),
+        "first_search_ids": next((call["ids"] for call in calls if call["tool"] == "search" and not call["refused"]), None),
         "tool_calls": sum(1 for call in calls if not call["refused"]),
         "searches": sum(1 for call in calls if call["tool"] == "search" and not call["refused"]),
         "discloses": sum(1 for call in calls if call["tool"] == "disclose" and not call["refused"]),
@@ -246,6 +259,19 @@ def cited(query_id: str, sources: list[str], judgments: dict) -> dict:
             "cites_relevant": (labels.count("relevant") > 0) if known else None}
 
 
+def step(query_id: str, ids: list[str] | None, judgments: dict) -> dict:
+    """The single-step evaluator: the cards of the agent's first search against the relevance
+    judgments. `recall` is the share of the query's judged-relevant articles among those cards:
+    Recall@10 on the search the agent typed. A card nobody judged counts for nothing, so this
+    is a lower bound, as in the ranking benchmark; `unjudged` says how many there were."""
+    known = {article_id for (judged_query, article_id), row in judgments.items() if judged_query == query_id and row["label"] == "relevant"}
+    if ids is None:
+        return {"relevant_found": 0, "relevant_known": len(known), "unjudged": 0, "recall": 0.0 if known else None}
+    found = len(known.intersection(ids))
+    return {"relevant_found": found, "relevant_known": len(known), "unjudged": sum(1 for article_id in ids if (query_id, article_id) not in judgments),
+            "recall": found / len(known) if known else None}
+
+
 def adds_words(request: str, search: str | None) -> bool | None:
     """True when the agent's first search contains a word that is not in the request: the agent
     brought vocabulary of its own. None when it never searched."""
@@ -271,6 +297,7 @@ def summarize(rows: list[dict], labels: list[str]) -> dict:
     `rows` are queries; each has one graded run per label."""
     control = labels[0]
     quality = lambda run: GRADES[run["grade"]["answers_request"]]
+    recalled = [row for row in rows if all(row["arms"][label]["first_search_judged"]["recall"] is not None for label in labels)]  # queries with a known relevant article
     supported = lambda run: float(run["grade"]["supported"] == "yes")
     # Same set for every arm: support is read where every arm made a claim, citations where
     # every arm cited at least one article the ranking benchmark judged.
@@ -288,6 +315,10 @@ def summarize(rows: list[dict], labels: list[str]) -> dict:
             "cites_relevant_rate": _mean([float(row["arms"][label]["cited"]["cites_relevant"]) for row in judged]),
             "relevant_cited": _mean([run["cited"]["relevant"] for run in runs]),  # judged-relevant articles an answer relies on
             "search_adds_words_rate": _mean([float(run["search_adds_words"]) for run in runs if run["search_adds_words"] is not None]),
+            # Single step: Recall@10 of the search the agent typed, and how often it found at least one relevant article.
+            "first_search_recall": _mean([row["arms"][label]["first_search_judged"]["recall"] for row in recalled]),
+            "first_search_hits": sum(1 for row in recalled if row["arms"][label]["first_search_judged"]["relevant_found"] > 0),
+            "first_search_unjudged": _mean([run["first_search_judged"]["unjudged"] for run in runs]),
             "failed_runs": len(runs) - len(answered),
             "tool_calls": _mean([run["tool_calls"] for run in runs]),
             "searches": _mean([run["searches"] for run in runs]),
@@ -304,10 +335,19 @@ def summarize(rows: list[dict], labels: list[str]) -> dict:
         "queries": len(rows),
         "queries_with_claims_in_every_arm": len(claimed),
         "queries_with_judged_citations": len(judged),
+        "queries_with_known_relevant": len(recalled),
         "arms": arms,
         "delta_answer_score": {label: _delta(rows, label, control, quality) for label in labels[1:]},
         "delta_supported": {label: _delta(claimed, label, control, supported) for label in labels[1:]},
+        "delta_first_search_recall": {label: _delta(recalled, label, control, lambda run: run["first_search_judged"]["recall"]) for label in labels[1:]},
     }
+
+
+def better_than_control(result: dict) -> list[str]:
+    """The indexes whose answers are better than the control's beyond chance: the whole 95%
+    interval of the answer-score difference is above zero. The second control run is never one."""
+    deltas = result["summary"]["in_corpus"]["delta_answer_score"]
+    return [label for label, delta in deltas.items() if label != result["protocol"]["noise_arm"] and delta["interval_points"] and delta["interval_points"][0] > 0]
 
 
 def changed(result: dict) -> list[dict]:
@@ -341,6 +381,7 @@ def run(paths: Paths, only: set[str] | None = None) -> dict:
         record["grade"] = judge(paths, query, record)
         record["cited"] = cited(query["id"], record["sources"], judgments)
         record["search_adds_words"] = adds_words(query["query"], record["first_search"])
+        record["first_search_judged"] = step(query["id"], record.pop("first_search_ids"), judgments)
         del record["evidence"]  # publishers' text: it stays in the local transcript
         return query["id"], label, record
 
