@@ -14,7 +14,7 @@ import math
 import sqlite3
 from dataclasses import asdict
 
-from newsearch import retrieval, snapshot
+from newsearch.engine import retrieval, snapshot
 from newsearch.config import PASSAGE_BUDGET_TOKENS, TOKENIZER, Paths
 
 LEVELS = (0, 1)  # what /api/search can return; L2 and L3 are per-article requests

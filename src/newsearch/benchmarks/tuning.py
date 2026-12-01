@@ -27,7 +27,9 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from newsearch import agentbench, config, disclosure, evaluation, followup, index, indexer, retrieval, snapshot
+from newsearch import config
+from newsearch.engine import disclosure, index, indexer, retrieval, snapshot
+from newsearch.benchmarks import agentbench, evaluation, followup
 from newsearch.config import ROOT, Paths, Variant
 
 TOKENIZERS = {"porter": config.TOKENIZER, "plain": "unicode61 remove_diacritics 2", "trigram": "trigram remove_diacritics 1"}

@@ -17,7 +17,8 @@ import re
 
 import httpx
 
-from newsearch import evaluation, snapshot
+from newsearch.engine import snapshot
+from newsearch.benchmarks import evaluation
 from newsearch.config import Paths
 
 OLLAMA_URL = "http://localhost:11434"

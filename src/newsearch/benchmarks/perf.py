@@ -19,12 +19,13 @@ import sys
 import threading
 import time
 from contextlib import ExitStack
+from importlib import metadata
 from pathlib import Path
 
-import fastapi
-import uvicorn
 
-from newsearch import config, disclosure, evaluation, index, indexer, retrieval, rustserver, snapshot
+from newsearch import config
+from newsearch.engine import disclosure, index, indexer, retrieval, rustserver, snapshot
+from newsearch.benchmarks import evaluation
 from newsearch.config import Paths
 
 try:
@@ -123,11 +124,11 @@ def measure_disclosure(paths: Paths, idx: index.Index, variant_id: str, queries:
 
 def running_python(paths: Paths, workers: int = 1):
     assert paths == config.PATHS, "the uvicorn factory serves the repository's own data"
-    return rustserver.on_free_port(lambda port: [sys.executable, "-m", "uvicorn", "newsearch.api:create_app", "--factory", "--host", "127.0.0.1",
+    return rustserver.on_free_port(lambda port: [sys.executable, "-m", "uvicorn", "newsearch.surfaces.api:create_app", "--factory", "--host", "127.0.0.1",
                                                  "--port", str(port), "--workers", str(workers), "--no-access-log", "--log-level", "warning"], "Python")
 
 
-# What answers GET /api/search. Same index files, same contract (tests/test_newsearch.py checks it).
+# What answers GET /api/search. Same index files, same contract (tests/test_surfaces.py checks it).
 # `python` is what `newsearch serve` runs. `python_workers` is how that app is scaled across cores:
 # threads of one process queue on a lock inside SQLite (profiled), processes do not share it.
 SERVERS = {"python": running_python, "python_workers": lambda paths: running_python(paths, PYTHON_WORKERS), "rust": rustserver.running}
@@ -277,7 +278,8 @@ def _environment() -> dict:
     if sys.platform == "darwin":
         cpu = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True, check=False).stdout.strip() or cpu
     return {
-        "python": platform.python_version(), "sqlite": sqlite3.sqlite_version, "fastapi": fastapi.__version__, "uvicorn": uvicorn.__version__,
+        "python": platform.python_version(), "sqlite": sqlite3.sqlite_version, # Versions read from the installed packages: the benchmark launches the servers, it does not import them.
+        "fastapi": metadata.version("fastapi"), "uvicorn": metadata.version("uvicorn"),
         "platform": platform.platform(), "cpu": cpu, "cores": os.cpu_count(),
         "memory_gb": round(psutil.virtual_memory().total / 2**30) if psutil else None,
     }

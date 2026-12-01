@@ -13,7 +13,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from newsearch import config, index, snapshot
+from newsearch import config
+from newsearch.engine import index, retrieval, snapshot
 from newsearch.config import Paths
 
 MODEL = "gemma4-e2b-q4:latest"  # must match indexer/src/enrich.rs
@@ -22,6 +23,14 @@ FAST_CRAWL = {"delay_ms": 0, "timeout_ms": 150, "total_timeout_ms": 300}
 
 def article(id_: str, title: str, summary: str = "", source: str = "Test Wire", url: str | None = None) -> dict:
     return {"id": id_, "url": url or f"https://example.org/{id_}", "source": source, "feeds": ["t"], "title": title, "summary": summary, "published_at": None}
+
+
+CONTROL, PROSE, KEYWORDS = (config.VARIANTS[v] for v in config.EXPERIMENT)
+ARMS = config.EXPERIMENT
+
+
+def ids(idx, query, variant, limit=5, offset=0):
+    return [hit.id for hit in retrieval.search(idx, query, variant, limit, offset).hits]
 
 
 FILLER = [article(f"f{i:02d}", f"filler headline {i}", "nothing to see in this text at all") for i in range(20)]

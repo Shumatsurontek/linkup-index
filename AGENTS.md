@@ -26,11 +26,18 @@ Rust, `indexer/src/` — one module per stage, one subcommand each, a JSON repor
 | `load.rs` | Load generator for `/api/search` | Drives every server in `bench`, so the client is not what is compared |
 | `main.rs` | Argument parsing, exit codes (3 = an arm's inputs are missing) | |
 
-Python, `src/newsearch/`:
+Python, `src/newsearch/`, in four layers. **Imports only flow down** (`tests/test_architecture.py`):
+
+`config.py` (layer 0), read by every layer:
 
 | File | Owns | Notes |
 | --- | --- | --- |
 | `config.py` | `Paths`, request bounds, `TOKENIZER`, `VARIANTS`, `EXPERIMENT`, `DECISION` | The experiment and its decision rule are defined here and nowhere else |
+
+`engine/` (layer 1): what answers a query, and what builds what it reads. Imports only `config`.
+
+| File | Owns | Notes |
+| --- | --- | --- |
 | `snapshot.py` | Canonical JSONL, `snapshot_id = sha256(file)[:12]`, atomic writes | |
 | `ingest.py` | Stage 1: feeds → `data/snapshot/articles.jsonl` | Network |
 | `indexer.py` | Runs the Rust binary (builds it when its sources are newer), reads its report | **No stage logic here** |
@@ -39,6 +46,11 @@ Python, `src/newsearch/`:
 | `rustserver.py` | Writes the Rust server's config from `config.py` and `retrieval.py`, starts it | No rule of its own |
 | `disclosure.py` | Stage 7: levels L0 to L3, passage selection, token estimates | |
 | `pipeline.py` | `reindex()` (orders and times stages 2 to 5), `trace()` | Writes `eval/results/reindex.json` |
+
+`benchmarks/` (layer 2): uses the engine as a caller would, writes `eval/results/`. Imports `engine` and `config`.
+
+| File | Owns | Notes |
+| --- | --- | --- |
 | `evaluation.py` | Runs, blind pool, judgments, metrics, bootstrap, `decide()` | Metrics are pure functions |
 | `agentqueries.py` | Benchmark requests written by a second model | Run once per benchmark extension |
 | `agentbench.py` | An agent answers each query through each index, a judge grades it blind | Calls the `claude` CLI; `agent.json` |
@@ -46,6 +58,11 @@ Python, `src/newsearch/`:
 | `tuning.py` | Other tokenizers, a weight grid, LLM keywords next to the prose; a rule fixed before the run | Scratch indexes in `data/index/tuning/`; its judgments in `eval/tuning/` |
 | `perf.py` | Query-side benchmark: engine in-process, then three servers under one load generator | `perf-raw.json` → `perf.json` |
 | `report.py` | Formats result files: a short block for the README, every table in `docs/results.md`; `unit_costs` for the simulator | |
+
+`surfaces/` (layer 3): how people and agents reach it. The only layer that may import FastAPI, uvicorn or MCP.
+
+| File | Owns | Notes |
+| --- | --- | --- |
 | `api.py` | JSON endpoints and static files | One structured log line per search |
 | `mcp_server.py` | The same engine as MCP tools (stdio); `build(only=, budget=)` locks it to one index | Calls the modules the API calls |
 | `cli.py` | `newsearch <command>` | Thin dispatch |
@@ -99,6 +116,14 @@ Two languages
 - The file layout is the contract. A change to it is made in `config.Paths` and `store::Paths` together.
 - `TOKENIZER` exists on both sides; `index.open_index` asserts they agree. `index --tokenizer` accepts
   only the strings in `index.rs` `TOKENIZERS`, for experiments; a server refuses any other file.
+
+Layers
+- `config` ← `engine` ← `benchmarks` ← `surfaces`: a module never imports a layer above its own,
+  and nothing outside `surfaces/` imports FastAPI, uvicorn or MCP. `tests/test_architecture.py`
+  fails otherwise. A benchmark that needs a surface starts it as a command (`agentbench` runs
+  `python -m newsearch.surfaces.cli mcp`), never by import.
+- Tests are split the same way: `test_engine.py`, `test_benchmarks.py`, `test_surfaces.py`,
+  plus `test_e2e.py` (offline, through every layer) and `test_architecture.py`.
 
 Two serving paths
 - `retrieval.search` behind `api.py` is the reference: the UI, the MCP tools, `eval`, the
@@ -264,7 +289,7 @@ The UI, both benchmarks and the verdict read `EXPERIMENT`; nothing else needs to
 ## Ready for review
 
 - `uv run pytest` passes.
-- If `config.py`, `retrieval.py`, anything under `indexer/src/` or any file under
+- If `config.py`, `engine/retrieval.py`, anything under `indexer/src/` or any file under
   `data/snapshot/` changed: `eval` and `bench` were re-run and `uv run newsearch report --check` passes.
 - If an arm, the MCP tools or an agent prompt changed: `agent-bench` was re-run (it calls a paid model; not otherwise).
 - No measured number in a doc or comment was typed by hand; no claim goes beyond what a result file shows.

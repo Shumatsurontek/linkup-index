@@ -8,7 +8,8 @@ The README gets a short block (`summary_markdown`); docs/results.md gets every t
 import json
 from pathlib import Path
 
-from newsearch import agentbench, config, evaluation
+from newsearch import config
+from newsearch.benchmarks import agentbench, evaluation
 from newsearch.config import Paths
 
 START, END = "<!-- results:start -->", "<!-- results:end -->"

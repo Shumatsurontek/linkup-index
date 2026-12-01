@@ -17,6 +17,6 @@ followup/*/data/index/
 followup/*/data/agent/
 followup/*/local/
 # Optional licensed display font, dropped in by hand (see README).
-src/newsearch/static/fonts/local/
+src/newsearch/surfaces/static/fonts/local/
 # Rust build output.
 indexer/target/

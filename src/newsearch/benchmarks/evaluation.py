@@ -16,9 +16,10 @@ import random
 import time
 from pathlib import Path
 
-from newsearch import config, disclosure, index as index_module, retrieval, snapshot
+from newsearch import config
+from newsearch.engine import disclosure, index as index_module, retrieval, snapshot
 from newsearch.config import DECISION, Paths
-from newsearch.index import Index
+from newsearch.engine.index import Index
 
 LABELS = ("relevant", "not_relevant")
 ABSENT, INCOMPLETE = "absent", "incomplete"

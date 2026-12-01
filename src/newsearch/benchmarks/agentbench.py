@@ -38,7 +38,9 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from newsearch import config, evaluation, index, retrieval, snapshot
+from newsearch import config
+from newsearch.engine import index, retrieval, snapshot
+from newsearch.benchmarks import evaluation
 from newsearch.config import Paths
 
 AGENT_MODEL = "claude-sonnet-5-5"
@@ -144,7 +146,7 @@ def answer(paths: Paths, query: dict, label: str, variant_id: str, index_id: str
     target = paths.agent_runs / label / f"{query['id']}-{key}.jsonl"
     if target.exists():
         return [json.loads(line) for line in target.read_text(encoding="utf-8").splitlines()]
-    mcp = {"mcpServers": {"newsearch": {"command": sys.executable, "args": ["-m", "newsearch.cli", "mcp", "--index", variant_id, "--budget", str(TOOL_BUDGET)],
+    mcp = {"mcpServers": {"newsearch": {"command": sys.executable, "args": ["-m", "newsearch.surfaces.cli", "mcp", "--index", variant_id, "--budget", str(TOOL_BUDGET)],
                                         "env": {"NEWSEARCH_ROOT": str(paths.root)}}}}
     events, failures = [], []
     for _ in range(ATTEMPTS):

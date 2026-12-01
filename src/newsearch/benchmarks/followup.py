@@ -25,9 +25,11 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from newsearch import agentbench, config, evaluation, index, indexer, ingest, retrieval, snapshot
+from newsearch import config
+from newsearch.engine import index, indexer, ingest, retrieval, snapshot
+from newsearch.benchmarks import agentbench, evaluation
 from newsearch.config import ROOT, Paths
-from newsearch.ingest import Feed
+from newsearch.engine.ingest import Feed
 
 ARMS = ("summary_only", "plus_prose")  # the control first
 

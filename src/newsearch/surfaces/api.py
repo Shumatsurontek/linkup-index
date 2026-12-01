@@ -18,7 +18,9 @@ from fastapi import FastAPI, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from newsearch import agentbench, config, disclosure, evaluation, index, pipeline, report, retrieval, snapshot
+from newsearch import config
+from newsearch.engine import disclosure, index, pipeline, retrieval, snapshot
+from newsearch.benchmarks import agentbench, evaluation, report
 from newsearch.config import Paths
 
 STATIC_DIR = Path(__file__).parent / "static"

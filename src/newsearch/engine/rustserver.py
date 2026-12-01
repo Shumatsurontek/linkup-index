@@ -18,7 +18,8 @@ from contextlib import contextmanager
 
 import httpx
 
-from newsearch import config, disclosure, index, indexer, retrieval, snapshot
+from newsearch import config
+from newsearch.engine import disclosure, index, indexer, retrieval, snapshot
 from newsearch.config import Paths
 
 START_TIMEOUT_S = 20.0

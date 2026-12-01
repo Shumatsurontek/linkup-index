@@ -11,9 +11,9 @@ import warnings
 from pathlib import Path
 from typing import NamedTuple
 
-from newsearch import indexer
+from newsearch.engine import indexer
 from newsearch.config import TOKENIZER, Paths
-from newsearch.indexer import ArmUnavailable
+from newsearch.engine.indexer import ArmUnavailable
 
 __all__ = ["ArmUnavailable", "BuildInfo", "Index", "KEYWORD_SEPARATOR", "build", "ensure", "index_path", "open_arm", "open_index", "remove_stale"]
 

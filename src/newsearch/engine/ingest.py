@@ -17,7 +17,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 import feedparser
 import httpx
 
-from newsearch import snapshot
+from newsearch.engine import snapshot
 
 FETCH_TIMEOUT_S = 20.0
 FETCH_ATTEMPTS = 2

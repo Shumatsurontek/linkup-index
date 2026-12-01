@@ -10,7 +10,7 @@ PATHS = config.PATHS
 
 
 def _ingest(_: argparse.Namespace) -> None:
-    from newsearch import ingest
+    from newsearch.engine import ingest
 
     report = ingest.refresh(PATHS.articles, PATHS.manifest)
     failed = [f["key"] for f in report["feeds"] if f["error"]]
@@ -22,7 +22,7 @@ def _ingest(_: argparse.Namespace) -> None:
 
 
 def _crawl(_: argparse.Namespace) -> None:
-    from newsearch import indexer
+    from newsearch.engine import indexer
 
     fetched = indexer.crawl(PATHS)
     pruned = indexer.prune(PATHS)
@@ -31,7 +31,7 @@ def _crawl(_: argparse.Namespace) -> None:
 
 
 def _enrich(_: argparse.Namespace) -> None:
-    from newsearch import indexer
+    from newsearch.engine import indexer
 
     report = indexer.enrich(PATHS)
     print(f"enrich {report['enrichment_id']}: {report['generated_this_run']} generated, {report['reused_from_cache']} reused, {report['failed']} failed "
@@ -39,7 +39,7 @@ def _enrich(_: argparse.Namespace) -> None:
 
 
 def _index(_: argparse.Namespace) -> None:
-    from newsearch import index
+    from newsearch.engine import index
 
     keep = set()
     for variant_id in config.EXPERIMENT:
@@ -55,7 +55,8 @@ def _index(_: argparse.Namespace) -> None:
 
 
 def _reindex(args: argparse.Namespace) -> None:
-    from newsearch import pipeline, report
+    from newsearch.engine import pipeline
+    from newsearch.benchmarks import report
 
     print(report.pipeline_markdown(pipeline.reindex(PATHS, network=not args.offline)))
 
@@ -66,13 +67,13 @@ def _serve(args: argparse.Namespace) -> None:
     # access_log is off on purpose: uvicorn's access line contains the raw query string.
     # The application emits one structured line per search instead (see api.py).
     print(f"newsearch on http://{args.host}:{args.port}", file=sys.stderr)
-    uvicorn.run("newsearch.api:create_app", factory=True, host=args.host, port=args.port, workers=1, access_log=False, log_level="warning")
+    uvicorn.run("newsearch.surfaces.api:create_app", factory=True, host=args.host, port=args.port, workers=1, access_log=False, log_level="warning")
 
 
 def _serve_rust(args: argparse.Namespace) -> None:
     import subprocess
 
-    from newsearch import rustserver
+    from newsearch.engine import rustserver
 
     # Experimental: the Python app stays the reference. This server answers the search endpoint only.
     print(f"newsearch, Rust search server (experimental: /api/search and /api/health only) on http://{args.host}:{args.port}", file=sys.stderr)
@@ -80,7 +81,7 @@ def _serve_rust(args: argparse.Namespace) -> None:
 
 
 def _search(args: argparse.Namespace) -> None:
-    from newsearch import index, retrieval
+    from newsearch.engine import index, retrieval
 
     variant = config.VARIANTS[args.variant]
     result = retrieval.search(index.open_arm(PATHS, variant.columns), args.query, variant, args.limit)
@@ -91,14 +92,14 @@ def _search(args: argparse.Namespace) -> None:
 
 
 def _pending(_: argparse.Namespace) -> None:
-    from newsearch import evaluation
+    from newsearch.benchmarks import evaluation
 
     for pair in evaluation.pending(PATHS):
         print(json.dumps(pair, ensure_ascii=False))
 
 
 def _judge(args: argparse.Namespace) -> None:
-    from newsearch import evaluation
+    from newsearch.benchmarks import evaluation
 
     if args.from_file:
         with open(args.from_file, encoding="utf-8") as handle:
@@ -112,19 +113,19 @@ def _judge(args: argparse.Namespace) -> None:
 
 
 def _eval(_: argparse.Namespace) -> None:
-    from newsearch import evaluation, report
+    from newsearch.benchmarks import evaluation, report
 
     print(report.quality_markdown(evaluation.run(PATHS)))
 
 
 def _bench(_: argparse.Namespace) -> None:
-    from newsearch import perf, report
+    from newsearch.benchmarks import perf, report
 
     print(report.perf_markdown(perf.run(PATHS)))
 
 
 def _agent_bench(args: argparse.Namespace) -> None:
-    from newsearch import agentbench, report
+    from newsearch.benchmarks import agentbench, report
 
     try:
         result = agentbench.run(PATHS, only=set(args.only.split(",")) if args.only else None)
@@ -134,7 +135,7 @@ def _agent_bench(args: argparse.Namespace) -> None:
 
 
 def _followup(args: argparse.Namespace) -> None:
-    from newsearch import agentbench, followup
+    from newsearch.benchmarks import agentbench, followup
 
     try:
         if args.step == "build":
@@ -165,7 +166,7 @@ def _followup(args: argparse.Namespace) -> None:
 
 
 def _tune(args: argparse.Namespace) -> None:
-    from newsearch import agentbench, tuning
+    from newsearch.benchmarks import agentbench, tuning
 
     if not args.check:
         try:
@@ -179,7 +180,7 @@ def _tune(args: argparse.Namespace) -> None:
 
 
 def _mcp(args: argparse.Namespace) -> None:
-    from newsearch import mcp_server
+    from newsearch.surfaces import mcp_server
 
     if (args.index is None) != (args.budget is None):
         sys.exit("newsearch mcp: --index and --budget go together (one index, a bounded number of tool calls)")
@@ -187,7 +188,7 @@ def _mcp(args: argparse.Namespace) -> None:
 
 
 def _report(args: argparse.Namespace) -> None:
-    from newsearch import report
+    from newsearch.benchmarks import report
 
     sys.exit(report.sync_readme(PATHS, check=args.check))
 
@@ -258,7 +259,7 @@ def main() -> None:
     report.set_defaults(run=_report)
 
     args = parser.parse_args()
-    from newsearch.index import ArmUnavailable
+    from newsearch.engine.index import ArmUnavailable
 
     try:
         args.run(args)
