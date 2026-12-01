@@ -13,7 +13,8 @@ import tempfile
 import time
 from pathlib import Path
 
-from newsearch import config, disclosure, index, indexer, snapshot
+from newsearch import config
+from newsearch.engine import disclosure, index, indexer, snapshot
 from newsearch.config import Paths
 
 INDEX_BUILDS = 5  # timed builds per arm, into a scratch directory; the median is reported

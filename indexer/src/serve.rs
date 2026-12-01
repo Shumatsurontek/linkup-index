@@ -1,6 +1,6 @@
 //! Stage 6 over HTTP, in Rust: `GET /api/search` with the same contract as the Python API.
 //!
-//! This is the serving implementation of the ranking defined by `src/newsearch/retrieval.py`.
+//! This is the serving implementation of the ranking defined by `src/newsearch/engine/retrieval.py`.
 //! It owns no rule of its own: the arms, their weights, every bound and the request-focusing
 //! patterns arrive in a config file written by Python from `config.py` and `retrieval.py`, and a
 //! test compares its answers with Python's on every benchmark query. What is here is only the

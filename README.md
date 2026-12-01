@@ -9,14 +9,22 @@ one question with measurements: for a caller that is an agent, what is worth ind
 | `plus_prose` | + the article text, crawled and extracted | crawl, extraction |
 | `plus_keywords` | + search terms written by a small local LLM | crawl, extraction, LLM |
 
-```
-feeds ─▶ crawl ─▶ prune ─▶ enrich (small LLM) ─▶ index ─▶ search ─▶ disclose
-Python   └──────────── Rust binary ───────────────────┘   └──── Python ────┘
-```
-
 Search is BM25 in SQLite FTS5: one SQL statement on a local file, no network and no model at
 query time. A caller gets ten result cards and asks for an article's text only when it wants to
 read it. The engine is exposed as an HTTP API with a UI, and as MCP tools.
+
+## Architecture
+
+![How newsearch is built](docs/architecture.png)
+
+- **Indexing** is a Rust binary, one subcommand per stage, that only writes files. The files are
+  the contract with Python: a committed snapshot, local caches of article text, and one
+  immutable index file per arm, named by a hash of its inputs.
+- **Python** is three layers: `engine/` (ranking, disclosure, index files), `benchmarks/`
+  (everything that scores it) and `surfaces/` (HTTP API and UI, MCP tools, CLI). Imports only
+  flow down, and `tests/test_architecture.py` enforces it.
+- Decisions, the query and indexing paths, and where each practice is enforced:
+  [`docs/architecture.md`](docs/architecture.md).
 
 ## Run it
 
@@ -119,11 +127,13 @@ refusal is final. Performance numbers are from one laptop.
 | | |
 | --- | --- |
 | [`docs/results.md`](docs/results.md) | every table, each query, the conditions of each measurement |
+| [`docs/tuning.md`](docs/tuning.md) | other tokenizers, more weight on the prose, LLM keywords next to it: none beats the shipped configuration |
 | [`followup/`](followup/README.md) | the follow-up benchmark: where a full-text index pays for itself, its protocol and its corpora |
 | [`AGENTS.md`](AGENTS.md) | code map, all commands, invariants, benchmark protocols |
-| [`docs/architecture.md`](docs/architecture.md) | data flow, decisions that are expensive to change, what to watch as it grows |
-| `src/newsearch/` · `indexer/` | search, API, MCP, benchmarks (Python) · crawl, extraction, LLM keywords, index, experimental server (Rust) |
+| [`docs/architecture.md`](docs/architecture.md) | layers, the query and indexing paths, decisions, practices and where each is enforced |
+| `src/newsearch/engine/` · `benchmarks/` · `surfaces/` | ranking and index files · the benchmarks · API, UI, MCP, CLI (Python) |
+| `indexer/` | crawl, extraction, LLM keywords, index; the experimental search server (Rust) |
 
 Fonts: Inter and Red Hat Mono are bundled under the SIL Open Font License. The display face,
 Feature Deck, is licensed and not in this repository; a system serif is used unless you drop
-`FeatureDeck-Regular-Web.woff2` in `src/newsearch/static/fonts/local/`.
+`FeatureDeck-Regular-Web.woff2` in `src/newsearch/surfaces/static/fonts/local/`.

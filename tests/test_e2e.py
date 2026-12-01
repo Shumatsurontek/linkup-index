@@ -13,8 +13,11 @@ from contextlib import contextmanager
 from conftest import FAST_CRAWL, article, fake_ollama, site
 from fastapi.testclient import TestClient
 
-from newsearch import config, evaluation, mcp_server, pipeline, report, snapshot
-from newsearch.api import create_app
+from newsearch import config
+from newsearch.engine import pipeline, snapshot
+from newsearch.benchmarks import evaluation, report
+from newsearch.surfaces import mcp_server
+from newsearch.surfaces.api import create_app
 
 ARMS = config.EXPERIMENT
 

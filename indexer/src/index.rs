@@ -23,6 +23,9 @@ use crate::store::{self, Fail, Paths, TOKENIZER, text};
 const STORED: [&str; 4] = ["id", "source", "published_at", "url"];
 const INDEXABLE: [&str; 4] = ["title", "summary", "body", "keywords"];
 const KEYWORD_SEPARATOR: &str = "\n";
+/// Tokenizers an experiment may build with. The default is `store::TOKENIZER`, which every
+/// served index uses; the value is pasted into the schema, so only these strings are accepted.
+const TOKENIZERS: [&str; 3] = [TOKENIZER, "unicode61 remove_diacritics 2", "trigram remove_diacritics 1"];
 
 struct Rows {
     snapshot_id: String,
@@ -39,10 +42,10 @@ fn validate(columns: &[String]) -> Result<(), Fail> {
 }
 
 /// Reads what the columns need. Fails with `unavailable` if a needed input is missing.
-fn load_rows(paths: &Paths, columns: &[String]) -> Result<Rows, Fail> {
+fn load_rows(paths: &Paths, columns: &[String], tokenizer: &str) -> Result<Rows, Fail> {
     validate(columns)?;
     let (snapshot_id, articles) = store::load_articles(paths)?;
-    let mut identity: Vec<String> = vec![snapshot_id.clone(), TOKENIZER.to_string()];
+    let mut identity: Vec<String> = vec![snapshot_id.clone(), tokenizer.to_string()];
     identity.extend(columns.iter().cloned());
     let has = |name: &str| columns.iter().any(|column| column == name);
 
@@ -93,7 +96,7 @@ fn load_rows(paths: &Paths, columns: &[String]) -> Result<Rows, Fail> {
     Ok(Rows { snapshot_id, index_id, rows })
 }
 
-fn schema(columns: &[String]) -> String {
+fn schema(columns: &[String], tokenizer: &str) -> String {
     // Indexed columns come first, in the arm's order: bm25() weights are positional.
     let mut declared: Vec<String> = columns.to_vec();
     if !columns.iter().any(|column| column == "keywords") {
@@ -101,7 +104,7 @@ fn schema(columns: &[String]) -> String {
     }
     declared.extend(STORED.iter().map(|column| format!("{column} UNINDEXED")));
     format!(
-        "CREATE VIRTUAL TABLE articles USING fts5({}, tokenize = '{TOKENIZER}');
+        "CREATE VIRTUAL TABLE articles USING fts5({}, tokenize = '{tokenizer}');
          CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);",
         declared.join(", ")
     )
@@ -112,7 +115,7 @@ fn index_path(directory: &Path, index_id: &str) -> PathBuf {
 }
 
 /// Timed from reading the local inputs to the renamed, queryable file. No network.
-fn build_into(loaded: &Rows, columns: &[String], directory: &Path) -> Result<PathBuf, Fail> {
+fn build_into(loaded: &Rows, columns: &[String], tokenizer: &str, directory: &Path) -> Result<PathBuf, Fail> {
     fs::create_dir_all(directory)?;
     let target = index_path(directory, &loaded.index_id);
     // The temp name is unique to this build. With a shared name, two processes building the same
@@ -130,7 +133,7 @@ fn build_into(loaded: &Rows, columns: &[String], directory: &Path) -> Result<Pat
     stored.extend(STORED);
 
     let mut conn = Connection::open(&tmp.0)?;
-    conn.execute_batch(&schema(columns))?;
+    conn.execute_batch(&schema(columns, tokenizer))?;
     let transaction = conn.transaction()?;
     {
         // Rows arrive sorted by article id; inserting in that order keeps builds comparable.
@@ -143,7 +146,7 @@ fn build_into(loaded: &Rows, columns: &[String], directory: &Path) -> Result<Pat
             ("snapshot_id", loaded.snapshot_id.clone()),
             ("index_id", loaded.index_id.clone()),
             ("article_count", loaded.rows.len().to_string()),
-            ("tokenizer", TOKENIZER.to_string()),
+            ("tokenizer", tokenizer.to_string()),
             ("columns", columns.join(",")),
         ] {
             meta.execute([key, value.as_str()])?;
@@ -173,15 +176,20 @@ pub struct Options {
     pub out: Option<PathBuf>,
     /// Do nothing when the index file already exists: `ensure` in Python.
     pub if_missing: bool,
+    /// One of TOKENIZERS. Anything but the default is for experiments: servers refuse to open it.
+    pub tokenizer: String,
 }
 
 pub fn run(paths: &Paths, options: &Options) -> Result<Value, Fail> {
     let started = Instant::now();
-    let loaded = load_rows(paths, &options.columns)?;
+    if !TOKENIZERS.contains(&options.tokenizer.as_str()) {
+        return Err(Fail::new(format!("tokenizer must be one of {TOKENIZERS:?}; got {:?}", options.tokenizer)));
+    }
+    let loaded = load_rows(paths, &options.columns, &options.tokenizer)?;
     let directory = options.out.clone().unwrap_or_else(|| paths.index());
     let existing = index_path(&directory, &loaded.index_id);
     let built = !(options.if_missing && existing.exists());
-    let target = if built { build_into(&loaded, &options.columns, &directory)? } else { existing };
+    let target = if built { build_into(&loaded, &options.columns, &options.tokenizer, &directory)? } else { existing };
     let indexed_words: usize = loaded.rows.iter().map(|row| options.columns.iter().map(|column| text(row, column).split_whitespace().count()).sum::<usize>()).sum();
     Ok(json!({
         "index_id": loaded.index_id,

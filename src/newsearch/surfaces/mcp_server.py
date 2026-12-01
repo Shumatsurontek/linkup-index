@@ -15,7 +15,9 @@ import threading
 
 from mcp.server.mcpserver import MCPServer
 
-from newsearch import config, disclosure, evaluation, index, report, retrieval
+from newsearch import config
+from newsearch.engine import disclosure, index, retrieval
+from newsearch.benchmarks import evaluation, report
 from newsearch.config import Paths
 
 AGENT_LIMIT = config.RECALL_DEPTH  # ten cards: the depth the benchmark's recall is measured at

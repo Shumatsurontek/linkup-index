@@ -110,6 +110,8 @@ VARIANTS = {
         # The body is long: at weight 1 it buries the articles that have none (publishers who refuse
         # the crawler). 0.5 was picked on the development queries only, among a small grid whose
         # points all sit within one document of each other; it halves that bias.
+        # Re-tested with other tokenizers, a wider grid and LLM keywords next to the prose: nothing
+        # beat it on both dev and held-out (docs/tuning.md).
         Variant("plus_prose", "+ crawled article prose", ("title", "summary", "body"), (1.0, 1.0, 0.5), "prose"),
         Variant("plus_keywords", "+ keywords written by a small LLM", ("title", "summary", "keywords"), (1.0, 1.0, 1.0), "llm"),
     )

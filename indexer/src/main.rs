@@ -34,7 +34,7 @@ const USAGE: &str = "usage: newsearch-indexer <crawl|prune|enrich|index> --root 
   crawl   [--delay-ms N] [--timeout-ms N] [--total-timeout-ms N]
   prune
   enrich  [--ollama-url URL] [--timeout-ms N]
-  index   --columns title,summary[,body|,keywords] [--out DIR] [--if-missing]
+  index   --columns title,summary[,body][,keywords] [--out DIR] [--if-missing] [--tokenizer T]
        newsearch-indexer serve --config FILE [--host H] [--port N] [--workers N]
        newsearch-indexer load --base-url URL --queries FILE --variant ID --clients N --requests N [--warmups N]";
 
@@ -128,6 +128,7 @@ fn run(args: &[String]) -> Result<serde_json::Value, Fail> {
                 columns: columns.split(',').map(str::to_string).collect(),
                 out: options.get("out").map(PathBuf::from),
                 if_missing: options.contains_key("if-missing"),
+                tokenizer: options.get("tokenizer").cloned().unwrap_or_else(|| store::TOKENIZER.to_string()),
             })
         }
         other => Err(Fail::new(format!("unknown stage {other:?}\n{USAGE}"))),

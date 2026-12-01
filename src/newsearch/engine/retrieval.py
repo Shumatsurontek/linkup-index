@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from newsearch.config import MAX_LIMIT, MAX_OFFSET, MAX_QUERY_CHARS, MAX_QUERY_TOKENS, REQUEST_MIN_WORDS, Variant
-from newsearch.index import KEYWORD_SEPARATOR, Index
+from newsearch.engine.index import KEYWORD_SEPARATOR, Index
 
 # Letters and digits only. Whatever the user types (quotes, apostrophes, FTS5 operators,
 # column filters) is reduced to bare words before it reaches the index.

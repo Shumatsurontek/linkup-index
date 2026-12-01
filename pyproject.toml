@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.scripts]
-newsearch = "newsearch.cli:main"
+newsearch = "newsearch.surfaces.cli:main"
 
 [dependency-groups]
 dev = ["pytest>=8", "psutil>=6"]

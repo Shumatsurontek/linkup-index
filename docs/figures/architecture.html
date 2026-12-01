@@ -1,0 +1,173 @@
+<!doctype html>
+<!-- Source of docs/architecture.png. Render it with:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+       --force-device-scale-factor=2 --window-size=1600,1500 --screenshot=docs/architecture.png docs/figures/architecture.html
+     Structure only, no measured number: nothing here can go stale when a benchmark is re-run.
+     Colours are the app's (src/newsearch/surfaces/static/styles.css); fonts are the bundled open ones. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>newsearch · architecture</title>
+<style>
+@font-face { font-family: 'Inter'; src: url('../../src/newsearch/surfaces/static/fonts/InterVariable.woff2') format('woff2'); font-weight: 100 900; }
+@font-face { font-family: 'Red Hat Mono'; src: url('../../src/newsearch/surfaces/static/fonts/RedHatMono-VF.woff2') format('woff2'); font-weight: 300 700; }
+:root {
+  --paper: #FCFAF8; --cream: #F8F5F1; --white: #FFFFFF; --ink: #1B1A19; --head: #252423; --text: #5F5C59; --mute: #8E8985;
+  --border: #E8E2DC; --faded: #F0EBE5; --coral: #FB6B4B;
+  --control: #3F7BC4; --control-wash: #EAF2FB; --prose: #F25C3B; --prose-wash: #FEF0EC; --llm: #7A52D6; --llm-wash: #F0EAFE; --rust: #B7410E; --rust-wash: #FBEFE8;
+  --serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --sans: 'Inter', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Red Hat Mono', ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--paper); color: var(--head); font: 15px/1.45 var(--sans); -webkit-font-smoothing: antialiased; width: 1600px; padding: 44px 48px 40px; }
+h1 { font: 400 36px/1.1 var(--serif); letter-spacing: -0.01em; }
+h1 span { color: var(--mute); }
+.lede { margin-top: 8px; color: var(--text); font-size: 16px; }
+.label { font: 500 11.5px/1.3 var(--mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--text); }
+.mono { font: 13px/1.35 var(--mono); color: var(--head); }
+.small { font-size: 13px; color: var(--text); }
+
+.grid { display: grid; grid-template-columns: 1fr 360px; gap: 0 26px; margin-top: 30px; }
+.stack { display: grid; gap: 0; }
+.layer { background: var(--white); border: 1px solid var(--faded); border-radius: 18px; padding: 18px 22px 20px; position: relative; }
+.layer > header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.layer > header .name { font: 400 22px/1 var(--serif); }
+.layer > header .path { font: 12.5px var(--mono); color: var(--mute); }
+.layer > header .tag { margin-left: auto; font: 500 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); background: var(--cream); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; }
+.row { display: flex; gap: 12px; align-items: stretch; }
+.box { flex: 1; border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px 12px; background: var(--white); min-width: 0; }
+.box b { display: block; font-weight: 600; font-size: 15px; margin-bottom: 3px; }
+.box.dashed { border-style: dashed; border-color: var(--rust); background: var(--rust-wash); }
+.box.cream { background: var(--cream); }
+
+.callers { display: flex; gap: 12px; margin-bottom: 0; }
+.caller { flex: 1; text-align: center; padding: 8px 0 4px; }
+.caller b { font: 400 18px var(--serif); }
+.link { display: flex; justify-content: center; align-items: center; gap: 10px; height: 38px; color: var(--mute); font: 12.5px var(--mono); }
+.link i { font-style: normal; font-size: 18px; color: var(--mute); }
+
+.levels { display: flex; gap: 6px; margin-top: 8px; }
+.levels span { flex: 1; text-align: center; white-space: nowrap; font: 11.5px var(--mono); padding: 5px 0; border-radius: 8px; background: var(--cream); border: 1px solid var(--border); }
+
+.stages { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; align-items: stretch; }
+.stage { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: var(--white); position: relative; margin-right: 26px; }
+.stage:last-child { margin-right: 0; }
+.stage:not(:last-child)::after { content: "→"; position: absolute; right: -22px; top: 50%; transform: translateY(-50%); color: var(--mute); font-size: 18px; }
+.stage .n { font: 500 11px var(--mono); color: var(--mute); }
+.stage b { display: block; font-weight: 600; font-size: 15px; }
+.stage .out { display: block; margin-top: 6px; font: 12px var(--mono); color: var(--text); }
+.stage.python { background: var(--cream); }
+.stage.llm { border-color: var(--llm); background: var(--llm-wash); }
+
+.files { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 12px; }
+.arms { display: grid; gap: 6px; margin-top: 8px; }
+.arm { display: flex; align-items: center; gap: 8px; font: 12.5px var(--mono); border-radius: 8px; padding: 5px 9px; background: var(--w); border: 1px solid var(--c); }
+.arm .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+.arm.control { --c: var(--control); --w: var(--control-wash); }
+.arm.prose { --c: var(--prose); --w: var(--prose-wash); }
+.arm.llm { --c: var(--llm); --w: var(--llm-wash); }
+
+.side { background: var(--white); border: 1px solid var(--faded); border-radius: 18px; padding: 18px 20px 20px; display: flex; flex-direction: column; }
+.side > header .name { font: 400 22px/1 var(--serif); }
+.side > header .path { display: block; margin-top: 6px; font: 12.5px var(--mono); color: var(--mute); }
+.bench { border-top: 1px solid var(--faded); padding: 11px 0 10px; }
+.bench:first-of-type { margin-top: 14px; }
+.bench b { font-weight: 600; font-size: 15px; }
+.bench .small { display: block; margin-top: 2px; }
+.sink { margin-top: auto; background: var(--cream); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; }
+
+.foot { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 22px; }
+.rule { border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; background: var(--white); }
+.rule b { font-weight: 600; }
+.order { font: 13px var(--mono); color: var(--head); margin-top: 4px; }
+.order em { font-style: normal; color: var(--coral); }
+</style>
+</head>
+<body>
+
+<h1>newsearch <span>· how it is built</span></h1>
+<p class="lede">A query is one SQL statement on a local file. Everything that is expensive happens before, in a Rust binary that only writes files. Python only reads them.</p>
+
+<div class="grid">
+  <div class="stack">
+    <div class="callers">
+      <div class="caller"><b>A person</b><div class="small">browser</div></div>
+      <div class="caller"><b>An agent</b><div class="small">Claude Code, any MCP client</div></div>
+      <div class="caller"><b>A terminal</b><div class="small">scripts, benchmarks</div></div>
+    </div>
+    <div class="link"><i>↓</i></div>
+
+    <section class="layer">
+      <header><span class="name">Surfaces</span><span class="path">src/newsearch/surfaces/</span><span class="tag">layer 3</span></header>
+      <div class="row">
+        <div class="box"><b>UI + HTTP API</b><span class="mono">api.py · static/</span><div class="small">Search, Compare, Pipeline, Evaluation. <span class="mono">GET /api/search</span></div></div>
+        <div class="box"><b>MCP tools</b><span class="mono">mcp_server.py</span><div class="small"><span class="mono">search · disclose · compare_indexes · benchmark</span>; locked to one index for the agent benchmark</div></div>
+        <div class="box"><b>CLI</b><span class="mono">cli.py</span><div class="small"><span class="mono">newsearch serve · search · eval · bench · mcp · …</span></div></div>
+      </div>
+    </section>
+    <div class="link"><i>↓</i> search(q, index) · disclose(id, level)</div>
+
+    <section class="layer">
+      <header><span class="name">Engine</span><span class="path">src/newsearch/engine/</span><span class="tag">layer 1</span></header>
+      <div class="row">
+        <div class="box" style="flex:1.1"><b>Ranking</b><span class="mono">retrieval.py</span><div class="small">The only definition of ranking. A long request is reduced to what it asks for, then one FTS5 statement, BM25, ties by id.</div></div>
+        <div class="box" style="flex:1.35"><b>Progressive disclosure</b><span class="mono">disclosure.py</span><div class="small">A result grows only when asked:</div>
+          <div class="levels"><span>L0 card</span><span>L1 summary</span><span>L2 passages</span><span>L3 full text</span></div></div>
+        <div class="box dashed" style="flex:0.9"><b>Rust search server</b><span class="mono">indexer/src/serve.rs</span><div class="small">Experimental. Same rules, written for it by <span class="mono">rustserver.py</span>; a test holds its answers identical.</div></div>
+      </div>
+    </section>
+    <div class="link"><i>↓</i> reads only · memory-mapped</div>
+
+    <section class="layer" style="background:var(--cream)">
+      <header><span class="name">Files: the contract between Rust and Python</span><span class="path">data/</span><span class="tag">config.Paths = store::Paths</span></header>
+      <div class="files">
+        <div class="box"><b>Snapshot</b><span class="mono">data/snapshot/</span><div class="small">Articles, crawl status, LLM keywords. Committed: the corpus version is its hash.</div></div>
+        <div class="box"><b>Local caches</b><span class="mono">data/pages/ · data/bodies/</span><div class="small">Publishers' text. Never committed; refusals are final.</div></div>
+        <div class="box"><b>One index per arm</b><span class="mono">data/index/news-&lt;hash&gt;.sqlite</span><div class="small">Named by a hash of all its inputs, never written twice.</div>
+          <div class="arms">
+            <div class="arm control"><span class="dot"></span>summary_only · title + summary</div>
+            <div class="arm prose"><span class="dot"></span>plus_prose · + article text</div>
+            <div class="arm llm"><span class="dot"></span>plus_keywords · + LLM keywords</div>
+          </div></div>
+      </div>
+    </section>
+    <div class="link"><i>↑</i> writes a temp file, then renames it</div>
+
+    <section class="layer">
+      <header><span class="name">Indexing</span><span class="path">indexer/ (Rust) · engine/ingest.py</span><span class="tag">batch, before any query</span></header>
+      <div class="stages">
+        <div class="stage python"><span class="n">1 · python</span><b>Feeds</b><span class="out">→ articles.jsonl</span></div>
+        <div class="stage"><span class="n">2 · rust</span><b>Crawl</b><span class="out">robots.txt, polite → pages/</span></div>
+        <div class="stage"><span class="n">3 · rust</span><b>Prune</b><span class="out">HTML → prose → bodies/</span></div>
+        <div class="stage llm"><span class="n">4 · rust + small LLM</span><b>Enrich</b><span class="out">→ keywords.jsonl</span></div>
+        <div class="stage"><span class="n">5 · rust</span><b>Index</b><span class="out">FTS5 → news-&lt;hash&gt;.sqlite</span></div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="side">
+    <header><span class="name">Benchmarks</span><span class="path">src/newsearch/benchmarks/ · layer 2</span></header>
+    <div class="small" style="margin-top:8px">Use the engine like a caller would; write <span class="mono">eval/results/</span>. Rules are fixed before each run.</div>
+    <div class="bench"><b>Relevance</b><span class="small">Recall@10, blind judgments, paired bootstrap; <span class="mono">decide()</span> picks the index</span></div>
+    <div class="bench"><b>Performance</b><span class="small">ranking in-process; Python and Rust servers under one load generator</span></div>
+    <div class="bench"><b>Agent</b><span class="small">one agent per index through MCP, answers graded blind, control run twice</span></div>
+    <div class="bench"><b>Follow-up</b><span class="small">where full text pays: screening a name, across languages</span></div>
+    <div class="bench"><b>Tuning</b><span class="small">tokenizers and weights, chosen on dev, confirmed on held-out</span></div>
+    <div class="sink" style="margin-top:14px; background:var(--white)"><span class="label">rules fixed before each run</span>
+      <div class="small" style="margin-top:6px"><span class="mono">config.DECISION</span> picks the index · <span class="mono">followup/PROTOCOL.md</span> · the rule in <span class="mono">tuning.py</span>. Each result file records the hash of the rule it was judged by.</div></div>
+    <div class="sink" style="margin-top:10px; background:var(--white)"><span class="label">reaching a surface</span>
+      <div class="small" style="margin-top:6px">The agent benchmark starts the MCP server as a command, never by import: the agent gets the same tools a user would.</div></div>
+    <div class="sink"><span class="label">report</span><div class="small" style="margin-top:4px">Result files → README, docs, Evaluation screen. Generated, and checked in tests: never typed by hand.</div></div>
+  </aside>
+</div>
+
+<div class="foot">
+  <div class="rule"><b>Imports only flow down.</b> <span class="small">Enforced by <span class="mono">tests/test_architecture.py</span>.</span>
+    <div class="order">surfaces <em>→</em> benchmarks <em>→</em> engine <em>→</em> config</div></div>
+  <div class="rule"><b>config.py</b> <span class="small">(layer 0): paths, bounds, the three arms and the decision rule, read by every layer.</span>
+    <div class="order">The engine knows nothing of HTTP, MCP or how it is scored.</div></div>
+</div>
+
+</body>
+</html>
