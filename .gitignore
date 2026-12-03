@@ -10,12 +10,22 @@ data/pages/
 data/bodies/
 # Transcripts of the agent benchmark quote the articles the agent opened.
 data/agent/
+# One vector per article and per source: rebuilt by `newsearch embed`. What is derived from
+# them (data/snapshot/map.jsonl) is committed; the vectors are not.
+data/embeddings/
 # Follow-up benchmarks have their own corpus root, with the same local caches.
 followup/*/data/pages/
 followup/*/data/bodies/
 followup/*/data/index/
 followup/*/data/agent/
+followup/*/data/embeddings/
 followup/*/local/
+# A corpus that refreshes itself (`newsearch watch`): it changes every few minutes and is
+# never the benchmark's corpus, so none of it is committed.
+live/
+# A large corpus harvested from an archive (`newsearch harvest`): hundreds of megabytes of
+# publishers' text. Only the small result files under eval/results/ are committed.
+scale/
 # Optional licensed display font, dropped in by hand (see README).
 src/newsearch/surfaces/static/fonts/local/
 # Rust build output.

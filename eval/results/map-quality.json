@@ -1,0 +1,189 @@
+{
+ "run_at": "2026-12-03T15:56:53Z",
+ "snapshot_id": "6f1d24c647e2",
+ "neighbours": 10,
+ "queries_with_enough_relevant": 30,
+ "queries_scored": 30,
+ "bootstrap": {
+  "draws": 2000,
+  "seed": 20261201,
+  "confidence": 0.95
+ },
+ "sources": {
+  "lexical": {
+   "role": "control",
+   "available": true,
+   "source_digest": "a97d87c8ffbb",
+   "articles": 795,
+   "without_vector": 0,
+   "mean": 0.932989417989418,
+   "by_split": {
+    "dev": 0.8941938178780284,
+    "holdout": 1.0
+   },
+   "gain": null,
+   "per_query": {
+    "q01": 0.6944444444444444,
+    "q02": 1.0,
+    "q03": 0.9285714285714286,
+    "q04": 0.95,
+    "q05": 0.75,
+    "q06": 0.6666666666666666,
+    "q07": 1.0,
+    "q08": 1.0,
+    "h01": 1.0,
+    "h02": 1.0,
+    "h03": 1.0,
+    "h04": 1.0,
+    "p01": 1.0,
+    "p02": 0.0,
+    "p03": 1.0,
+    "p04": 1.0,
+    "p05": 1.0,
+    "p06": 1.0,
+    "p07": 1.0,
+    "p09": 1.0,
+    "k01": 1.0,
+    "k02": 1.0,
+    "k03": 1.0,
+    "k04": 1.0,
+    "k05": 1.0,
+    "k06": 1.0,
+    "l02": 1.0,
+    "l03": 1.0,
+    "a02": 1.0,
+    "a12": 1.0
+   }
+  },
+  "ollama:bge-m3": {
+   "role": "candidate",
+   "available": true,
+   "source_digest": "7907646426070047",
+   "articles": 795,
+   "without_vector": 0,
+   "mean": 0.9687037037037036,
+   "by_split": {
+    "dev": 0.9549707602339182,
+    "holdout": 0.9924242424242423
+   },
+   "gain": {
+    "points": 3.571428571428572,
+    "interval_points": [
+     -0.6666666666666662,
+     10.682539682539684
+    ]
+   },
+   "per_query": {
+    "q01": 0.6111111111111112,
+    "q02": 1.0,
+    "q03": 1.0,
+    "q04": 1.0,
+    "q05": 0.8333333333333333,
+    "q06": 0.7000000000000001,
+    "q07": 1.0,
+    "q08": 1.0,
+    "h01": 1.0,
+    "h02": 1.0,
+    "h03": 1.0,
+    "h04": 1.0,
+    "p01": 1.0,
+    "p02": 1.0,
+    "p03": 1.0,
+    "p04": 1.0,
+    "p05": 1.0,
+    "p06": 1.0,
+    "p07": 1.0,
+    "p09": 1.0,
+    "k01": 1.0,
+    "k02": 1.0,
+    "k03": 1.0,
+    "k04": 0.9166666666666666,
+    "k05": 1.0,
+    "k06": 1.0,
+    "l02": 1.0,
+    "l03": 1.0,
+    "a02": 1.0,
+    "a12": 1.0
+   }
+  },
+  "external:clipstral": {
+   "role": "reference",
+   "available": true,
+   "source_digest": "bfdaf7bd6fd65a1c",
+   "articles": 795,
+   "without_vector": 0,
+   "made_with": {
+    "source": "external:clipstral",
+    "repo": "mistralai/Mistral-Multimodal-Embed-1B",
+    "revision": "bfdaf7bd6fd65a1c3c5cbb3cecf884ce153751ff",
+    "torch": "2.15.0",
+    "transformers": "5.25.1",
+    "dtype": "float32",
+    "device": "cpu",
+    "batch": 16,
+    "articles": 795,
+    "dims": 1024,
+    "wall_s": 134.1
+   },
+   "mean": 0.9617592592592593,
+   "by_split": {
+    "dev": 0.9571637426900584,
+    "holdout": 0.9696969696969696
+   },
+   "gain": {
+    "points": 2.876984126984127,
+    "interval_points": [
+     -2.5515873015873023,
+     10.59920634920635
+    ]
+   },
+   "per_query": {
+    "q01": 0.6527777777777778,
+    "q02": 1.0,
+    "q03": 1.0,
+    "q04": 1.0,
+    "q05": 0.8333333333333333,
+    "q06": 0.7000000000000001,
+    "q07": 1.0,
+    "q08": 1.0,
+    "h01": 1.0,
+    "h02": 1.0,
+    "h03": 1.0,
+    "h04": 1.0,
+    "p01": 1.0,
+    "p02": 1.0,
+    "p03": 1.0,
+    "p04": 1.0,
+    "p05": 1.0,
+    "p06": 1.0,
+    "p07": 1.0,
+    "p09": 1.0,
+    "k01": 1.0,
+    "k02": 1.0,
+    "k03": 1.0,
+    "k04": 1.0,
+    "k05": 1.0,
+    "k06": 1.0,
+    "l02": 1.0,
+    "l03": 1.0,
+    "a02": 0.6666666666666666,
+    "a12": 1.0
+   }
+  }
+ },
+ "verdict": {
+  "source": "lexical",
+  "passing": [],
+  "rule": [
+   "for each benchmark query with at least 2 articles judged relevant, and each of those articles: the share of its 10 nearest articles that are relevant to the same query, out of the most it could have (the smaller of 10 and the other relevant articles)",
+   "a candidate replaces the control only if the 95% interval of its gain over the control, paired by query, is entirely above zero",
+   "if several candidates pass, the one with the largest mean gain wins, the first listed on a tie; if none passes, the control stays",
+   "a reference source is scored the same way and reported, and is never the verdict"
+  ]
+ },
+ "limits": [
+  "This scores the vectors, not the clusters or the two-dimensional drawing made from them.",
+  "Relevance judgments were pooled from the top 5 of BM25 indexes, so articles sharing words were more likely to be judged: this favours the lexical control.",
+  "Only queries with at least 2 articles judged relevant are scored."
+ ]
+}

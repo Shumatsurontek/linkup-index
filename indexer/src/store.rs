@@ -63,6 +63,18 @@ impl Paths {
     pub fn keywords(&self) -> PathBuf {
         self.root.join("data/snapshot/keywords.jsonl")
     }
+    /// One line per article of a corpus harvested from an archive: language, provenance, fingerprint.
+    pub fn article_meta(&self) -> PathBuf {
+        self.root.join("data/snapshot/meta.jsonl")
+    }
+    /// Which files of the archive were read, and every refusal counted since the first run.
+    pub fn harvest_state(&self) -> PathBuf {
+        self.root.join("data/snapshot/harvest.json")
+    }
+    /// One line per host: what its robots.txt answered and which articles it holds back.
+    pub fn robots(&self) -> PathBuf {
+        self.root.join("data/snapshot/robots.jsonl")
+    }
     // Local caches, gitignored: publishers' full text is never redistributed.
     pub fn pages(&self) -> PathBuf {
         self.root.join("data/pages")
@@ -81,6 +93,34 @@ impl Paths {
     }
     pub fn fetch_log(&self) -> PathBuf {
         self.pages().join("_fetch.json")
+    }
+    // The topic map: one line per article (cluster, position), and how the clusters were made. Committed.
+    pub fn map_points(&self) -> PathBuf {
+        self.root.join("data/snapshot/map.jsonl")
+    }
+    pub fn map_meta(&self) -> PathBuf {
+        self.root.join("data/snapshot/map.json")
+    }
+    // Vectors and what is derived from them on this machine: a local cache, gitignored.
+    pub fn embeddings(&self) -> PathBuf {
+        self.root.join("data/embeddings")
+    }
+    /// One line per article: its vector for one source (`embed::slug`).
+    pub fn vectors(&self, slug: &str) -> PathBuf {
+        self.embeddings().join(format!("{slug}.vec"))
+    }
+    pub fn neighbours(&self, slug: &str) -> PathBuf {
+        self.embeddings().join(format!("{slug}.neighbours.jsonl"))
+    }
+    pub fn embedding_inputs(&self) -> PathBuf {
+        self.embeddings().join("inputs.jsonl")
+    }
+    pub fn lexical_model(&self) -> PathBuf {
+        self.embeddings().join("lexical.model.json")
+    }
+    /// What `map --assign` needs to place a new article without moving the others.
+    pub fn map_state(&self) -> PathBuf {
+        self.embeddings().join("map-state.json")
     }
 }
 

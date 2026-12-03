@@ -1,8 +1,8 @@
 //! Stage 2: article URL -> raw HTML, kept in a local gitignored cache.
 //!
-//! Polite by construction: robots.txt is honoured, each host is fetched by one connection with
-//! a pause between requests, and a publisher's refusal (401/403/451) is recorded and never
-//! retried or worked around.
+//! Polite by construction: robots.txt is honoured (`robots.rs`), each host is fetched by one
+//! connection with a pause between requests, and a publisher's refusal (401/403/451) is recorded
+//! and never retried or worked around.
 
 use std::collections::BTreeMap;
 use std::error::Error as _;
@@ -16,22 +16,23 @@ use flate2::Compression;
 use flate2::write::GzEncoder;
 use serde_json::{Value, json};
 
+use crate::robots::{self, Verdict};
 use crate::store::{self, Fail, Paths, text};
 
 pub const USER_AGENT: &str = "newsearch/0.3 (research crawler; honours robots.txt)";
-const PRODUCT_TOKEN: &str = "newsearch";
-const ATTEMPTS: u32 = 2; // one retry, only for timeouts and 5xx
+pub const ATTEMPTS: u32 = 2; // one retry, only for timeouts and 5xx
 const MAX_PAGE_BYTES: usize = 3_000_000;
-const MAX_HOSTS_IN_PARALLEL: usize = 16;
+pub const MAX_HOSTS_IN_PARALLEL: usize = 16;
 const HOST_GIVE_UP_AFTER: u32 = 3; // consecutive timeouts before the rest of a host is skipped this run
 const MAX_REDIRECTS: u32 = 5;
 
 pub struct Options {
     /// One connection per host, this pause between its requests.
     pub delay: Duration,
-    /// Per network phase (connect, each read).
+    /// To connect.
     pub timeout: Duration,
-    /// Per request, start to last byte: a host that drips bytes cannot hold a worker.
+    /// Per request, from the first byte sent to the last byte read, redirects included: a host
+    /// that drips its answer, headers or body, cannot hold a worker.
     pub total_timeout: Duration,
 }
 
@@ -42,85 +43,15 @@ impl Default for Options {
 }
 
 /// `scheme://host[:port]` of a URL, and the path + query that robots rules apply to.
-fn split_url(url: &str) -> Option<(&str, &str)> {
+pub fn split_url(url: &str) -> Option<(&str, &str)> {
     let after_scheme = url.find("://")? + 3;
     let path_start = url[after_scheme..].find('/').map(|i| after_scheme + i).unwrap_or(url.len());
     Some((&url[..path_start], if path_start == url.len() { "/" } else { &url[path_start..] }))
 }
 
-// --- robots.txt, after RFC 9309 --------------------------------------------------------------
-
-/// The rules that apply to this crawler: (allow, pattern). None = no restriction.
-struct Robots(Vec<(bool, String)>);
-
-impl Robots {
-    fn allow_all() -> Self {
-        Robots(Vec::new())
-    }
-    fn disallow_all() -> Self {
-        Robots(vec![(false, "/".to_string())])
-    }
-
-    /// The group naming this crawler wins over the `*` group; consecutive User-agent lines share a group.
-    fn parse(body: &str) -> Self {
-        let mut groups: Vec<(Vec<String>, Vec<(bool, String)>)> = Vec::new();
-        let mut in_agents = false;
-        for line in body.lines() {
-            let line = line.split('#').next().unwrap_or("").trim();
-            let Some((key, value)) = line.split_once(':') else { continue };
-            let (key, value) = (key.trim().to_ascii_lowercase(), value.trim());
-            match key.as_str() {
-                "user-agent" => {
-                    if !in_agents {
-                        groups.push((Vec::new(), Vec::new()));
-                    }
-                    groups.last_mut().expect("just pushed").0.push(value.to_ascii_lowercase());
-                    in_agents = true;
-                }
-                "allow" | "disallow" => {
-                    in_agents = false;
-                    if let Some(group) = groups.last_mut() {
-                        if !value.is_empty() {
-                            group.1.push((key == "allow", value.to_string()));
-                        }
-                    }
-                }
-                _ => in_agents = false,
-            }
-        }
-        let named = groups.iter().find(|(agents, _)| agents.iter().any(|agent| agent != "*" && PRODUCT_TOKEN.starts_with(agent.as_str())));
-        let chosen = named.or_else(|| groups.iter().find(|(agents, _)| agents.iter().any(|agent| agent == "*")));
-        Robots(chosen.map(|(_, rules)| rules.clone()).unwrap_or_default())
-    }
-
-    /// The longest matching pattern decides; on a tie, allow.
-    fn allows(&self, path: &str) -> bool {
-        let mut best: Option<(usize, bool)> = None;
-        for (allow, pattern) in &self.0 {
-            if matches(pattern.as_bytes(), path.as_bytes()) {
-                let rank = (pattern.len(), *allow);
-                if best.is_none_or(|current| rank > current) {
-                    best = Some(rank);
-                }
-            }
-        }
-        best.is_none_or(|(_, allow)| allow)
-    }
-}
-
-/// Prefix match with `*` (any run of characters) and a trailing `$` (end of path).
-fn matches(pattern: &[u8], path: &[u8]) -> bool {
-    match pattern.split_first() {
-        None => true,
-        Some((b'$', rest)) if rest.is_empty() => path.is_empty(),
-        Some((b'*', rest)) => (0..=path.len()).any(|skip| matches(rest, &path[skip..])),
-        Some((first, rest)) => path.first() == Some(first) && matches(rest, &path[1..]),
-    }
-}
-
 // --- fetching --------------------------------------------------------------------------------
 
-fn is_timeout(error: &ureq::Transport) -> bool {
+pub fn is_timeout(error: &ureq::Transport) -> bool {
     let mut source = error.source();
     while let Some(inner) = source {
         if let Some(io_error) = inner.downcast_ref::<io::Error>() {
@@ -172,40 +103,66 @@ fn fetch_one(agent: &ureq::Agent, url: &str, options: &Options) -> (Value, Optio
         if !response.content_type().contains("html") {
             return (record("not_html", Some(code), 0), None);
         }
-        let mut reader = response.into_reader();
-        let mut body = Vec::new();
-        let mut chunk = [0u8; 16 * 1024];
-        let outcome = loop {
-            match reader.read(&mut chunk) {
-                Ok(0) => break "ok",
-                Ok(read) => {
-                    body.extend_from_slice(&chunk[..read]);
-                    if body.len() > MAX_PAGE_BYTES {
-                        break "too_large";
-                    }
-                    if Instant::now() > deadline {
-                        break "timeout";
-                    }
-                }
-                Err(_) => break "timeout", // a read that stalls past the phase timeout
-            }
-        };
-        match outcome {
-            "ok" => return (record("ok", Some(code), body.len()), Some(body)),
-            "too_large" => return (record("too_large", Some(code), body.len()), None),
-            _ => last = record("timeout", None, 0),
+        match read_capped(response.into_reader(), MAX_PAGE_BYTES, deadline) {
+            (body, ReadEnd::Complete) => return (record("ok", Some(code), body.len()), Some(body)),
+            (body, ReadEnd::TooLarge) => return (record("too_large", Some(code), body.len()), None),
+            (_, ReadEnd::TimedOut) => last = record("timeout", None, 0),
         }
     }
     (last, None)
 }
 
-fn robots_for(agent: &ureq::Agent, origin: &str) -> Robots {
-    // No robots.txt (4xx) means no restriction; an unreachable one means we do not crawl.
-    match agent.get(&format!("{origin}/robots.txt")).call() {
-        Ok(response) => response.into_string().map(|body| Robots::parse(&body)).unwrap_or_else(|_| Robots::disallow_all()),
-        Err(ureq::Error::Status(code, _)) if code < 500 => Robots::allow_all(),
-        Err(_) => Robots::disallow_all(),
+#[derive(Debug, PartialEq)]
+pub enum ReadEnd {
+    Complete,
+    /// More than the cap was sent: what was read is the first `cap` bytes.
+    TooLarge,
+    TimedOut,
+}
+
+/// Reads a response body in chunks so that a size cap and a total deadline hold while it
+/// downloads: a host that drips bytes, or sends without end, cannot hold a worker.
+pub fn read_capped(mut reader: impl Read, cap: usize, deadline: Instant) -> (Vec<u8>, ReadEnd) {
+    let mut body = Vec::new();
+    let mut chunk = [0u8; 16 * 1024];
+    loop {
+        match reader.read(&mut chunk) {
+            Ok(0) => return (body, ReadEnd::Complete),
+            Ok(read) => {
+                body.extend_from_slice(&chunk[..read]);
+                if body.len() > cap {
+                    body.truncate(cap);
+                    return (body, ReadEnd::TooLarge);
+                }
+                if Instant::now() > deadline {
+                    return (body, ReadEnd::TimedOut);
+                }
+            }
+            Err(_) => return (body, ReadEnd::TimedOut), // a read that stalls past the phase timeout
+        }
     }
+}
+
+/// One agent per host and per run: one connection, the crawler's name, every request bounded.
+/// The deadline is on the whole request. A timeout per read is not enough: a host that sends
+/// one byte of its headers every few seconds never trips it, and held a worker for minutes.
+pub fn agent(options: &Options) -> ureq::Agent {
+    ureq::AgentBuilder::new()
+        .user_agent(USER_AGENT)
+        .timeout_connect(options.timeout)
+        .timeout(options.total_timeout)
+        .redirects(MAX_REDIRECTS)
+        .build()
+}
+
+/// The articles of each `scheme://host[:port]`, the unit robots.txt and politeness apply to.
+pub fn by_origin(articles: &[Value]) -> BTreeMap<String, Vec<&Value>> {
+    let mut hosts: BTreeMap<String, Vec<&Value>> = BTreeMap::new();
+    for article in articles {
+        let origin = split_url(text(article, "url")).map(|(origin, _)| origin).unwrap_or("");
+        hosts.entry(origin.to_string()).or_default().push(article);
+    }
+    hosts
 }
 
 fn gzip(data: &[u8]) -> io::Result<Vec<u8>> {
@@ -214,22 +171,32 @@ fn gzip(data: &[u8]) -> io::Result<Vec<u8>> {
     encoder.finish()
 }
 
-fn crawl_host(origin: &str, articles: &[&Value], paths: &Paths, options: &Options) -> Result<BTreeMap<String, Value>, Fail> {
-    let agent = ureq::AgentBuilder::new()
-        .user_agent(USER_AGENT)
-        .timeout_connect(options.timeout)
-        .timeout_read(options.timeout)
-        .timeout_write(options.timeout)
-        .redirects(MAX_REDIRECTS)
-        .build();
-    let robots = robots_for(&agent, origin);
+/// What one host answered: a record per article asked about, how many page requests were
+/// sent, and the host's robots.txt line.
+struct HostRun {
+    records: BTreeMap<String, Value>,
+    requests: usize,
+    robots: Value,
+}
+
+/// `todo` are the articles still to fetch; `all` are every article of this host in the snapshot,
+/// so that the host's robots.txt line covers the corpus and not only this run.
+fn crawl_host(origin: &str, todo: &[&Value], all: &[&Value], paths: &Paths, options: &Options) -> Result<HostRun, Fail> {
+    let agent = agent(options);
+    let (outcome, robots_status) = robots::fetch(&agent, origin, options);
+    let delay = outcome.delay(options.delay);
     let mut records = BTreeMap::new();
     let mut timeouts_in_a_row = 0;
-    for (position, article) in articles.iter().enumerate() {
+    let mut requests = 0;
+    for article in todo {
         let (id, url) = (text(article, "id"), text(article, "url"));
         let path = split_url(url).map(|(_, path)| path).unwrap_or("/");
-        if !robots.allows(path) {
-            records.insert(id.to_string(), record("robots", None, 0));
+        // `robots` means "not requested because of robots.txt": a rule, or a file that could not
+        // be read. Which one is in `reason` here and in the host's line of robots.jsonl.
+        if let Verdict::Disallowed(reason) | Verdict::NotRequested(reason) = outcome.verdict(path) {
+            let mut blocked = record("robots", None, 0);
+            blocked["reason"] = json!(reason);
+            records.insert(id.to_string(), blocked);
             continue;
         }
         if timeouts_in_a_row >= HOST_GIVE_UP_AFTER {
@@ -240,9 +207,9 @@ fn crawl_host(origin: &str, articles: &[&Value], paths: &Paths, options: &Option
             records.insert(id.to_string(), skipped);
             continue;
         }
-        if position > 0 {
-            thread::sleep(options.delay);
-        }
+        // The pause follows every request to the host, robots.txt included.
+        thread::sleep(delay);
+        requests += 1;
         let (fetched, html) = fetch_one(&agent, url, options);
         timeouts_in_a_row = if text(&fetched, "status") == "timeout" { timeouts_in_a_row + 1 } else { 0 };
         if let Some(html) = html {
@@ -250,7 +217,7 @@ fn crawl_host(origin: &str, articles: &[&Value], paths: &Paths, options: &Option
         }
         records.insert(id.to_string(), fetched);
     }
-    Ok(records)
+    Ok(HostRun { records, requests, robots: robots::host_record(origin, &outcome, robots_status, all) })
 }
 
 fn save_log(paths: &Paths, log: &BTreeMap<String, Value>) -> Result<(), Fail> {
@@ -259,8 +226,9 @@ fn save_log(paths: &Paths, log: &BTreeMap<String, Value>) -> Result<(), Fail> {
 }
 
 /// Fetches every article not already answered. Resumable: a page in the cache, or a final
-/// answer (refused, missing, robots), is not requested again. Timeouts and errors are retried
-/// on the next run.
+/// answer (refused, missing), is not requested again. Timeouts and errors are retried on the
+/// next run, and so is an article robots.txt kept us from: the file is read again each run,
+/// because it changes and because it may only have been unreadable.
 pub fn run(paths: &Paths, options: &Options) -> Result<Value, Fail> {
     let started = Instant::now();
     let (_, articles) = store::load_articles(paths)?;
@@ -270,7 +238,8 @@ pub fn run(paths: &Paths, options: &Options) -> Result<Value, Fail> {
         Err(_) => BTreeMap::new(),
     };
 
-    const FINAL: [&str; 5] = ["refused", "missing", "robots", "too_large", "not_html"];
+    const FINAL: [&str; 4] = ["refused", "missing", "too_large", "not_html"];
+    let all = by_origin(&articles);
     let mut todo: BTreeMap<String, Vec<&Value>> = BTreeMap::new();
     for article in &articles {
         let id = text(article, "id");
@@ -284,29 +253,32 @@ pub fn run(paths: &Paths, options: &Options) -> Result<Value, Fail> {
         }
     }
 
-    let requested: usize = todo.values().map(Vec::len).sum();
-    let shared = Mutex::new(log);
+    let considered: usize = todo.values().map(Vec::len).sum();
+    let shared = Mutex::new((log, BTreeMap::<String, Value>::new(), 0usize));
     let hosts: Vec<(&String, &Vec<&Value>)> = todo.iter().collect();
     for batch in hosts.chunks(MAX_HOSTS_IN_PARALLEL) {
         thread::scope(|scope| -> Result<(), Fail> {
             let workers: Vec<_> = batch
                 .iter()
                 .map(|(origin, batch_articles)| {
-                    let shared = &shared;
+                    let (shared, all) = (&shared, &all);
                     scope.spawn(move || -> Result<(), Fail> {
-                        let records = crawl_host(origin, batch_articles, paths, options)?;
+                        let host = crawl_host(origin, batch_articles, &all[origin.as_str()], paths, options)?;
                         // Written after each host, so an interrupted crawl keeps every answer it got.
-                        let mut log = shared.lock().expect("crawl log lock");
-                        log.extend(records);
-                        save_log(paths, &log)
+                        let mut state = shared.lock().expect("crawl log lock");
+                        state.0.extend(host.records);
+                        state.1.insert(origin.to_string(), host.robots);
+                        state.2 += host.requests;
+                        save_log(paths, &state.0)
                     })
                 })
                 .collect();
             workers.into_iter().try_for_each(|worker| worker.join().expect("crawl worker panicked"))
         })?;
     }
-    let log = shared.into_inner().expect("crawl log lock");
+    let (log, robots_lines, requested) = shared.into_inner().expect("crawl log lock");
     save_log(paths, &log)?;
+    robots::save_hosts(paths, robots_lines, &all.keys().collect::<Vec<_>>())?;
 
     let mut statuses: BTreeMap<String, u64> = BTreeMap::new();
     let mut by_source: BTreeMap<String, BTreeMap<String, u64>> = BTreeMap::new();
@@ -322,6 +294,9 @@ pub fn run(paths: &Paths, options: &Options) -> Result<Value, Fail> {
     }
     Ok(json!({
         "articles": articles.len(),
+        // considered: not yet answered when the run started. requested: a page request was
+        // sent. The difference is what robots.txt or a host that stopped answering held back.
+        "considered_this_run": considered,
         "requested_this_run": requested,
         "statuses": statuses,
         "by_source": by_source,
@@ -337,16 +312,6 @@ pub fn run(paths: &Paths, options: &Options) -> Result<Value, Fail> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn robots_longest_match_decides_and_our_group_wins() {
-        let robots = Robots::parse("User-agent: *\nDisallow: /private\nAllow: /private/press\nDisallow: /*.pdf$\n\nUser-agent: othercrawler\nDisallow: /\n");
-        assert!(robots.allows("/news/a") && !robots.allows("/private/x") && robots.allows("/private/press/1"));
-        assert!(!robots.allows("/files/report.pdf") && robots.allows("/files/report.pdf?page=2"));
-        let named = Robots::parse("User-agent: *\nAllow: /\n\nUser-agent: Newsearch\nDisallow: /live\n");
-        assert!(!named.allows("/live/blog") && named.allows("/news"));
-        assert!(Robots::parse("").allows("/anything") && Robots::parse("User-agent: *\nDisallow:\n").allows("/x"));
-    }
 
     #[test]
     fn urls_split_into_origin_and_path() {

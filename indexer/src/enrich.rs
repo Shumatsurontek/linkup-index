@@ -117,14 +117,15 @@ fn agent(options: &Options) -> ureq::Agent {
     ureq::AgentBuilder::new().timeout(options.timeout).build()
 }
 
-fn model_digest(agent: &ureq::Agent, options: &Options) -> Result<String, Fail> {
-    let response = agent.get(&format!("{}/api/tags", options.ollama_url)).call().map_err(|error| Fail::new(format!("Ollama is not reachable at {}: {error}", options.ollama_url)))?;
+/// The exact build of a model, as Ollama names it: what pins a cached answer to the model that gave it.
+pub fn model_digest(agent: &ureq::Agent, ollama_url: &str, model: &str) -> Result<String, Fail> {
+    let response = agent.get(&format!("{ollama_url}/api/tags")).call().map_err(|error| Fail::new(format!("Ollama is not reachable at {ollama_url}: {error}")))?;
     let tags: Value = serde_json::from_str(&response.into_string()?)?;
     let models = tags["models"].as_array().cloned().unwrap_or_default();
-    let found = models.iter().find(|model| text(model, "name") == MODEL);
+    let found = models.iter().find(|installed| text(installed, "name") == model);
     match found {
-        Some(model) => Ok(text(model, "digest").chars().take(16).collect()),
-        None => Err(Fail::new(format!("Ollama does not have {MODEL}; installed: {:?}", models.iter().map(|m| text(m, "name")).collect::<Vec<_>>()))),
+        Some(installed) => Ok(text(installed, "digest").chars().take(16).collect()),
+        None => Err(Fail::new(format!("Ollama does not have {model}; installed: {:?}", models.iter().map(|m| text(m, "name")).collect::<Vec<_>>()))),
     }
 }
 
@@ -186,7 +187,7 @@ pub fn run(paths: &Paths, options: &Options) -> Result<Value, Fail> {
     let (_, articles) = store::load_articles(paths)?;
     let known = store::read_by_id(&paths.keywords())?;
     let agent = agent(options);
-    let digest = model_digest(&agent, options)?;
+    let digest = model_digest(&agent, &options.ollama_url, MODEL)?;
 
     let mut rows: BTreeMap<String, Value> = BTreeMap::new();
     let mut work: Vec<Work> = Vec::new();

@@ -44,6 +44,7 @@ struct Config {
     max_offset: i64,
     default_limit: i64,
     request_min_words: usize,
+    live_prefix_min_chars: usize,
     card_terms: usize,
     levels: Vec<i64>,
     clause: Regex,
@@ -95,6 +96,7 @@ fn load_config(path: &Path) -> Result<Config, Fail> {
         max_offset: number("max_offset")?,
         default_limit: number("default_limit")?,
         request_min_words: number("request_min_words")? as usize,
+        live_prefix_min_chars: number("live_prefix_min_chars")? as usize,
         card_terms: number("card_terms")? as usize,
         levels: raw["bounds"]["levels"].as_array().map(|l| l.iter().filter_map(Value::as_i64).collect()).unwrap_or_default(),
         clause: regex("clause")?,
@@ -146,6 +148,14 @@ fn query_terms(config: &Config, query: &str) -> (Vec<String>, bool) {
     if focused.is_empty() { (typed, false) } else { (focused, true) }
 }
 
+/// The word still being typed: the last word of a query that ends inside it (`retrieval.live_prefix`).
+fn live_prefix(config: &Config, query: &str) -> Option<String> {
+    let typed = words(query);
+    let last = typed.last()?;
+    let unfinished = typed.len() < config.request_min_words && last.chars().count() >= config.live_prefix_min_chars && query.to_lowercase().ends_with(last.as_str());
+    unfinished.then(|| last.clone())
+}
+
 // --- index files -----------------------------------------------------------------------------
 
 /// A read-only connection with the whole file mapped into memory.
@@ -195,6 +205,7 @@ struct Search<'a> {
     limit: i64,
     offset: i64,
     level: i64,
+    live: i64,
 }
 
 /// Ok(body) or Err((status, detail)). Checks run in the order the Python API runs them.
@@ -211,6 +222,9 @@ fn search(config: &Config, connections: &mut BTreeMap<String, Connection>, reque
     if !config.levels.contains(&request.level) {
         return Err((422, format!("level must be one of {:?}; passages and full text are per-article requests", config.levels)));
     }
+    if !(0..=1).contains(&request.live) {
+        return Err((422, "live must be 0 or 1".to_string()));
+    }
     if request.q.chars().count() > config.max_query_chars {
         return Err((422, format!("query longer than {} characters", config.max_query_chars)));
     }
@@ -226,6 +240,7 @@ fn search(config: &Config, connections: &mut BTreeMap<String, Connection>, reque
         return Err((422, format!("query has more than {} distinct words", config.max_query_tokens)));
     }
     let (terms, focused) = query_terms(config, request.q);
+    let prefix = if request.live == 1 { live_prefix(config, request.q) } else { None };
 
     let mut results: Vec<Value> = Vec::new();
     let mut disclosed_total = 0;
@@ -235,8 +250,11 @@ fn search(config: &Config, connections: &mut BTreeMap<String, Connection>, reque
             connections.insert(request.variant.to_string(), open_index(index_path).map_err(|reason| (500, reason))?);
         }
         let connection = &connections[request.variant];
-        // OR of quoted terms: user text never reaches MATCH as syntax.
-        let expression = terms.iter().map(|term| format!("\"{term}\"")).collect::<Vec<_>>().join(" OR ");
+        // OR of quoted terms: user text never reaches MATCH as syntax. Search as you type
+        // matches the unfinished word as a beginning of word, instead of as a word; the `*` is
+        // written here, after the quote.
+        let whole = terms.iter().filter(|term| Some(*term) != prefix.as_ref()).map(|term| format!("\"{term}\""));
+        let expression = whole.chain(prefix.iter().map(|word| format!("\"{word}\"*"))).collect::<Vec<_>>().join(" OR ");
         let mut parameters: Vec<Sql> = arm.weights.iter().map(|weight| Sql::Real(*weight)).collect();
         parameters.extend([Sql::Text(expression), Sql::Integer(request.limit), Sql::Integer(request.offset)]);
         let failed = |error: rusqlite::Error| (500, format!("search failed: {error}"));
@@ -289,6 +307,8 @@ fn search(config: &Config, connections: &mut BTreeMap<String, Connection>, reque
         "limit": request.limit,
         "offset": request.offset,
         "level": request.level,
+        "live": request.live == 1,
+        "prefix": prefix,
         "tokens_estimate": disclosed_total,
         "results": results,
     }))
@@ -377,9 +397,10 @@ fn handle(config: &Config, corpus_version: &str, connections: &mut BTreeMap<Stri
             if config.log_queries {
                 event["query"] = json!(q); // raw query text is user data: logged only when explicitly enabled
             }
-            let outcome = integer("limit", config.default_limit).and_then(|limit| Ok((limit, integer("offset", 0)?, integer("level", 1)?))).and_then(|(limit, offset, level)| {
+            let outcome = integer("limit", config.default_limit).and_then(|limit| Ok((limit, integer("offset", 0)?, integer("level", 1)?, integer("live", 0)?))).and_then(|(limit, offset, level, live)| {
                 event["level"] = json!(level);
-                search(config, connections, &Search { q, variant, limit, offset, level }, &mut event)
+                event["live"] = json!(live);
+                search(config, connections, &Search { q, variant, limit, offset, level, live }, &mut event)
             });
             match outcome {
                 Ok(mut body) => {

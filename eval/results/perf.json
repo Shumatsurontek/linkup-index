@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-01T12:51:56Z",
+ "run_at": "2026-12-03T16:35:50Z",
  "snapshot_id": "6f1d24c647e2",
  "article_count": 795,
  "environment": {
@@ -84,34 +84,34 @@
    "index_size_bytes": 925696,
    "engine": {
     "n": 3000,
-    "p50_ms": 0.5121,
-    "p95_ms": 0.9126
+    "p50_ms": 0.499,
+    "p95_ms": 0.842
    },
    "engine_by_kind": {
     "agent": {
      "n": 800,
-     "p50_ms": 0.6976,
-     "p95_ms": 0.9617
+     "p50_ms": 0.6797,
+     "p95_ms": 0.9168
     },
     "keyword": {
      "n": 300,
-     "p50_ms": 0.0968,
-     "p95_ms": 0.3269
+     "p50_ms": 0.093,
+     "p95_ms": 0.3133
     },
     "long": {
      "n": 300,
-     "p50_ms": 0.781,
-     "p95_ms": 1.056
+     "p50_ms": 0.7613,
+     "p95_ms": 0.99
     },
     "natural": {
      "n": 850,
-     "p50_ms": 0.3342,
-     "p95_ms": 0.5515
+     "p50_ms": 0.325,
+     "p95_ms": 0.532
     },
     "paraphrase": {
      "n": 750,
-     "p50_ms": 0.507,
-     "p95_ms": 0.7084
+     "p50_ms": 0.4989,
+     "p95_ms": 0.6655
     }
    },
    "engine_per_query": [
@@ -119,367 +119,367 @@
      "id": "q01",
      "kind": "natural",
      "words": 6,
-     "median_ms": 0.4898
+     "median_ms": 0.4796
     },
     {
      "id": "q02",
      "kind": "natural",
      "words": 5,
-     "median_ms": 0.1535
+     "median_ms": 0.1457
     },
     {
      "id": "q03",
      "kind": "natural",
      "words": 5,
-     "median_ms": 0.1648
+     "median_ms": 0.1594
     },
     {
      "id": "q04",
      "kind": "natural",
      "words": 7,
-     "median_ms": 0.5546
+     "median_ms": 0.5398
     },
     {
      "id": "q05",
      "kind": "paraphrase",
      "words": 7,
-     "median_ms": 0.5147
+     "median_ms": 0.5043
     },
     {
      "id": "q06",
      "kind": "natural",
      "words": 5,
-     "median_ms": 0.1782
+     "median_ms": 0.1719
     },
     {
      "id": "q07",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 0.4881
+     "median_ms": 0.4818
     },
     {
      "id": "q08",
      "kind": "natural",
      "words": 4,
-     "median_ms": 0.134
+     "median_ms": 0.1268
     },
     {
      "id": "h01",
      "kind": "natural",
      "words": 7,
-     "median_ms": 0.4172
+     "median_ms": 0.4083
     },
     {
      "id": "h02",
      "kind": "natural",
      "words": 8,
-     "median_ms": 0.336
+     "median_ms": 0.325
     },
     {
      "id": "h03",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 0.405
+     "median_ms": 0.4015
     },
     {
      "id": "h04",
      "kind": "natural",
      "words": 6,
-     "median_ms": 0.4995
+     "median_ms": 0.4904
     },
     {
      "id": "p01",
      "kind": "paraphrase",
      "words": 5,
-     "median_ms": 0.3662
+     "median_ms": 0.3609
     },
     {
      "id": "p02",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 0.3662
+     "median_ms": 0.3553
     },
     {
      "id": "p03",
      "kind": "paraphrase",
      "words": 9,
-     "median_ms": 0.5415
+     "median_ms": 0.5369
     },
     {
      "id": "p04",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 0.1895
+     "median_ms": 0.1794
     },
     {
      "id": "p05",
      "kind": "paraphrase",
      "words": 9,
-     "median_ms": 0.5136
+     "median_ms": 0.5107
     },
     {
      "id": "p06",
      "kind": "paraphrase",
      "words": 6,
-     "median_ms": 0.5192
+     "median_ms": 0.51
     },
     {
      "id": "p07",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 0.4854
+     "median_ms": 0.4774
     },
     {
      "id": "p08",
      "kind": "paraphrase",
      "words": 9,
-     "median_ms": 0.5258
+     "median_ms": 0.5165
     },
     {
      "id": "p09",
      "kind": "paraphrase",
      "words": 12,
-     "median_ms": 0.6896
+     "median_ms": 0.6683
     },
     {
      "id": "p10",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 0.6417
+     "median_ms": 0.6267
     },
     {
      "id": "p11",
      "kind": "paraphrase",
      "words": 6,
-     "median_ms": 0.2822
+     "median_ms": 0.2768
     },
     {
      "id": "p12",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 0.6365
+     "median_ms": 0.6223
     },
     {
      "id": "k01",
      "kind": "keyword",
      "words": 3,
-     "median_ms": 0.0978
+     "median_ms": 0.0915
     },
     {
      "id": "k02",
      "kind": "keyword",
      "words": 3,
-     "median_ms": 0.3164
+     "median_ms": 0.31
     },
     {
      "id": "k03",
      "kind": "keyword",
      "words": 2,
-     "median_ms": 0.0365
+     "median_ms": 0.0357
     },
     {
      "id": "k04",
      "kind": "keyword",
      "words": 3,
-     "median_ms": 0.1084
+     "median_ms": 0.1038
     },
     {
      "id": "k05",
      "kind": "keyword",
      "words": 1,
-     "median_ms": 0.0336
+     "median_ms": 0.0335
     },
     {
      "id": "k06",
      "kind": "keyword",
      "words": 3,
-     "median_ms": 0.0973
+     "median_ms": 0.0943
     },
     {
      "id": "l01",
      "kind": "long",
      "words": 75,
-     "median_ms": 0.6728
+     "median_ms": 0.6631
     },
     {
      "id": "l02",
      "kind": "long",
      "words": 62,
-     "median_ms": 0.6332
+     "median_ms": 0.6148
     },
     {
      "id": "l03",
      "kind": "long",
      "words": 71,
-     "median_ms": 0.9903
+     "median_ms": 0.9677
     },
     {
      "id": "l04",
      "kind": "long",
      "words": 68,
-     "median_ms": 0.8355
+     "median_ms": 0.8175
     },
     {
      "id": "l05",
      "kind": "long",
      "words": 62,
-     "median_ms": 0.8122
+     "median_ms": 0.7989
     },
     {
      "id": "l06",
      "kind": "long",
      "words": 66,
-     "median_ms": 0.6383
+     "median_ms": 0.6141
     },
     {
      "id": "o01",
      "kind": "natural",
      "words": 5,
-     "median_ms": 0.121
+     "median_ms": 0.1193
     },
     {
      "id": "o02",
      "kind": "natural",
      "words": 5,
-     "median_ms": 0.372
+     "median_ms": 0.3669
     },
     {
      "id": "o03",
      "kind": "natural",
      "words": 6,
-     "median_ms": 0.3469
+     "median_ms": 0.3391
     },
     {
      "id": "o04",
      "kind": "natural",
      "words": 4,
-     "median_ms": 0.1086
+     "median_ms": 0.1053
     },
     {
      "id": "o05",
      "kind": "natural",
      "words": 6,
-     "median_ms": 0.3731
+     "median_ms": 0.3686
     },
     {
      "id": "o06",
      "kind": "natural",
      "words": 4,
-     "median_ms": 0.1123
+     "median_ms": 0.1104
     },
     {
      "id": "o07",
      "kind": "natural",
      "words": 6,
-     "median_ms": 0.3082
+     "median_ms": 0.2974
     },
     {
      "id": "o08",
      "kind": "natural",
      "words": 4,
-     "median_ms": 0.4615
+     "median_ms": 0.4515
     },
     {
      "id": "a01",
      "kind": "agent",
      "words": 71,
-     "median_ms": 0.76
+     "median_ms": 0.7497
     },
     {
      "id": "a02",
      "kind": "agent",
      "words": 86,
-     "median_ms": 0.6391
+     "median_ms": 0.6237
     },
     {
      "id": "a03",
      "kind": "agent",
      "words": 85,
-     "median_ms": 0.7451
+     "median_ms": 0.7191
     },
     {
      "id": "a04",
      "kind": "agent",
      "words": 75,
-     "median_ms": 0.615
+     "median_ms": 0.6079
     },
     {
      "id": "a05",
      "kind": "agent",
      "words": 84,
-     "median_ms": 0.7901
+     "median_ms": 0.7753
     },
     {
      "id": "a06",
      "kind": "agent",
      "words": 74,
-     "median_ms": 0.6073
+     "median_ms": 0.5854
     },
     {
      "id": "a07",
      "kind": "agent",
      "words": 77,
-     "median_ms": 0.5712
+     "median_ms": 0.5594
     },
     {
      "id": "a08",
      "kind": "agent",
      "words": 73,
-     "median_ms": 0.7682
+     "median_ms": 0.7472
     },
     {
      "id": "a09",
      "kind": "agent",
      "words": 84,
-     "median_ms": 0.941
+     "median_ms": 0.9264
     },
     {
      "id": "a10",
      "kind": "agent",
      "words": 81,
-     "median_ms": 0.689
+     "median_ms": 0.6845
     },
     {
      "id": "a11",
      "kind": "agent",
      "words": 88,
-     "median_ms": 0.8455
+     "median_ms": 0.8325
     },
     {
      "id": "a12",
      "kind": "agent",
      "words": 73,
-     "median_ms": 0.6495
+     "median_ms": 0.6265
     },
     {
      "id": "a13",
      "kind": "agent",
      "words": 86,
-     "median_ms": 0.8094
+     "median_ms": 0.7979
     },
     {
      "id": "a14",
      "kind": "agent",
      "words": 75,
-     "median_ms": 0.5826
+     "median_ms": 0.5741
     },
     {
      "id": "a15",
      "kind": "agent",
      "words": 77,
-     "median_ms": 0.4499
+     "median_ms": 0.4308
     },
     {
      "id": "a16",
      "kind": "agent",
      "words": 80,
-     "median_ms": 0.6775
+     "median_ms": 0.6639
     }
    ],
-   "engine_total_s": 1.4816,
+   "engine_total_s": 1.4233,
    "first_call": {
     "n": 20,
-    "median_ms": 0.5450999999999999
+    "median_ms": 0.5091
    }
   },
   "plus_prose": {
@@ -487,34 +487,34 @@
    "index_size_bytes": 7401472,
    "engine": {
     "n": 3000,
-    "p50_ms": 0.9981,
-    "p95_ms": 2.1794
+    "p50_ms": 0.9589,
+    "p95_ms": 2.1545
    },
    "engine_by_kind": {
     "agent": {
      "n": 800,
-     "p50_ms": 1.6117,
-     "p95_ms": 2.2146
+     "p50_ms": 1.5917,
+     "p95_ms": 2.1858
     },
     "keyword": {
      "n": 300,
-     "p50_ms": 0.2036,
-     "p95_ms": 0.6781
+     "p50_ms": 0.1914,
+     "p95_ms": 0.6549
     },
     "long": {
      "n": 300,
-     "p50_ms": 2.0465,
-     "p95_ms": 2.8678
+     "p50_ms": 1.9816,
+     "p95_ms": 2.7346
     },
     "natural": {
      "n": 850,
-     "p50_ms": 0.7244,
-     "p95_ms": 1.099
+     "p50_ms": 0.708,
+     "p95_ms": 1.0708
     },
     "paraphrase": {
      "n": 750,
-     "p50_ms": 0.9603,
-     "p95_ms": 1.459
+     "p50_ms": 0.9335,
+     "p95_ms": 1.4312
     }
    },
    "engine_per_query": [
@@ -522,367 +522,367 @@
      "id": "q01",
      "kind": "natural",
      "words": 6,
-     "median_ms": 0.9022
+     "median_ms": 0.8825
     },
     {
      "id": "q02",
      "kind": "natural",
      "words": 5,
-     "median_ms": 0.3796
+     "median_ms": 0.3705
     },
     {
      "id": "q03",
      "kind": "natural",
      "words": 5,
-     "median_ms": 0.5178
+     "median_ms": 0.5078
     },
     {
      "id": "q04",
      "kind": "natural",
      "words": 7,
-     "median_ms": 1.1096
+     "median_ms": 1.0895
     },
     {
      "id": "q05",
      "kind": "paraphrase",
      "words": 7,
-     "median_ms": 0.9749
+     "median_ms": 0.9587
     },
     {
      "id": "q06",
      "kind": "natural",
      "words": 5,
-     "median_ms": 0.4617
+     "median_ms": 0.4478
     },
     {
      "id": "q07",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 0.9428
+     "median_ms": 0.9236
     },
     {
      "id": "q08",
      "kind": "natural",
      "words": 4,
-     "median_ms": 0.2829
+     "median_ms": 0.2656
     },
     {
      "id": "h01",
      "kind": "natural",
      "words": 7,
-     "median_ms": 0.8283
+     "median_ms": 0.8134
     },
     {
      "id": "h02",
      "kind": "natural",
      "words": 8,
-     "median_ms": 0.7765
+     "median_ms": 0.7646
     },
     {
      "id": "h03",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 0.8606
+     "median_ms": 0.84
     },
     {
      "id": "h04",
      "kind": "natural",
      "words": 6,
-     "median_ms": 0.976
+     "median_ms": 0.9573
     },
     {
      "id": "p01",
      "kind": "paraphrase",
      "words": 5,
-     "median_ms": 0.7348
+     "median_ms": 0.7173
     },
     {
      "id": "p02",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 0.7893
+     "median_ms": 0.7729
     },
     {
      "id": "p03",
      "kind": "paraphrase",
      "words": 9,
-     "median_ms": 0.9972
+     "median_ms": 0.979
     },
     {
      "id": "p04",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 0.5054
+     "median_ms": 0.4934
     },
     {
      "id": "p05",
      "kind": "paraphrase",
      "words": 9,
-     "median_ms": 1.048
+     "median_ms": 1.0141
     },
     {
      "id": "p06",
      "kind": "paraphrase",
      "words": 6,
-     "median_ms": 0.9183
+     "median_ms": 0.9016
     },
     {
      "id": "p07",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 0.8931
+     "median_ms": 0.8772
     },
     {
      "id": "p08",
      "kind": "paraphrase",
      "words": 9,
-     "median_ms": 1.0631
+     "median_ms": 1.0485
     },
     {
      "id": "p09",
      "kind": "paraphrase",
      "words": 12,
-     "median_ms": 1.4648
+     "median_ms": 1.4365
     },
     {
      "id": "p10",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 1.246
+     "median_ms": 1.2089
     },
     {
      "id": "p11",
      "kind": "paraphrase",
      "words": 6,
-     "median_ms": 0.655
+     "median_ms": 0.6387
     },
     {
      "id": "p12",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 1.2731
+     "median_ms": 1.2488
     },
     {
      "id": "k01",
      "kind": "keyword",
      "words": 3,
-     "median_ms": 0.2102
+     "median_ms": 0.1934
     },
     {
      "id": "k02",
      "kind": "keyword",
      "words": 3,
-     "median_ms": 0.6623
+     "median_ms": 0.6474
     },
     {
      "id": "k03",
      "kind": "keyword",
      "words": 2,
-     "median_ms": 0.0755
+     "median_ms": 0.0731
     },
     {
      "id": "k04",
      "kind": "keyword",
      "words": 3,
-     "median_ms": 0.2217
+     "median_ms": 0.2018
     },
     {
      "id": "k05",
      "kind": "keyword",
      "words": 1,
-     "median_ms": 0.0433
+     "median_ms": 0.0418
     },
     {
      "id": "k06",
      "kind": "keyword",
      "words": 3,
-     "median_ms": 0.2108
+     "median_ms": 0.1959
     },
     {
      "id": "l01",
      "kind": "long",
      "words": 75,
-     "median_ms": 1.7345
+     "median_ms": 1.7075
     },
     {
      "id": "l02",
      "kind": "long",
      "words": 62,
-     "median_ms": 1.3599
+     "median_ms": 1.3424
     },
     {
      "id": "l03",
      "kind": "long",
      "words": 71,
-     "median_ms": 2.7574
+     "median_ms": 2.6951
     },
     {
      "id": "l04",
      "kind": "long",
      "words": 68,
-     "median_ms": 2.1956
+     "median_ms": 2.1909
     },
     {
      "id": "l05",
      "kind": "long",
      "words": 62,
-     "median_ms": 2.1379
+     "median_ms": 2.1223
     },
     {
      "id": "l06",
      "kind": "long",
      "words": 66,
-     "median_ms": 1.6222
+     "median_ms": 1.6088
     },
     {
      "id": "o01",
      "kind": "natural",
      "words": 5,
-     "median_ms": 0.3287
+     "median_ms": 0.3181
     },
     {
      "id": "o02",
      "kind": "natural",
      "words": 5,
-     "median_ms": 0.7648
+     "median_ms": 0.746
     },
     {
      "id": "o03",
      "kind": "natural",
      "words": 6,
-     "median_ms": 0.7226
+     "median_ms": 0.7091
     },
     {
      "id": "o04",
      "kind": "natural",
      "words": 4,
-     "median_ms": 0.3106
+     "median_ms": 0.2942
     },
     {
      "id": "o05",
      "kind": "natural",
      "words": 6,
-     "median_ms": 0.7634
+     "median_ms": 0.7436
     },
     {
      "id": "o06",
      "kind": "natural",
      "words": 4,
-     "median_ms": 0.2652
+     "median_ms": 0.2469
     },
     {
      "id": "o07",
      "kind": "natural",
      "words": 6,
-     "median_ms": 0.6584
+     "median_ms": 0.6472
     },
     {
      "id": "o08",
      "kind": "natural",
      "words": 4,
-     "median_ms": 0.8766
+     "median_ms": 0.8563
     },
     {
      "id": "a01",
      "kind": "agent",
      "words": 71,
-     "median_ms": 1.7808
+     "median_ms": 1.761
     },
     {
      "id": "a02",
      "kind": "agent",
      "words": 86,
-     "median_ms": 1.5546
+     "median_ms": 1.5428
     },
     {
      "id": "a03",
      "kind": "agent",
      "words": 85,
-     "median_ms": 1.7115
+     "median_ms": 1.6938
     },
     {
      "id": "a04",
      "kind": "agent",
      "words": 75,
-     "median_ms": 1.5685
+     "median_ms": 1.5484
     },
     {
      "id": "a05",
      "kind": "agent",
      "words": 84,
-     "median_ms": 1.7824
+     "median_ms": 1.766
     },
     {
      "id": "a06",
      "kind": "agent",
      "words": 74,
-     "median_ms": 1.4034
+     "median_ms": 1.366
     },
     {
      "id": "a07",
      "kind": "agent",
      "words": 77,
-     "median_ms": 1.4671
+     "median_ms": 1.4507
     },
     {
      "id": "a08",
      "kind": "agent",
      "words": 73,
-     "median_ms": 1.657
+     "median_ms": 1.6477
     },
     {
      "id": "a09",
      "kind": "agent",
      "words": 84,
-     "median_ms": 2.2272
+     "median_ms": 2.2001
     },
     {
      "id": "a10",
      "kind": "agent",
      "words": 81,
-     "median_ms": 1.5737
+     "median_ms": 1.5848
     },
     {
      "id": "a11",
      "kind": "agent",
      "words": 88,
-     "median_ms": 1.833
+     "median_ms": 1.8106
     },
     {
      "id": "a12",
      "kind": "agent",
      "words": 73,
-     "median_ms": 1.4006
+     "median_ms": 1.3921
     },
     {
      "id": "a13",
      "kind": "agent",
      "words": 86,
-     "median_ms": 2.0433
+     "median_ms": 2.0426
     },
     {
      "id": "a14",
      "kind": "agent",
      "words": 75,
-     "median_ms": 1.3232
+     "median_ms": 1.3094
     },
     {
      "id": "a15",
      "kind": "agent",
      "words": 77,
-     "median_ms": 1.0893
+     "median_ms": 1.0659
     },
     {
      "id": "a16",
      "kind": "agent",
      "words": 80,
-     "median_ms": 1.5745
+     "median_ms": 1.5762
     }
    ],
-   "engine_total_s": 3.3002,
+   "engine_total_s": 3.2052,
    "first_call": {
     "n": 20,
-    "median_ms": 1.13945
+    "median_ms": 1.0466
    }
   },
   "plus_keywords": {
@@ -890,34 +890,34 @@
    "index_size_bytes": 1044480,
    "engine": {
     "n": 3000,
-    "p50_ms": 0.6592,
-    "p95_ms": 1.2201
+    "p50_ms": 0.6355,
+    "p95_ms": 1.1748
    },
    "engine_by_kind": {
     "agent": {
      "n": 800,
-     "p50_ms": 0.9477,
-     "p95_ms": 1.3213
+     "p50_ms": 0.9318,
+     "p95_ms": 1.303
     },
     "keyword": {
      "n": 300,
-     "p50_ms": 0.1351,
-     "p95_ms": 0.4615
+     "p50_ms": 0.13,
+     "p95_ms": 0.4484
     },
     "long": {
      "n": 300,
-     "p50_ms": 1.144,
-     "p95_ms": 1.3609
+     "p50_ms": 1.1197,
+     "p95_ms": 1.248
     },
     "natural": {
      "n": 850,
-     "p50_ms": 0.4532,
-     "p95_ms": 0.7146
+     "p50_ms": 0.4452,
+     "p95_ms": 0.6888
     },
     "paraphrase": {
      "n": 750,
-     "p50_ms": 0.6315,
-     "p95_ms": 0.8729
+     "p50_ms": 0.6092,
+     "p95_ms": 0.8053
     }
    },
    "engine_per_query": [
@@ -925,401 +925,401 @@
      "id": "q01",
      "kind": "natural",
      "words": 6,
-     "median_ms": 0.6202
+     "median_ms": 0.6108
     },
     {
      "id": "q02",
      "kind": "natural",
      "words": 5,
-     "median_ms": 0.2323
+     "median_ms": 0.2245
     },
     {
      "id": "q03",
      "kind": "natural",
      "words": 5,
-     "median_ms": 0.2377
+     "median_ms": 0.2355
     },
     {
      "id": "q04",
      "kind": "natural",
      "words": 7,
-     "median_ms": 0.7138
+     "median_ms": 0.7019
     },
     {
      "id": "q05",
      "kind": "paraphrase",
      "words": 7,
-     "median_ms": 0.7106
+     "median_ms": 0.7049
     },
     {
      "id": "q06",
      "kind": "natural",
      "words": 5,
-     "median_ms": 0.2991
+     "median_ms": 0.2905
     },
     {
      "id": "q07",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 0.5967
+     "median_ms": 0.5807
     },
     {
      "id": "q08",
      "kind": "natural",
      "words": 4,
-     "median_ms": 0.1987
+     "median_ms": 0.1938
     },
     {
      "id": "h01",
      "kind": "natural",
      "words": 7,
-     "median_ms": 0.5087
+     "median_ms": 0.4997
     },
     {
      "id": "h02",
      "kind": "natural",
      "words": 8,
-     "median_ms": 0.4964
+     "median_ms": 0.4889
     },
     {
      "id": "h03",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 0.517
+     "median_ms": 0.5025
     },
     {
      "id": "h04",
      "kind": "natural",
      "words": 6,
-     "median_ms": 0.6084
+     "median_ms": 0.5922
     },
     {
      "id": "p01",
      "kind": "paraphrase",
      "words": 5,
-     "median_ms": 0.4615
+     "median_ms": 0.4516
     },
     {
      "id": "p02",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 0.4844
+     "median_ms": 0.4748
     },
     {
      "id": "p03",
      "kind": "paraphrase",
      "words": 9,
-     "median_ms": 0.6637
+     "median_ms": 0.6558
     },
     {
      "id": "p04",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 0.2304
+     "median_ms": 0.2222
     },
     {
      "id": "p05",
      "kind": "paraphrase",
      "words": 9,
-     "median_ms": 0.6371
+     "median_ms": 0.6164
     },
     {
      "id": "p06",
      "kind": "paraphrase",
      "words": 6,
-     "median_ms": 0.6728
+     "median_ms": 0.6561
     },
     {
      "id": "p07",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 0.5607
+     "median_ms": 0.5494
     },
     {
      "id": "p08",
      "kind": "paraphrase",
      "words": 9,
-     "median_ms": 0.6335
+     "median_ms": 0.62
     },
     {
      "id": "p09",
      "kind": "paraphrase",
      "words": 12,
-     "median_ms": 0.8246
+     "median_ms": 0.8085
     },
     {
      "id": "p10",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 0.7753
+     "median_ms": 0.7557
     },
     {
      "id": "p11",
      "kind": "paraphrase",
      "words": 6,
-     "median_ms": 0.4148
+     "median_ms": 0.4053
     },
     {
      "id": "p12",
      "kind": "paraphrase",
      "words": 8,
-     "median_ms": 0.7464
+     "median_ms": 0.7245
     },
     {
      "id": "k01",
      "kind": "keyword",
      "words": 3,
-     "median_ms": 0.1431
+     "median_ms": 0.1382
     },
     {
      "id": "k02",
      "kind": "keyword",
      "words": 3,
-     "median_ms": 0.4501
+     "median_ms": 0.4416
     },
     {
      "id": "k03",
      "kind": "keyword",
      "words": 2,
-     "median_ms": 0.0538
+     "median_ms": 0.0524
     },
     {
      "id": "k04",
      "kind": "keyword",
      "words": 3,
-     "median_ms": 0.1542
+     "median_ms": 0.1513
     },
     {
      "id": "k05",
      "kind": "keyword",
      "words": 1,
-     "median_ms": 0.0562
+     "median_ms": 0.0557
     },
     {
      "id": "k06",
      "kind": "keyword",
      "words": 3,
-     "median_ms": 0.1298
+     "median_ms": 0.1245
     },
     {
      "id": "l01",
      "kind": "long",
      "words": 75,
-     "median_ms": 1.0748
+     "median_ms": 1.0548
     },
     {
      "id": "l02",
      "kind": "long",
      "words": 62,
-     "median_ms": 1.0009
+     "median_ms": 0.9919
     },
     {
      "id": "l03",
      "kind": "long",
      "words": 71,
-     "median_ms": 1.2433
+     "median_ms": 1.1987
     },
     {
      "id": "l04",
      "kind": "long",
      "words": 68,
-     "median_ms": 1.2054
+     "median_ms": 1.1883
     },
     {
      "id": "l05",
      "kind": "long",
      "words": 62,
-     "median_ms": 1.1622
+     "median_ms": 1.1427
     },
     {
      "id": "l06",
      "kind": "long",
      "words": 66,
-     "median_ms": 1.0624
+     "median_ms": 1.0381
     },
     {
      "id": "o01",
      "kind": "natural",
      "words": 5,
-     "median_ms": 0.1756
+     "median_ms": 0.1686
     },
     {
      "id": "o02",
      "kind": "natural",
      "words": 5,
-     "median_ms": 0.4776
+     "median_ms": 0.4647
     },
     {
      "id": "o03",
      "kind": "natural",
      "words": 6,
-     "median_ms": 0.4592
+     "median_ms": 0.4495
     },
     {
      "id": "o04",
      "kind": "natural",
      "words": 4,
-     "median_ms": 0.1602
+     "median_ms": 0.159
     },
     {
      "id": "o05",
      "kind": "natural",
      "words": 6,
-     "median_ms": 0.4693
+     "median_ms": 0.4592
     },
     {
      "id": "o06",
      "kind": "natural",
      "words": 4,
-     "median_ms": 0.1441
+     "median_ms": 0.1414
     },
     {
      "id": "o07",
      "kind": "natural",
      "words": 6,
-     "median_ms": 0.4059
+     "median_ms": 0.3948
     },
     {
      "id": "o08",
      "kind": "natural",
      "words": 4,
-     "median_ms": 0.6235
+     "median_ms": 0.6054
     },
     {
      "id": "a01",
      "kind": "agent",
      "words": 71,
-     "median_ms": 1.0286
+     "median_ms": 1.0032
     },
     {
      "id": "a02",
      "kind": "agent",
      "words": 86,
-     "median_ms": 0.9204
+     "median_ms": 0.9114
     },
     {
      "id": "a03",
      "kind": "agent",
      "words": 85,
-     "median_ms": 0.9545
+     "median_ms": 0.9238
     },
     {
      "id": "a04",
      "kind": "agent",
      "words": 75,
-     "median_ms": 0.9356
+     "median_ms": 0.9186
     },
     {
      "id": "a05",
      "kind": "agent",
      "words": 84,
-     "median_ms": 0.9541
+     "median_ms": 0.9416
     },
     {
      "id": "a06",
      "kind": "agent",
      "words": 74,
-     "median_ms": 0.8256
+     "median_ms": 0.8043
     },
     {
      "id": "a07",
      "kind": "agent",
      "words": 77,
-     "median_ms": 0.8042
+     "median_ms": 0.7908
     },
     {
      "id": "a08",
      "kind": "agent",
      "words": 73,
-     "median_ms": 0.9283
+     "median_ms": 0.905
     },
     {
      "id": "a09",
      "kind": "agent",
      "words": 84,
-     "median_ms": 1.3417
+     "median_ms": 1.3161
     },
     {
      "id": "a10",
      "kind": "agent",
      "words": 81,
-     "median_ms": 0.9671
+     "median_ms": 0.9697
     },
     {
      "id": "a11",
      "kind": "agent",
      "words": 88,
-     "median_ms": 1.0832
+     "median_ms": 1.0745
     },
     {
      "id": "a12",
      "kind": "agent",
      "words": 73,
-     "median_ms": 0.8008
+     "median_ms": 0.7873
     },
     {
      "id": "a13",
      "kind": "agent",
      "words": 86,
-     "median_ms": 1.025
+     "median_ms": 1.0143
     },
     {
      "id": "a14",
      "kind": "agent",
      "words": 75,
-     "median_ms": 0.8093
+     "median_ms": 0.7969
     },
     {
      "id": "a15",
      "kind": "agent",
      "words": 77,
-     "median_ms": 0.7234
+     "median_ms": 0.7143
     },
     {
      "id": "a16",
      "kind": "agent",
      "words": 80,
-     "median_ms": 1.0009
+     "median_ms": 0.9864
     }
    ],
-   "engine_total_s": 1.9923,
+   "engine_total_s": 1.9159,
    "first_call": {
     "n": 20,
-    "median_ms": 0.6815
+    "median_ms": 0.62605
    }
   }
  },
  "serving": {
   "python": {
-   "rss_idle_mb": 53.8,
-   "rss_peak_mb": 170.5,
+   "rss_idle_mb": 57.8,
+   "rss_peak_mb": 182.3,
    "variants": {
     "summary_only": {
      "1": {
       "requests": 1200,
       "ok": 1200,
       "errors": 0,
-      "throughput_rps": 888.8,
-      "p50_ms": 1.0926,
-      "p95_ms": 1.5692,
-      "server_retrieval_p50_ms": 0.519,
-      "server_retrieval_mean_ms": 0.5,
-      "overhead_p50_ms": 0.5736,
-      "cpu_s_per_1k_requests": 0.9855,
-      "client_cpu_s_per_1k_requests": 0.0602
+      "throughput_rps": 928.7,
+      "p50_ms": 1.0668,
+      "p95_ms": 1.5267,
+      "server_retrieval_p50_ms": 0.5,
+      "server_retrieval_mean_ms": 0.4816,
+      "overhead_p50_ms": 0.5668,
+      "cpu_s_per_1k_requests": 0.9508,
+      "client_cpu_s_per_1k_requests": 0.0584
      },
      "8": {
       "requests": 1200,
       "ok": 1200,
       "errors": 0,
-      "throughput_rps": 1253.1,
-      "p50_ms": 5.8265,
-      "p95_ms": 10.6423,
-      "server_retrieval_p50_ms": 2.14,
-      "server_retrieval_mean_ms": 2.6042,
-      "overhead_p50_ms": 3.6865,
-      "cpu_s_per_1k_requests": 1.9381,
-      "client_cpu_s_per_1k_requests": 0.0677
+      "throughput_rps": 1546.2,
+      "p50_ms": 4.7272,
+      "p95_ms": 8.1931,
+      "server_retrieval_p50_ms": 1.762,
+      "server_retrieval_mean_ms": 2.1844,
+      "overhead_p50_ms": 2.9652,
+      "cpu_s_per_1k_requests": 1.7016,
+      "client_cpu_s_per_1k_requests": 0.0586
      }
     },
     "plus_prose": {
@@ -1327,27 +1327,27 @@
       "requests": 1200,
       "ok": 1200,
       "errors": 0,
-      "throughput_rps": 568.2,
-      "p50_ms": 1.634,
-      "p95_ms": 2.8618,
-      "server_retrieval_p50_ms": 0.986,
-      "server_retrieval_mean_ms": 1.0986,
-      "overhead_p50_ms": 0.648,
-      "cpu_s_per_1k_requests": 1.6208,
-      "client_cpu_s_per_1k_requests": 0.0646
+      "throughput_rps": 575.4,
+      "p50_ms": 1.605,
+      "p95_ms": 2.8035,
+      "server_retrieval_p50_ms": 0.985,
+      "server_retrieval_mean_ms": 1.0794,
+      "overhead_p50_ms": 0.62,
+      "cpu_s_per_1k_requests": 1.5852,
+      "client_cpu_s_per_1k_requests": 0.0637
      },
      "8": {
       "requests": 1200,
       "ok": 1200,
       "errors": 0,
-      "throughput_rps": 684.4,
-      "p50_ms": 11.5007,
-      "p95_ms": 19.5785,
-      "server_retrieval_p50_ms": 9.814,
-      "server_retrieval_mean_ms": 9.5674,
-      "overhead_p50_ms": 1.6867,
-      "cpu_s_per_1k_requests": 7.7849,
-      "client_cpu_s_per_1k_requests": 0.0795
+      "throughput_rps": 760.4,
+      "p50_ms": 10.8261,
+      "p95_ms": 17.2823,
+      "server_retrieval_p50_ms": 9.226,
+      "server_retrieval_mean_ms": 8.6698,
+      "overhead_p50_ms": 1.6001,
+      "cpu_s_per_1k_requests": 7.1818,
+      "client_cpu_s_per_1k_requests": 0.0722
      }
     },
     "plus_keywords": {
@@ -1355,179 +1355,89 @@
       "requests": 1200,
       "ok": 1200,
       "errors": 0,
-      "throughput_rps": 759.6,
-      "p50_ms": 1.2666,
-      "p95_ms": 1.9215,
-      "server_retrieval_p50_ms": 0.656,
-      "server_retrieval_mean_ms": 0.6621,
-      "overhead_p50_ms": 0.6106,
-      "cpu_s_per_1k_requests": 1.1667,
-      "client_cpu_s_per_1k_requests": 0.0634
+      "throughput_rps": 795.8,
+      "p50_ms": 1.2386,
+      "p95_ms": 1.7995,
+      "server_retrieval_p50_ms": 0.64,
+      "server_retrieval_mean_ms": 0.6406,
+      "overhead_p50_ms": 0.5986,
+      "cpu_s_per_1k_requests": 1.123,
+      "client_cpu_s_per_1k_requests": 0.061
      },
      "8": {
       "requests": 1200,
       "ok": 1200,
       "errors": 0,
-      "throughput_rps": 1389.5,
-      "p50_ms": 5.1226,
-      "p95_ms": 9.8652,
-      "server_retrieval_p50_ms": 2.373,
-      "server_retrieval_mean_ms": 2.8871,
-      "overhead_p50_ms": 2.7496,
-      "cpu_s_per_1k_requests": 2.3199,
-      "client_cpu_s_per_1k_requests": 0.061
+      "throughput_rps": 1354.3,
+      "p50_ms": 5.2855,
+      "p95_ms": 9.8965,
+      "server_retrieval_p50_ms": 2.479,
+      "server_retrieval_mean_ms": 2.9908,
+      "overhead_p50_ms": 2.8065,
+      "cpu_s_per_1k_requests": 2.3193,
+      "client_cpu_s_per_1k_requests": 0.0607
      }
     }
    }
   },
   "python_workers": {
-   "rss_idle_mb": 470.2,
-   "rss_peak_mb": 613.1,
+   "rss_idle_mb": 501.4,
+   "rss_peak_mb": 635.5,
    "variants": {
     "summary_only": {
      "1": {
       "requests": 1200,
       "ok": 1200,
       "errors": 0,
-      "throughput_rps": 922.8,
-      "p50_ms": 1.0727,
-      "p95_ms": 1.5374,
-      "server_retrieval_p50_ms": 0.509,
-      "server_retrieval_mean_ms": 0.4862,
-      "overhead_p50_ms": 0.5637,
-      "cpu_s_per_1k_requests": 0.9613,
-      "client_cpu_s_per_1k_requests": 0.0604
-     },
-     "8": {
-      "requests": 1200,
-      "ok": 1200,
-      "errors": 0,
-      "throughput_rps": 3738.4,
-      "p50_ms": 1.612,
-      "p95_ms": 2.8602,
-      "server_retrieval_p50_ms": 0.674,
-      "server_retrieval_mean_ms": 0.7173,
-      "overhead_p50_ms": 0.938,
-      "cpu_s_per_1k_requests": 1.2648,
-      "client_cpu_s_per_1k_requests": 0.0685
-     }
-    },
-    "plus_prose": {
-     "1": {
-      "requests": 1200,
-      "ok": 1200,
-      "errors": 0,
-      "throughput_rps": 600.5,
-      "p50_ms": 1.5489,
-      "p95_ms": 2.7231,
-      "server_retrieval_p50_ms": 0.954,
-      "server_retrieval_mean_ms": 1.0506,
-      "overhead_p50_ms": 0.5949,
-      "cpu_s_per_1k_requests": 1.5352,
-      "client_cpu_s_per_1k_requests": 0.0617
-     },
-     "8": {
-      "requests": 1200,
-      "ok": 1200,
-      "errors": 0,
-      "throughput_rps": 2821.8,
-      "p50_ms": 2.1927,
-      "p95_ms": 4.2026,
-      "server_retrieval_p50_ms": 1.27,
-      "server_retrieval_mean_ms": 1.4773,
-      "overhead_p50_ms": 0.9227,
-      "cpu_s_per_1k_requests": 2.1249,
-      "client_cpu_s_per_1k_requests": 0.0727
-     }
-    },
-    "plus_keywords": {
-     "1": {
-      "requests": 1200,
-      "ok": 1200,
-      "errors": 0,
-      "throughput_rps": 811.1,
-      "p50_ms": 1.2023,
-      "p95_ms": 1.7968,
-      "server_retrieval_p50_ms": 0.626,
-      "server_retrieval_mean_ms": 0.635,
-      "overhead_p50_ms": 0.5763,
-      "cpu_s_per_1k_requests": 1.1085,
-      "client_cpu_s_per_1k_requests": 0.0604
-     },
-     "8": {
-      "requests": 1200,
-      "ok": 1200,
-      "errors": 0,
-      "throughput_rps": 3441.1,
-      "p50_ms": 1.7715,
-      "p95_ms": 3.6274,
-      "server_retrieval_p50_ms": 0.821,
-      "server_retrieval_mean_ms": 0.9268,
-      "overhead_p50_ms": 0.9505,
-      "cpu_s_per_1k_requests": 1.4826,
-      "client_cpu_s_per_1k_requests": 0.0706
-     }
-    }
-   }
-  },
-  "rust": {
-   "rss_idle_mb": 7.3,
-   "rss_peak_mb": 171.2,
-   "variants": {
-    "summary_only": {
-     "1": {
-      "requests": 1200,
-      "ok": 1200,
-      "errors": 0,
-      "throughput_rps": 1534.2,
-      "p50_ms": 0.6518,
-      "p95_ms": 0.9853,
-      "server_retrieval_p50_ms": 0.48,
-      "server_retrieval_mean_ms": 0.4557,
-      "overhead_p50_ms": 0.1718,
-      "cpu_s_per_1k_requests": 0.5531,
-      "client_cpu_s_per_1k_requests": 0.0551
-     },
-     "8": {
-      "requests": 1200,
-      "ok": 1200,
-      "errors": 0,
-      "throughput_rps": 8861.1,
-      "p50_ms": 0.8354,
-      "p95_ms": 1.4553,
-      "server_retrieval_p50_ms": 0.594,
-      "server_retrieval_mean_ms": 0.6112,
-      "overhead_p50_ms": 0.2414,
-      "cpu_s_per_1k_requests": 0.7241,
-      "client_cpu_s_per_1k_requests": 0.0585
-     }
-    },
-    "plus_prose": {
-     "1": {
-      "requests": 1200,
-      "ok": 1200,
-      "errors": 0,
-      "throughput_rps": 809.9,
-      "p50_ms": 1.1038,
-      "p95_ms": 2.2923,
-      "server_retrieval_p50_ms": 0.922,
-      "server_retrieval_mean_ms": 1.0263,
-      "overhead_p50_ms": 0.1818,
-      "cpu_s_per_1k_requests": 1.1278,
+      "throughput_rps": 910.8,
+      "p50_ms": 1.0835,
+      "p95_ms": 1.5558,
+      "server_retrieval_p50_ms": 0.514,
+      "server_retrieval_mean_ms": 0.4888,
+      "overhead_p50_ms": 0.5695,
+      "cpu_s_per_1k_requests": 0.9719,
       "client_cpu_s_per_1k_requests": 0.0602
      },
      "8": {
       "requests": 1200,
       "ok": 1200,
       "errors": 0,
-      "throughput_rps": 4949.7,
-      "p50_ms": 1.4665,
-      "p95_ms": 2.8492,
-      "server_retrieval_p50_ms": 1.257,
-      "server_retrieval_mean_ms": 1.3683,
-      "overhead_p50_ms": 0.2095,
-      "cpu_s_per_1k_requests": 1.4495,
-      "client_cpu_s_per_1k_requests": 0.0608
+      "throughput_rps": 4726.1,
+      "p50_ms": 1.5017,
+      "p95_ms": 2.0895,
+      "server_retrieval_p50_ms": 0.601,
+      "server_retrieval_mean_ms": 0.6007,
+      "overhead_p50_ms": 0.9007,
+      "cpu_s_per_1k_requests": 1.3272,
+      "client_cpu_s_per_1k_requests": 0.0753
+     }
+    },
+    "plus_prose": {
+     "1": {
+      "requests": 1200,
+      "ok": 1200,
+      "errors": 0,
+      "throughput_rps": 580.0,
+      "p50_ms": 1.5982,
+      "p95_ms": 2.809,
+      "server_retrieval_p50_ms": 0.978,
+      "server_retrieval_mean_ms": 1.0739,
+      "overhead_p50_ms": 0.6202,
+      "cpu_s_per_1k_requests": 1.589,
+      "client_cpu_s_per_1k_requests": 0.064
+     },
+     "8": {
+      "requests": 1200,
+      "ok": 1200,
+      "errors": 0,
+      "throughput_rps": 3497.3,
+      "p50_ms": 2.0868,
+      "p95_ms": 3.4758,
+      "server_retrieval_p50_ms": 1.164,
+      "server_retrieval_mean_ms": 1.2742,
+      "overhead_p50_ms": 0.9228,
+      "cpu_s_per_1k_requests": 2.033,
+      "client_cpu_s_per_1k_requests": 0.0788
      }
     },
     "plus_keywords": {
@@ -1535,27 +1445,117 @@
       "requests": 1200,
       "ok": 1200,
       "errors": 0,
-      "throughput_rps": 1244.9,
-      "p50_ms": 0.7755,
-      "p95_ms": 1.289,
-      "server_retrieval_p50_ms": 0.588,
-      "server_retrieval_mean_ms": 0.5972,
-      "overhead_p50_ms": 0.1875,
-      "cpu_s_per_1k_requests": 0.6953,
-      "client_cpu_s_per_1k_requests": 0.0575
+      "throughput_rps": 783.6,
+      "p50_ms": 1.2484,
+      "p95_ms": 1.8426,
+      "server_retrieval_p50_ms": 0.646,
+      "server_retrieval_mean_ms": 0.6511,
+      "overhead_p50_ms": 0.6024,
+      "cpu_s_per_1k_requests": 1.1484,
+      "client_cpu_s_per_1k_requests": 0.0619
      },
      "8": {
       "requests": 1200,
       "ok": 1200,
       "errors": 0,
-      "throughput_rps": 7671.0,
-      "p50_ms": 0.9769,
-      "p95_ms": 1.6531,
-      "server_retrieval_p50_ms": 0.762,
-      "server_retrieval_mean_ms": 0.7727,
-      "overhead_p50_ms": 0.2149,
-      "cpu_s_per_1k_requests": 0.8878,
-      "client_cpu_s_per_1k_requests": 0.0612
+      "throughput_rps": 4244.6,
+      "p50_ms": 1.6488,
+      "p95_ms": 2.5766,
+      "server_retrieval_p50_ms": 0.753,
+      "server_retrieval_mean_ms": 0.7934,
+      "overhead_p50_ms": 0.8958,
+      "cpu_s_per_1k_requests": 1.4624,
+      "client_cpu_s_per_1k_requests": 0.0738
+     }
+    }
+   }
+  },
+  "rust": {
+   "rss_idle_mb": 7.6,
+   "rss_peak_mb": 171.7,
+   "variants": {
+    "summary_only": {
+     "1": {
+      "requests": 1200,
+      "ok": 1200,
+      "errors": 0,
+      "throughput_rps": 1506.6,
+      "p50_ms": 0.669,
+      "p95_ms": 1.0196,
+      "server_retrieval_p50_ms": 0.486,
+      "server_retrieval_mean_ms": 0.46,
+      "overhead_p50_ms": 0.183,
+      "cpu_s_per_1k_requests": 0.5643,
+      "client_cpu_s_per_1k_requests": 0.0561
+     },
+     "8": {
+      "requests": 1200,
+      "ok": 1200,
+      "errors": 0,
+      "throughput_rps": 9297.5,
+      "p50_ms": 0.8175,
+      "p95_ms": 1.2915,
+      "server_retrieval_p50_ms": 0.573,
+      "server_retrieval_mean_ms": 0.5632,
+      "overhead_p50_ms": 0.2445,
+      "cpu_s_per_1k_requests": 0.6789,
+      "client_cpu_s_per_1k_requests": 0.0605
+     }
+    },
+    "plus_prose": {
+     "1": {
+      "requests": 1200,
+      "ok": 1200,
+      "errors": 0,
+      "throughput_rps": 808.2,
+      "p50_ms": 1.1085,
+      "p95_ms": 2.2882,
+      "server_retrieval_p50_ms": 0.91,
+      "server_retrieval_mean_ms": 1.019,
+      "overhead_p50_ms": 0.1985,
+      "cpu_s_per_1k_requests": 1.1197,
+      "client_cpu_s_per_1k_requests": 0.0593
+     },
+     "8": {
+      "requests": 1200,
+      "ok": 1200,
+      "errors": 0,
+      "throughput_rps": 5278.9,
+      "p50_ms": 1.3517,
+      "p95_ms": 2.7096,
+      "server_retrieval_p50_ms": 1.133,
+      "server_retrieval_mean_ms": 1.2426,
+      "overhead_p50_ms": 0.2187,
+      "cpu_s_per_1k_requests": 1.3289,
+      "client_cpu_s_per_1k_requests": 0.0656
+     }
+    },
+    "plus_keywords": {
+     "1": {
+      "requests": 1200,
+      "ok": 1200,
+      "errors": 0,
+      "throughput_rps": 1181.4,
+      "p50_ms": 0.8216,
+      "p95_ms": 1.3515,
+      "server_retrieval_p50_ms": 0.627,
+      "server_retrieval_mean_ms": 0.6341,
+      "overhead_p50_ms": 0.1946,
+      "cpu_s_per_1k_requests": 0.7419,
+      "client_cpu_s_per_1k_requests": 0.0603
+     },
+     "8": {
+      "requests": 1200,
+      "ok": 1200,
+      "errors": 0,
+      "throughput_rps": 7859.9,
+      "p50_ms": 0.9718,
+      "p95_ms": 1.6129,
+      "server_retrieval_p50_ms": 0.721,
+      "server_retrieval_mean_ms": 0.7393,
+      "overhead_p50_ms": 0.2508,
+      "cpu_s_per_1k_requests": 0.8409,
+      "client_cpu_s_per_1k_requests": 0.0602
      }
     }
    }

@@ -44,6 +44,27 @@ Article text is never committed. Until `crawl` has run, `plus_prose` is reported
 and the other two indexes work. A Claude Code session opened here gets the engine as MCP tools
 from `.mcp.json` (`search`, `compare_indexes`, `disclose`, `benchmark`).
 
+What the app shows, besides the benchmark:
+
+- **Search** follows the typing: the word still being typed is matched as a beginning of word,
+  and Enter ranks the query as written. A finished query ranks the same either way. *Inspect*
+  shows what the index did with the query: the terms it ranked on, how many articles each
+  matches, and what each brings to every result's score.
+- **Map** draws the corpus by topic, from each article's title and feed summary, and says which
+  publisher covers what. A topic opens on what it is made of: how tight it is, the articles at
+  its heart and those at its edge, where a wrong grouping shows first. Which vectors it is built on was decided by measurement, against
+  vectors that need no model (`uv run newsearch map-bench`, `eval/results/map-quality.json`).
+- **Pipeline** shows what each publisher answered the crawler, including what its robots.txt
+  said, and, for any article, the articles the index ties it to and through which terms.
+- A corpus of its own can refresh itself, feeds every few minutes and article text on slower
+  passes, while a server follows it without restarting:
+  `NEWSEARCH_ROOT=live uv run newsearch watch --ticks 96`. Supply `live/feeds.opml` or
+  `live/feeds.json` (an array of objects with `key`, `source` and `url`) to select publishers. The corpus in this repository is the
+  benchmark's and never moves.
+- A corpus a hundred times larger can be read from Common Crawl's news archive, which asks
+  nothing of a publisher: `NEWSEARCH_ROOT=scale uv run newsearch harvest --months 2026/10,2026/11 --warcs 24`.
+  What it measures is in [`docs/results.md`](docs/results.md), "At a hundred times the size".
+
 ## Benchmarks
 
 **One dataset**, `eval/queries.json`: 60 requests. The reference for each is its `intent` and
@@ -79,18 +100,18 @@ which exposes `search` and `disclose` and never names the index. Finished runs a
 
 | Index | Recall@10, request as written (52 queries; Δ vs control, 95% interval) | Recall@10, the agent's own first search (52 queries) | Agent answer score, 0 to 100 (Δ vs control, 95% interval) | Extra indexing time | Index size | Ranking p95 |
 | --- | --- | --- | --- | --- | --- | --- |
-| `summary_only` | 86.1% | 94.9% | 96.2 | none | 0.9 MB | 0.91 ms |
-| `plus_prose` | 96.7% (+10.6 pt [+3.8, +18.2]) | 98.9% | 94.2 (-1.9 pt [-4.8, +0.0]) | 104 s | 7.4 MB | 2.18 ms |
-| `plus_keywords` | 92.9% (+6.9 pt [+2.2, +12.5]) | 98.3% | 94.2 (-1.9 pt [-5.8, +1.9]) | 889 s | 1.0 MB | 1.22 ms |
+| `summary_only` | 86.1% | 94.9% | 96.2 | none | 0.9 MB | 0.84 ms |
+| `plus_prose` | 96.7% (+10.6 pt [+3.8, +18.2]) | 98.9% | 94.2 (-1.9 pt [-4.8, +0.0]) | 104 s | 7.4 MB | 2.15 ms |
+| `plus_keywords` | 92.9% (+6.9 pt [+2.2, +12.5]) | 98.3% | 94.2 (-1.9 pt [-5.8, +1.9]) | 889 s | 1.0 MB | 1.17 ms |
 | `summary_only`, run again | — | 96.8% | 94.2 (-1.9 pt [-6.7, +2.9]) | — | — | — |
 
 Serving `/api/search` on `plus_prose`, one load generator for all three:
 
 | Server | 1 client, p50 | 8 clients, throughput | 8 clients, p95 | 8 clients, CPU per 1,000 requests |
 | --- | --- | --- | --- | --- |
-| Python app, 1 process (`serve`) | 1.63 ms | 684 req/s | 19.58 ms | 7.78 s |
-| Python app, 8 worker processes | 1.55 ms | 2,822 req/s | 4.20 ms | 2.12 s |
-| Rust server, 1 process (experimental) | 1.10 ms | 4,950 req/s | 2.85 ms | 1.45 s |
+| Python app, 1 process (`serve`) | 1.60 ms | 760 req/s | 17.28 ms | 7.18 s |
+| Python app, 8 worker processes | 1.60 ms | 3,497 req/s | 3.48 ms | 2.03 s |
+| Rust server, 1 process (experimental) | 1.11 ms | 5,279 req/s | 2.71 ms | 1.33 s |
 
 Snapshot `6f1d24c647e2`, 795 articles. Intervals are paired bootstraps over queries. Every table, each query and the conditions of each measurement: [`docs/results.md`](docs/results.md).
 
@@ -133,8 +154,8 @@ refusal is final. Performance numbers are from one laptop.
 | [`followup/`](followup/README.md) | the follow-up benchmark: where a full-text index pays for itself, its protocol and its corpora |
 | [`AGENTS.md`](AGENTS.md) | code map, all commands, invariants, benchmark protocols |
 | [`docs/architecture.md`](docs/architecture.md) | layers, the query and indexing paths, decisions, practices and where each is enforced |
-| `src/newsearch/engine/` · `benchmarks/` · `surfaces/` | ranking and index files · the benchmarks · API, UI, MCP, CLI (Python) |
-| `indexer/` | crawl, extraction, LLM keywords, index; the experimental search server (Rust) |
+| `src/newsearch/engine/` · `benchmarks/` · `surfaces/` | ranking, index files, the index graph, the refresh loop · the benchmarks · API, UI, MCP, CLI (Python) |
+| `indexer/` | crawl and robots.txt, extraction, LLM keywords, index, vectors and the topic map; the experimental search server (Rust) |
 
 Fonts: Inter and Red Hat Mono are bundled under the SIL Open Font License. The display face,
 Feature Deck, is licensed and not in this repository; a system serif is used unless you drop

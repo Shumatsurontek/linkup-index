@@ -41,31 +41,55 @@ fn validate(columns: &[String]) -> Result<(), Fail> {
     Ok(())
 }
 
-/// Reads what the columns need. Fails with `unavailable` if a needed input is missing.
-fn load_rows(paths: &Paths, columns: &[String], tokenizer: &str) -> Result<Rows, Fail> {
+struct Identity {
+    snapshot_id: String,
+    index_id: String,
+    articles: usize,
+}
+
+/// The id of the index these columns give on the corpus as it is: a hash of the snapshot, the
+/// tokenizer, the columns and the files the columns are read from. It reads those files' bytes
+/// and nothing else: a server that only needs to know which index file to open does not parse
+/// the corpus, and does not open a single article body, to learn it.
+fn identity(paths: &Paths, columns: &[String], tokenizer: &str) -> Result<Identity, Fail> {
     validate(columns)?;
-    let (snapshot_id, articles) = store::load_articles(paths)?;
+    let snapshot = fs::read(paths.articles()).map_err(|error| Fail::new(format!("cannot read {}: {error}", paths.articles().display())))?;
+    let snapshot_id = store::content_id(&snapshot);
     let mut identity: Vec<String> = vec![snapshot_id.clone(), tokenizer.to_string()];
     identity.extend(columns.iter().cloned());
     let has = |name: &str| columns.iter().any(|column| column == name);
+    let blank = |data: &[u8]| data.iter().all(u8::is_ascii_whitespace);
 
-    let keywords = store::read_by_id(&paths.keywords())?;
+    let keywords = fs::read(paths.keywords()).unwrap_or_default();
     if has("keywords") {
-        if keywords.is_empty() {
+        if blank(&keywords) {
             return Err(Fail::unavailable("no keywords: run `newsearch enrich` (needs Ollama)"));
         }
-        identity.push(format!("keywords:{}", store::content_id(&fs::read(paths.keywords())?)));
-    } else if !keywords.is_empty() {
+        identity.push(format!("keywords:{}", store::content_id(&keywords)));
+    } else if !blank(&keywords) {
         // Not ranked on, but stored for display: the file's content still depends on them.
-        identity.push(format!("shown-keywords:{}", store::content_id(&fs::read(paths.keywords())?)));
+        identity.push(format!("shown-keywords:{}", store::content_id(&keywords)));
     }
+    if has("body") {
+        let crawl = fs::read(paths.crawl()).unwrap_or_default();
+        if blank(&crawl) {
+            return Err(Fail::unavailable("no crawl record: run `newsearch crawl`"));
+        }
+        identity.push(format!("crawl:{}", store::content_id(&crawl)));
+    }
+    Ok(Identity { snapshot_id, index_id: store::sha256_hex(identity.join("\n").as_bytes())[..12].to_string(), articles: snapshot.iter().filter(|byte| **byte == b'\n').count() })
+}
+
+/// Reads what the columns need. Fails with `unavailable` if a needed input is missing.
+fn load_rows(paths: &Paths, columns: &[String], tokenizer: &str) -> Result<Rows, Fail> {
+    let Identity { snapshot_id, index_id, .. } = identity(paths, columns, tokenizer)?;
+    let (_, articles) = store::load_articles(paths)?;
+    let has = |name: &str| columns.iter().any(|column| column == name);
+    let keywords = store::read_by_id(&paths.keywords())?;
 
     let mut bodies = std::collections::BTreeMap::new();
     if has("body") {
         let crawled = store::read_by_id(&paths.crawl())?;
-        if crawled.is_empty() {
-            return Err(Fail::unavailable("no crawl record: run `newsearch crawl`"));
-        }
         for (id, row) in &crawled {
             let Some(expected) = row["body_sha"].as_str() else { continue };
             match store::load_body(paths, id)? {
@@ -75,7 +99,6 @@ fn load_rows(paths: &Paths, columns: &[String], tokenizer: &str) -> Result<Rows,
                 _ => return Err(Fail::unavailable("the article prose is not in the local cache (it is never committed): run `newsearch crawl`")),
             }
         }
-        identity.push(format!("crawl:{}", store::content_id(&fs::read(paths.crawl())?)));
     }
 
     let rows = articles
@@ -92,7 +115,6 @@ fn load_rows(paths: &Paths, columns: &[String], tokenizer: &str) -> Result<Rows,
             })
         })
         .collect();
-    let index_id = store::sha256_hex(identity.join("\n").as_bytes())[..12].to_string();
     Ok(Rows { snapshot_id, index_id, rows })
 }
 
@@ -185,8 +207,19 @@ pub fn run(paths: &Paths, options: &Options) -> Result<Value, Fail> {
     if !TOKENIZERS.contains(&options.tokenizer.as_str()) {
         return Err(Fail::new(format!("tokenizer must be one of {TOKENIZERS:?}; got {:?}", options.tokenizer)));
     }
-    let loaded = load_rows(paths, &options.columns, &options.tokenizer)?;
     let directory = options.out.clone().unwrap_or_else(|| paths.index());
+    if options.if_missing {
+        // The file is named after everything it was built from: if it is there, it is the index of this corpus.
+        let known = identity(paths, &options.columns, &options.tokenizer)?;
+        let existing = index_path(&directory, &known.index_id);
+        if existing.exists() {
+            return Ok(json!({
+                "index_id": known.index_id, "snapshot_id": known.snapshot_id, "path": existing.display().to_string(), "built": false,
+                "article_count": known.articles, "build_seconds": started.elapsed().as_secs_f64(), "size_bytes": fs::metadata(&existing)?.len(), "indexed_words": Value::Null,
+            }));
+        }
+    }
+    let loaded = load_rows(paths, &options.columns, &options.tokenizer)?;
     let existing = index_path(&directory, &loaded.index_id);
     let built = !(options.if_missing && existing.exists());
     let target = if built { build_into(&loaded, &options.columns, &options.tokenizer, &directory)? } else { existing };

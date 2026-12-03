@@ -368,11 +368,46 @@ def decide(quality: dict | None, perf: dict | None, reindex: dict | None) -> dic
     }
 
 
+def typing(indexes: dict[str, Index], queries: list[dict]) -> dict:
+    """Search as you type, measured on the benchmark queries typed letter by letter (those short
+    enough to be typed: a written request is sent whole). Per arm:
+
+    - `keystrokes`: searches a box would send, from the second letter on;
+    - `empty`: how many of them return nothing (a word half typed, between a stem and its end);
+    - `same_top_5`, `same_first`: when a word is finished and its space not yet typed, how much
+      of the list the query gets as written is already on screen, and whether its first result is.
+
+    It says how steady the list is while typing, not whether it is relevant: no judgment is used."""
+    typed = [query["query"] for query in queries if len(retrieval.words(query["query"])) < config.REQUEST_MIN_WORDS]
+    out = {}
+    for variant_id, index in indexes.items():
+        variant = config.VARIANTS[variant_id]
+        ids = lambda text, live: [hit.id for hit in retrieval.search(index, text, variant, config.EVAL_DEPTH, live=live).hits]
+        keystrokes = empty = 0
+        overlaps, firsts = [], []
+        for query in typed:
+            for end in range(config.LIVE_PREFIX_MIN_CHARS, len(query) + 1):
+                text = query[:end]
+                shown = ids(text, True)
+                keystrokes += 1
+                empty += not shown
+                finished_word = retrieval.live_prefix(text) is not None and (end == len(query) or not query[end].isalnum())
+                written = ids(text, False) if finished_word else []
+                if written:
+                    overlaps.append(len(set(shown) & set(written)) / len(written))
+                    firsts.append(shown[:1] == written[:1])
+        out[variant_id] = {"keystrokes": keystrokes, "empty": empty, "finished_words": len(overlaps),
+                           "same_top_5": sum(overlaps) / len(overlaps) if overlaps else None, "same_first": sum(firsts) / len(firsts) if firsts else None}
+    return {"queries": len(typed), "depth": config.EVAL_DEPTH, "arms": out}
+
+
 def run(paths: Paths) -> dict:
     """Evaluates config.EXPERIMENT on the current snapshot and writes eval/results/quality.json.
     If a previous run is frozen, it is re-scored against today's judgments for the before / after."""
     queries, judgments, crawled = load_queries(paths.queries), load_judgments(paths.judgments), snapshot.load_by_id(paths.crawl)
-    result = score(make_run(open_arms(paths, config.EXPERIMENT), queries), queries, judgments, crawled)
+    indexes = open_arms(paths, config.EXPERIMENT)
+    result = score(make_run(indexes, queries), queries, judgments, crawled)
+    result["typing"] = typing(indexes, queries)
     previous = json.loads(paths.previous_run.read_text(encoding="utf-8")) if paths.previous_run.exists() else None
     result["before"] = _before(score(previous, queries, judgments, crawled)) if previous else None
     snapshot.write_atomic(paths.quality, (json.dumps(result, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))

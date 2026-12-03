@@ -1,5 +1,5 @@
 {
- "run_at": "2026-12-01T12:51:16Z",
+ "run_at": "2026-12-03T16:37:08Z",
  "note": "",
  "snapshot_id": "6f1d24c647e2",
  "article_count": 795,
@@ -22986,6 +22986,33 @@
    }
   }
  ],
+ "typing": {
+  "queries": 38,
+  "depth": 5,
+  "arms": {
+   "summary_only": {
+    "keystrokes": 1413,
+    "empty": 36,
+    "finished_words": 216,
+    "same_top_5": 0.9456790123456791,
+    "same_first": 0.9305555555555556
+   },
+   "plus_prose": {
+    "keystrokes": 1413,
+    "empty": 8,
+    "finished_words": 221,
+    "same_top_5": 0.9583710407239819,
+    "same_first": 0.9638009049773756
+   },
+   "plus_keywords": {
+    "keystrokes": 1413,
+    "empty": 34,
+    "finished_words": 217,
+    "same_top_5": 0.9502304147465437,
+    "same_first": 0.9539170506912442
+   }
+  }
+ },
  "before": {
   "run_at": "2026-12-01T11:14:55Z",
   "note": "Round 1: raw query, plus_prose weights (1, 1, 1), keywords from prompt kw-v1",

@@ -18,10 +18,10 @@ The rule, fixed in `config.py` before the run. A candidate replaces the control 
 | --- | --- | --- | --- |
 | `plus_prose` | Recall@10 gain, all in-corpus queries | pass | +10.6 pt, interval [+3.8, +18.2] |
 | `plus_prose` | Recall@10 on held-out queries | pass | 97% vs 87% on 24 queries |
-| `plus_prose` | Engine p95 under the ceiling | pass | 2.18 ms, ceiling 10 ms |
+| `plus_prose` | Engine p95 under the ceiling | pass | 2.15 ms, ceiling 10 ms |
 | `plus_keywords` | Recall@10 gain, all in-corpus queries | pass | +6.9 pt, interval [+2.2, +12.5] |
 | `plus_keywords` | Recall@10 on held-out queries | pass | 94% vs 87% on 24 queries |
-| `plus_keywords` | Engine p95 under the ceiling | pass | 1.22 ms, ceiling 10 ms |
+| `plus_keywords` | Engine p95 under the ceiling | pass | 1.17 ms, ceiling 10 ms |
 
 ## Indexing pipeline
 
@@ -39,7 +39,7 @@ The rule, fixed in `config.py` before the run. A candidate replaces the control 
 
 ## Relevance: the request as written
 
-**Relevance** — snapshot `6f1d24c647e2` (795 articles, 529 with crawled prose), run 2026-12-01T12:51:16Z. Recall@10 = of the articles judged relevant for a query, the share among the ten results an agent is shown; 52 in-corpus queries, 126 relevant articles. An article is judged only if it reached the top 5 of some arm, so this is a lower bound on true recall. 496 judged (query, article) pairs: 496 by the agent, 0 by a human, 0 unjudged. Intervals are paired bootstrap over queries.
+**Relevance** — snapshot `6f1d24c647e2` (795 articles, 529 with crawled prose), run 2026-12-03T16:37:08Z. Recall@10 = of the articles judged relevant for a query, the share among the ten results an agent is shown; 52 in-corpus queries, 126 relevant articles. An article is judged only if it reached the top 5 of some arm, so this is a lower bound on true recall. 496 judged (query, article) pairs: 496 by the agent, 0 by a human, 0 unjudged. Intervals are paired bootstrap over queries.
 
 | Queries | n | Recall@10 summary_only | Recall@10 plus_prose | Recall@10 plus_keywords | Δ plus_prose vs control, 95% interval | Δ plus_keywords vs control, 95% interval | Hit@3 (summary_only / plus_prose / plus_keywords) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -112,39 +112,157 @@ Queries where an index got a different grade than the control: 5 of 52, 2 of the
 
 ## Serving performance
 
-**Query-side performance** — snapshot `6f1d24c647e2`, run 2026-12-01T12:51:56Z on Apple M5 Max (18 cores, 64 GB), Python 3.12.13, SQLite 3.50.4 (Python) and 3.54.1 (Rust), FastAPI 0.165.0, uvicorn 0.55.0. Localhost reference point, not a capacity promise.
+**Query-side performance** — snapshot `6f1d24c647e2`, run 2026-12-03T16:35:50Z on Apple M5 Max (18 cores, 64 GB), Python 3.12.13, SQLite 3.50.4 (Python) and 3.54.1 (Rust), FastAPI 0.165.0, uvicorn 0.55.0. Localhost reference point, not a capacity promise.
 
 | Measure | summary_only | plus_prose | plus_keywords | Conditions |
 | --- | --- | --- | --- | --- |
 | Index size on disk | 0.93 MB | 7.40 MB | 1.04 MB | 795 articles; includes the stored text of the indexed columns |
-| Engine latency, p50 / p95 | 0.51 / 0.91 ms | 1.00 / 2.18 ms | 0.66 / 1.22 ms | n = 3000 per arm (60 queries x 50), after 50 warm-ups; monotonic clock around retrieval.search only, in-process |
-| Engine p50 / p95, agent queries | 0.70 / 0.96 ms | 1.61 / 2.21 ms | 0.95 / 1.32 ms | 16 queries of that kind |
-| Engine p50 / p95, keyword queries | 0.10 / 0.33 ms | 0.20 / 0.68 ms | 0.14 / 0.46 ms | 6 queries of that kind |
-| Engine p50 / p95, long queries | 0.78 / 1.06 ms | 2.05 / 2.87 ms | 1.14 / 1.36 ms | 6 queries of that kind |
-| Engine p50 / p95, natural queries | 0.33 / 0.55 ms | 0.72 / 1.10 ms | 0.45 / 0.71 ms | 17 queries of that kind |
-| Engine p50 / p95, paraphrase queries | 0.51 / 0.71 ms | 0.96 / 1.46 ms | 0.63 / 0.87 ms | 15 queries of that kind |
-| Engine CPU for the whole query set | 1.48 s | 3.30 s | 1.99 s | sum of the 3000 in-process ranking calls of one arm |
-| Engine, first call on a new connection | 0.55 ms | 1.14 ms | 0.68 ms | median of 20 fresh connections; the file is in the OS page cache, so this is not a cold-disk figure |
-| python server: request end to end, p50 / p95 | 1.09 / 1.57 ms | 1.63 / 2.86 ms | 1.27 / 1.92 ms | n = 1200 per arm, one keep-alive client on localhost, clock stops when the full body is received; uvicorn, 1 process, sync endpoint in the default thread pool, structured log on |
-| python server: HTTP + JSON overhead, p50 | 0.57 ms | 0.65 ms | 0.61 ms | request p50 minus the ranking time the server reports in the same responses |
-| python server, 1 client: throughput · p95 · errors | 889 req/s · 1.57 ms · 0 | 568 req/s · 2.86 ms · 0 | 760 req/s · 1.92 ms · 0 | 1200 requests per arm; load generator: newsearch-indexer load: Rust threads, one keep-alive connection each, same machine; the two servers take turns |
-| python server, 1 client: CPU per 1,000 requests | 0.99 CPU-s | 1.62 CPU-s | 1.17 CPU-s | user + system CPU seconds of the server process, divided by the requests it answered |
-| python server, 8 clients: throughput · p95 · errors | 1,253 req/s · 10.64 ms · 0 | 684 req/s · 19.58 ms · 0 | 1,390 req/s · 9.87 ms · 0 | 1200 requests per arm; load generator: newsearch-indexer load: Rust threads, one keep-alive connection each, same machine; the two servers take turns |
-| python server, 8 clients: CPU per 1,000 requests | 1.94 CPU-s | 7.78 CPU-s | 2.32 CPU-s | user + system CPU seconds of the server process, divided by the requests it answered |
-| python server: memory (RSS), idle to peak | 54 to 170 MB | 54 to 170 MB | 54 to 170 MB | all processes of that server, serving all arms; idle = started, before the first search; peak sampled every 50 ms across the whole run; a memory-mapped index is counted once per connection that maps it, although the pages are shared |
-| python_workers server: request end to end, p50 / p95 | 1.07 / 1.54 ms | 1.55 / 2.72 ms | 1.20 / 1.80 ms | n = 1200 per arm, one keep-alive client on localhost, clock stops when the full body is received; the same app in 8 uvicorn worker processes |
-| python_workers server: HTTP + JSON overhead, p50 | 0.56 ms | 0.59 ms | 0.58 ms | request p50 minus the ranking time the server reports in the same responses |
-| python_workers server, 1 client: throughput · p95 · errors | 923 req/s · 1.54 ms · 0 | 600 req/s · 2.72 ms · 0 | 811 req/s · 1.80 ms · 0 | 1200 requests per arm; load generator: newsearch-indexer load: Rust threads, one keep-alive connection each, same machine; the two servers take turns |
-| python_workers server, 1 client: CPU per 1,000 requests | 0.96 CPU-s | 1.54 CPU-s | 1.11 CPU-s | user + system CPU seconds of the server process, divided by the requests it answered |
-| python_workers server, 8 clients: throughput · p95 · errors | 3,738 req/s · 2.86 ms · 0 | 2,822 req/s · 4.20 ms · 0 | 3,441 req/s · 3.63 ms · 0 | 1200 requests per arm; load generator: newsearch-indexer load: Rust threads, one keep-alive connection each, same machine; the two servers take turns |
-| python_workers server, 8 clients: CPU per 1,000 requests | 1.26 CPU-s | 2.12 CPU-s | 1.48 CPU-s | user + system CPU seconds of the server process, divided by the requests it answered |
-| python_workers server: memory (RSS), idle to peak | 470 to 613 MB | 470 to 613 MB | 470 to 613 MB | all processes of that server, serving all arms; idle = started, before the first search; peak sampled every 50 ms across the whole run; a memory-mapped index is counted once per connection that maps it, although the pages are shared |
-| rust server: request end to end, p50 / p95 | 0.65 / 0.99 ms | 1.10 / 2.29 ms | 0.78 / 1.29 ms | n = 1200 per arm, one keep-alive client on localhost, clock stops when the full body is received; newsearch-indexer serve, experimental: 1 process, tiny_http, one ranking thread per core, structured log on; answers /api/search only |
-| rust server: HTTP + JSON overhead, p50 | 0.17 ms | 0.18 ms | 0.19 ms | request p50 minus the ranking time the server reports in the same responses |
-| rust server, 1 client: throughput · p95 · errors | 1,534 req/s · 0.99 ms · 0 | 810 req/s · 2.29 ms · 0 | 1,245 req/s · 1.29 ms · 0 | 1200 requests per arm; load generator: newsearch-indexer load: Rust threads, one keep-alive connection each, same machine; the two servers take turns |
-| rust server, 1 client: CPU per 1,000 requests | 0.55 CPU-s | 1.13 CPU-s | 0.70 CPU-s | user + system CPU seconds of the server process, divided by the requests it answered |
-| rust server, 8 clients: throughput · p95 · errors | 8,861 req/s · 1.46 ms · 0 | 4,950 req/s · 2.85 ms · 0 | 7,671 req/s · 1.65 ms · 0 | 1200 requests per arm; load generator: newsearch-indexer load: Rust threads, one keep-alive connection each, same machine; the two servers take turns |
-| rust server, 8 clients: CPU per 1,000 requests | 0.72 CPU-s | 1.45 CPU-s | 0.89 CPU-s | user + system CPU seconds of the server process, divided by the requests it answered |
-| rust server: memory (RSS), idle to peak | 7 to 171 MB | 7 to 171 MB | 7 to 171 MB | all processes of that server, serving all arms; idle = started, before the first search; peak sampled every 50 ms across the whole run; a memory-mapped index is counted once per connection that maps it, although the pages are shared |
+| Engine latency, p50 / p95 | 0.50 / 0.84 ms | 0.96 / 2.15 ms | 0.64 / 1.17 ms | n = 3000 per arm (60 queries x 50), after 50 warm-ups; monotonic clock around retrieval.search only, in-process |
+| Engine p50 / p95, agent queries | 0.68 / 0.92 ms | 1.59 / 2.19 ms | 0.93 / 1.30 ms | 16 queries of that kind |
+| Engine p50 / p95, keyword queries | 0.09 / 0.31 ms | 0.19 / 0.65 ms | 0.13 / 0.45 ms | 6 queries of that kind |
+| Engine p50 / p95, long queries | 0.76 / 0.99 ms | 1.98 / 2.73 ms | 1.12 / 1.25 ms | 6 queries of that kind |
+| Engine p50 / p95, natural queries | 0.33 / 0.53 ms | 0.71 / 1.07 ms | 0.45 / 0.69 ms | 17 queries of that kind |
+| Engine p50 / p95, paraphrase queries | 0.50 / 0.67 ms | 0.93 / 1.43 ms | 0.61 / 0.81 ms | 15 queries of that kind |
+| Engine CPU for the whole query set | 1.42 s | 3.21 s | 1.92 s | sum of the 3000 in-process ranking calls of one arm |
+| Engine, first call on a new connection | 0.51 ms | 1.05 ms | 0.63 ms | median of 20 fresh connections; the file is in the OS page cache, so this is not a cold-disk figure |
+| python server: request end to end, p50 / p95 | 1.07 / 1.53 ms | 1.60 / 2.80 ms | 1.24 / 1.80 ms | n = 1200 per arm, one keep-alive client on localhost, clock stops when the full body is received; uvicorn, 1 process, sync endpoint in the default thread pool, structured log on |
+| python server: HTTP + JSON overhead, p50 | 0.57 ms | 0.62 ms | 0.60 ms | request p50 minus the ranking time the server reports in the same responses |
+| python server, 1 client: throughput · p95 · errors | 929 req/s · 1.53 ms · 0 | 575 req/s · 2.80 ms · 0 | 796 req/s · 1.80 ms · 0 | 1200 requests per arm; load generator: newsearch-indexer load: Rust threads, one keep-alive connection each, same machine; the two servers take turns |
+| python server, 1 client: CPU per 1,000 requests | 0.95 CPU-s | 1.59 CPU-s | 1.12 CPU-s | user + system CPU seconds of the server process, divided by the requests it answered |
+| python server, 8 clients: throughput · p95 · errors | 1,546 req/s · 8.19 ms · 0 | 760 req/s · 17.28 ms · 0 | 1,354 req/s · 9.90 ms · 0 | 1200 requests per arm; load generator: newsearch-indexer load: Rust threads, one keep-alive connection each, same machine; the two servers take turns |
+| python server, 8 clients: CPU per 1,000 requests | 1.70 CPU-s | 7.18 CPU-s | 2.32 CPU-s | user + system CPU seconds of the server process, divided by the requests it answered |
+| python server: memory (RSS), idle to peak | 58 to 182 MB | 58 to 182 MB | 58 to 182 MB | all processes of that server, serving all arms; idle = started, before the first search; peak sampled every 50 ms across the whole run; a memory-mapped index is counted once per connection that maps it, although the pages are shared |
+| python_workers server: request end to end, p50 / p95 | 1.08 / 1.56 ms | 1.60 / 2.81 ms | 1.25 / 1.84 ms | n = 1200 per arm, one keep-alive client on localhost, clock stops when the full body is received; the same app in 8 uvicorn worker processes |
+| python_workers server: HTTP + JSON overhead, p50 | 0.57 ms | 0.62 ms | 0.60 ms | request p50 minus the ranking time the server reports in the same responses |
+| python_workers server, 1 client: throughput · p95 · errors | 911 req/s · 1.56 ms · 0 | 580 req/s · 2.81 ms · 0 | 784 req/s · 1.84 ms · 0 | 1200 requests per arm; load generator: newsearch-indexer load: Rust threads, one keep-alive connection each, same machine; the two servers take turns |
+| python_workers server, 1 client: CPU per 1,000 requests | 0.97 CPU-s | 1.59 CPU-s | 1.15 CPU-s | user + system CPU seconds of the server process, divided by the requests it answered |
+| python_workers server, 8 clients: throughput · p95 · errors | 4,726 req/s · 2.09 ms · 0 | 3,497 req/s · 3.48 ms · 0 | 4,245 req/s · 2.58 ms · 0 | 1200 requests per arm; load generator: newsearch-indexer load: Rust threads, one keep-alive connection each, same machine; the two servers take turns |
+| python_workers server, 8 clients: CPU per 1,000 requests | 1.33 CPU-s | 2.03 CPU-s | 1.46 CPU-s | user + system CPU seconds of the server process, divided by the requests it answered |
+| python_workers server: memory (RSS), idle to peak | 501 to 636 MB | 501 to 636 MB | 501 to 636 MB | all processes of that server, serving all arms; idle = started, before the first search; peak sampled every 50 ms across the whole run; a memory-mapped index is counted once per connection that maps it, although the pages are shared |
+| rust server: request end to end, p50 / p95 | 0.67 / 1.02 ms | 1.11 / 2.29 ms | 0.82 / 1.35 ms | n = 1200 per arm, one keep-alive client on localhost, clock stops when the full body is received; newsearch-indexer serve, experimental: 1 process, tiny_http, one ranking thread per core, structured log on; answers /api/search only |
+| rust server: HTTP + JSON overhead, p50 | 0.18 ms | 0.20 ms | 0.19 ms | request p50 minus the ranking time the server reports in the same responses |
+| rust server, 1 client: throughput · p95 · errors | 1,507 req/s · 1.02 ms · 0 | 808 req/s · 2.29 ms · 0 | 1,181 req/s · 1.35 ms · 0 | 1200 requests per arm; load generator: newsearch-indexer load: Rust threads, one keep-alive connection each, same machine; the two servers take turns |
+| rust server, 1 client: CPU per 1,000 requests | 0.56 CPU-s | 1.12 CPU-s | 0.74 CPU-s | user + system CPU seconds of the server process, divided by the requests it answered |
+| rust server, 8 clients: throughput · p95 · errors | 9,298 req/s · 1.29 ms · 0 | 5,279 req/s · 2.71 ms · 0 | 7,860 req/s · 1.61 ms · 0 | 1200 requests per arm; load generator: newsearch-indexer load: Rust threads, one keep-alive connection each, same machine; the two servers take turns |
+| rust server, 8 clients: CPU per 1,000 requests | 0.68 CPU-s | 1.33 CPU-s | 0.84 CPU-s | user + system CPU seconds of the server process, divided by the requests it answered |
+| rust server: memory (RSS), idle to peak | 8 to 172 MB | 8 to 172 MB | 8 to 172 MB | all processes of that server, serving all arms; idle = started, before the first search; peak sampled every 50 ms across the whole run; a memory-mapped index is counted once per connection that maps it, although the pages are shared |
 | Tokens disclosed per result: L0 card · L1 summary · L2 passages · L3 full text | 73 · 140 · 260 · 1380 | 73 · 140 · 260 · 1380 | 73 · 140 · 260 · 1380 | mean over 296 top-5 results of the query set (203 with prose for L2 and L3); estimated as characters / 4 |
 | External calls per search | 0 network · 0 model | 0 network · 0 model | 0 network · 0 model | the LLM runs at indexing time only; a search is one SQL statement on a local file |
+
+## Search as you type
+
+The 38 benchmark queries short enough to be typed, sent letter by letter from the second letter on, with `live=1`: the word still being typed is matched as a beginning of word. A keystroke returns nothing when the letters typed so far start no indexed word (the index stores stems: between a stem and the end of its word there are spellings nothing starts with). When a word is finished and its space not yet typed, the last two columns say how much of the top 5 the query gets as written is already on screen, and how often its first result is. No relevance judgment is used here: this measures how steady the list is, not how good.
+
+| Index | keystrokes | returning nothing | finished words | same top 5 | same first result |
+| --- | --- | --- | --- | --- | --- |
+| `summary_only` | 1413 | 36 (2.5%) | 216 | 95% | 93% |
+| `plus_prose` | 1413 | 8 (0.6%) | 221 | 96% | 96% |
+| `plus_keywords` | 1413 | 34 (2.4%) | 217 | 95% | 95% |
+
+## Topic map: which vectors
+
+**Verdict, by the rule fixed before the run: build the map on `lexical`.** Snapshot `6f1d24c647e2`, run 2026-12-03T15:56:53Z; 30 of the 30 queries with enough relevant articles could be scored for every source.
+
+| Vectors | role | same-query articles among the 10 nearest | gain over the control (95% interval) | made with |
+| --- | --- | --- | --- | --- |
+| `lexical` | control | 93.3% |  |  |
+| `ollama:bge-m3` | candidate | 96.9% | +3.6 pt [-0.7, +10.7] |  |
+| `external:clipstral` | reference | 96.2% | +2.9 pt [-2.6, +10.6] | mistralai/Mistral-Multimodal-Embed-1B at bfdaf7bd6fd6, cpu, 134.1 s for 795 articles |
+
+The rule:
+
+- for each benchmark query with at least 2 articles judged relevant, and each of those articles: the share of its 10 nearest articles that are relevant to the same query, out of the most it could have (the smaller of 10 and the other relevant articles)
+- a candidate replaces the control only if the 95% interval of its gain over the control, paired by query, is entirely above zero
+- if several candidates pass, the one with the largest mean gain wins, the first listed on a tie; if none passes, the control stays
+- a reference source is scored the same way and reported, and is never the verdict
+
+Limits:
+
+- This scores the vectors, not the clusters or the two-dimensional drawing made from them.
+- Relevance judgments were pooled from the top 5 of BM25 indexes, so articles sharing words were more likely to be judged: this favours the lexical control.
+- Only queries with at least 2 articles judged relevant are scored.
+
+## At a hundred times the size
+
+**Full run result on the harvested corpus, by the rule fixed before the run: `summary_only`** (gain beyond chance: yes, candidate under ceiling: no, control under ceiling: yes). This is another corpus and another question than the judged benchmark above: 100,000 articles read from Common Crawl's news archive (snapshot `85e5c285d4be`), and questions written by a model (claude-haiku-5-5, scale-writer-v1), each from one article, kept only if the passage it cites is in that article. Hit@10: the article is among the ten results for its question. Run 2026-12-03T18:15:04Z; the writer cost $3.27 for 6,000 articles.
+
+| Questions | Index | n | Hit@10 | MRR | gain over the control (interval) |
+| --- | --- | --- | --- | --- | --- |
+| in the article's language | `summary_only` | 5793 | 90.0% | 0.814 |  |
+|  | `plus_prose` | 5793 | 95.2% | 0.889 | +5.1 pt [+4.5, +5.8] |
+| in English, article in another language | `summary_only` | 952 | 37.7% | 0.270 |  |
+|  | `plus_prose` | 952 | 43.8% | 0.326 | +6.1 pt [+3.7, +8.4] |
+| language `en` | `summary_only` | 1378 | 93.3% | 0.852 |  |
+|  | `plus_prose` | 1378 | 97.8% | 0.925 | +4.5 pt [+3.4, +5.7] |
+| language `es` | `summary_only` | 875 | 94.2% | 0.840 |  |
+|  | `plus_prose` | 875 | 98.7% | 0.914 | +4.6 pt [+3.1, +6.2] |
+| language `it` | `summary_only` | 461 | 93.7% | 0.868 |  |
+|  | `plus_prose` | 461 | 98.7% | 0.943 | +5.0 pt [+2.8, +7.2] |
+| language `ru` | `summary_only` | 368 | 87.0% | 0.809 |  |
+|  | `plus_prose` | 368 | 93.5% | 0.889 | +6.5 pt [+4.1, +9.2] |
+| language `de` | `summary_only` | 270 | 87.0% | 0.759 |  |
+|  | `plus_prose` | 270 | 93.0% | 0.850 | +5.9 pt [+1.9, +10.4] |
+| language `fr` | `summary_only` | 233 | 95.7% | 0.898 |  |
+|  | `plus_prose` | 233 | 98.7% | 0.949 | +3.0 pt [+0.9, +5.2] |
+| language `tr` | `summary_only` | 229 | 86.5% | 0.710 |  |
+|  | `plus_prose` | 229 | 91.3% | 0.787 | +4.8 pt [+2.2, +7.9] |
+| language `vi` | `summary_only` | 228 | 91.7% | 0.803 |  |
+|  | `plus_prose` | 228 | 97.4% | 0.894 | +5.7 pt [+2.6, +9.2] |
+| language `pt` | `summary_only` | 184 | 96.7% | 0.908 |  |
+|  | `plus_prose` | 184 | 98.4% | 0.947 | +1.6 pt [+0.0, +3.8] |
+| language `ro` | `summary_only` | 180 | 93.3% | 0.842 |  |
+|  | `plus_prose` | 180 | 97.8% | 0.882 | +4.4 pt [+1.1, +8.3] |
+| language `el` | `summary_only` | 170 | 84.7% | 0.745 |  |
+|  | `plus_prose` | 170 | 92.9% | 0.817 | +8.2 pt [+4.1, +12.9] |
+| language `uk` | `summary_only` | 134 | 79.1% | 0.663 |  |
+|  | `plus_prose` | 134 | 91.0% | 0.820 | +11.9 pt [+6.7, +17.2] |
+| language `hi` | `summary_only` | 117 | 80.3% | 0.725 |  |
+|  | `plus_prose` | 117 | 82.1% | 0.761 | +1.7 pt [-1.7, +6.0] |
+| language `bg` | `summary_only` | 83 | 84.3% | 0.768 |  |
+|  | `plus_prose` | 83 | 88.0% | 0.771 | +3.6 pt [+0.0, +8.4] |
+| language `pl` | `summary_only` | 80 | 87.5% | 0.747 |  |
+|  | `plus_prose` | 80 | 97.5% | 0.943 | +10.0 pt [+3.8, +16.2] |
+| language `und` | `summary_only` | 78 | 91.0% | 0.797 |  |
+|  | `plus_prose` | 78 | 100.0% | 0.922 | +9.0 pt [+3.8, +15.4] |
+| language `ar` | `summary_only` | 76 | 93.4% | 0.847 |  |
+|  | `plus_prose` | 76 | 93.4% | 0.924 | +0.0 pt [+0.0, +0.0] |
+| language `zh` | `summary_only` | 64 | 23.4% | 0.222 |  |
+|  | `plus_prose` | 64 | 31.2% | 0.271 | +7.8 pt [+1.6, +14.1] |
+| language `fa` | `summary_only` | 59 | 93.2% | 0.884 |  |
+|  | `plus_prose` | 59 | 93.2% | 0.932 | +0.0 pt [+0.0, +0.0] |
+| language `hu` | `summary_only` | 53 | 83.0% | 0.751 |  |
+|  | `plus_prose` | 53 | 92.5% | 0.882 | +9.4 pt [+3.8, +17.0] |
+| language `sr` | `summary_only` | 39 | 79.5% | 0.688 |  |
+|  | `plus_prose` | 39 | 94.9% | 0.850 | +15.4 pt [+5.1, +28.2] |
+| language `id` | `summary_only` | 36 | 94.4% | 0.917 |  |
+|  | `plus_prose` | 36 | 100.0% | 0.954 | +5.6 pt [+0.0, +13.9] |
+| language `ko` | `summary_only` | 36 | 88.9% | 0.861 |  |
+|  | `plus_prose` | 36 | 91.7% | 0.889 | +2.8 pt [+0.0, +8.3] |
+
+| Index | size | ranking p50 | ranking p95 | slowest | searches |
+| --- | --- | --- | --- | --- | --- |
+| `summary_only` | 85 MB | 14.2 ms | 32.2 ms | 49 ms | 6745 |
+| `plus_prose` | 777 MB | 51.7 ms | 102.5 ms | 241 ms | 6745 |
+
+The rule:
+
+- a question is written from one article by a model and kept only if the passage it cites is in the article, word for word
+- Hit@10: the article is among the ten results for its question; questions in the article's own language decide, per index, with the 95% interval of the gain paired by question
+- `plus_prose` replaces `summary_only` at this scale only if that interval is entirely above zero and its ranking p95 is at most 100 ms
+- an index whose p95 is above 100 ms is too slow to answer at every keystroke, whatever it finds
+
+Limits:
+
+- The writer reads the article's text, so a question tends to use the text's words: this favours the index that holds the text.
+- Only the source article counts as found; another article may answer the question too, so Hit@10 is a lower bound.
+- The tokenizer stems English; a language written without spaces is not searchable by word with it. Read the per-language rows.
+- Latency is measured in process, on one machine, on the questions of this benchmark.
+
+**Vectors for the map at this scale: `ollama:bge-m3`.** Each question is embedded like the articles; Hit@10 is its article among its ten nearest. The model replaces the vectors that need no model only if the interval of its gain, on questions in the article's own language, is entirely above zero.
+
+| Questions | Vectors | n | Hit@10 | MRR | gain over the first (interval) |
+| --- | --- | --- | --- | --- | --- |
+| in the article's language | `lexical` | 5793 | 89.2% | 0.795 |  |
+|  | `ollama:bge-m3` | 5793 | 94.3% | 0.848 | +5.0 pt [+4.3, +5.8] |
+| in English, article in another language | `lexical` | 952 | 28.8% | 0.211 |  |
+|  | `ollama:bge-m3` | 952 | 91.2% | 0.766 | +62.4 pt [+59.2, +65.5] |

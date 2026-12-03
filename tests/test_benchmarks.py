@@ -4,11 +4,16 @@ functions, so most of these tests need no index at all.
 
 import json
 
-from conftest import ARMS, FILLER, arm, article
+import dataclasses
+import re
+
+import pytest
+from conftest import ARMS, FILLER, arm, archive, article, news_page, warc
 
 from newsearch import config
 from newsearch.engine import snapshot
-from newsearch.benchmarks import agentbench, evaluation, followup
+from newsearch.benchmarks import agentbench, evaluation, followup, mapbench, scalebench
+from newsearch.engine import harvest
 
 
 # --- relevance ------------------------------------------------------------------------------
@@ -48,6 +53,17 @@ def test_arms_are_scored_on_the_same_queries_and_the_interval_is_reproducible(co
     assert by_id["q1"]["comparisons"]["plus_keywords"] == {"outcome": "gain", "recall_change": 1.0, "moved": 0, "entered": 1} and by_id["q2"]["comparisons"]["plus_prose"]["outcome"] == evaluation.INCOMPLETE
     assert result["judgments"] == {"pooled_pairs": 3, "agent": 1, "human": 1, "unjudged": 1} and result["articles_with_prose"] == 1
     assert set(result["by_kind"]) == {"keyword", "paraphrase"} and result["share_without_prose"]["plus_keywords"] < 1
+
+
+def test_typing_is_scored_on_every_keystroke_of_the_queries_short_enough_to_be_typed(corpus):
+    paths = corpus(FILLER + [article("u", "Ukraine talks resume", "Negotiators met"), article("e", "Election results", "Votes counted")])
+    queries = [{"id": "q1", "split": "dev", "kind": "keyword", "query": "ukraine election", "intent": ""},
+               {"id": "q2", "split": "dev", "kind": "agent", "query": " ".join(["word"] * config.REQUEST_MIN_WORDS), "intent": ""}]
+    found = evaluation.typing(evaluation.open_arms(paths, ("summary_only",)), queries)
+    arm_typing = found["arms"]["summary_only"]
+    assert (found["queries"], arm_typing["keystrokes"]) == (1, len("ukraine election") - 1)  # the written request is not typed; from the second letter on
+    # "ukraine " then "ukraine electio": "electio" is past the stem and starts nothing, but "ukraine" still answers. Only "uk" + the dead zone of a lone word would be empty.
+    assert arm_typing["empty"] == 0 and arm_typing["finished_words"] == 2 and (arm_typing["same_top_5"], arm_typing["same_first"]) == (1.0, 1.0)
 
 
 def test_a_frozen_run_is_rescored_against_todays_judgments(corpus):
@@ -205,3 +221,116 @@ def test_the_followup_verdict_needs_every_criterion_and_keeps_its_runs_apart():
     # The same-language control reads the original snapshot and writes nothing next to the original benchmark's runs.
     control = followup.CORPORA["news"].paths
     assert control.articles == config.Paths(config.ROOT).articles and control.agent_runs != config.Paths(config.ROOT).agent_runs and control.agent_runs.is_relative_to(config.ROOT / "followup")
+
+
+# --- which vectors the topic map is built on ------------------------------------------------
+
+
+def test_a_model_replaces_the_no_model_vectors_only_when_its_gain_is_beyond_chance():
+    """The measure: do the articles that answer one query sit next to each other? The rule: a
+    model has to beat the vectors that need no model by more than resampling the queries explains."""
+    sets = {f"q{i}": {"split": "dev" if i % 2 else "holdout", "relevant": [f"a{i}", f"b{i}", f"c{i}"]} for i in range(12)}
+    apart = {article: ["x1", "x2"] for found in sets.values() for article in found["relevant"]}
+    together = {article: [other for other in found["relevant"] if other != article] for found in sets.values() for article in found["relevant"]}
+    half = {article: ([other for other in found["relevant"] if other != article] if index < 6 else ["x1"]) for index, found in enumerate(sets.values()) for article in found["relevant"]}
+
+    assert mapbench.agreement(["a", "b", "c"], {"a": ["b", "x", "c"], "b": ["x", "y"], "c": ["a"]}, 10) == (1 + 0 + 0.5) / 3
+    assert mapbench.agreement(["a", "b"], {"a": ["x", "b"], "b": ["a"]}, 1) == 0.5  # only the K nearest count
+    assert mapbench.agreement(["a", "b"], {"a": ["b"]}, 10) is None  # an article without a vector: the query is not scored, not scored as a miss
+
+    better = mapbench.score(sets, {"lexical": apart, "ollama:bge-m3": together})
+    assert better["sources"]["lexical"]["mean"] == 0 and better["sources"]["ollama:bge-m3"]["mean"] == 1 and better["sources"]["ollama:bge-m3"]["gain"]["interval_points"] == [100.0, 100.0]
+    assert better["sources"]["ollama:bge-m3"]["by_split"] == {"dev": 1.0, "holdout": 1.0} and mapbench.decide(better)["source"] == "ollama:bge-m3"
+    same = mapbench.score(sets, {"lexical": together, "ollama:bge-m3": together})
+    assert same["sources"]["ollama:bge-m3"]["gain"]["points"] == 0 and mapbench.decide(same)["source"] == "lexical"  # no gain: the control stays
+    mixed = mapbench.score(sets, {"lexical": half, "ollama:bge-m3": together, "external:clipstral": together})
+    assert mixed["sources"]["ollama:bge-m3"]["gain"]["points"] == 50 and mapbench.decide(mixed)["source"] == "ollama:bge-m3"
+    reference_only = mapbench.score(sets, {"lexical": apart, "external:clipstral": together})
+    assert mapbench.decide(reference_only) == {"source": "lexical", "passing": [], "rule": config.MAP_RULE.describe()}  # a reference is measured, never the verdict
+    missing = mapbench.score(sets, {"lexical": {k: v for k, v in together.items() if k != "a0"}, "ollama:bge-m3": together})
+    assert len(missing["queries_scored"]) == 11  # every source is scored on the same queries
+
+
+def test_the_shipped_map_is_built_on_the_recorded_verdict():
+    """`config.MAP_SOURCE` is not a preference: it is what `map-bench` decided, and the committed
+    map was made from it."""
+    quality = json.loads(config.PATHS.map_quality.read_text())
+    meta = json.loads(config.PATHS.map_meta.read_text())
+    assert quality["verdict"]["source"] == config.MAP_SOURCE == meta["source"]
+    assert quality["snapshot_id"] == meta["snapshot_id"] == snapshot.load(config.PATHS.articles)[0]
+    assert set(quality["sources"]) == {config.MAP_RULE.control, *config.MAP_RULE.candidates, *config.MAP_RULE.reference}
+    assert sum(cluster["size"] for cluster in meta["clusters"]) == meta["articles"] == len(snapshot.load_by_id(config.PATHS.map_points))
+
+
+# --- the benchmark at scale -----------------------------------------------------------------
+
+
+def test_at_scale_the_candidate_must_gain_beyond_chance_and_answer_in_time():
+    """Pure: what each index returned for each question, in; the verdict, out."""
+    rows = [{"ranks": {"summary_only": None, "plus_prose": 1}} for _ in range(30)] + [{"ranks": {"summary_only": 2, "plus_prose": 4}} for _ in range(30)]
+    found = scalebench.summarize(rows, ("summary_only", "plus_prose"))
+    assert (found["arms"]["summary_only"]["hit_at_10"], found["arms"]["plus_prose"]["hit_at_10"], found["arms"]["summary_only"]["mrr"]) == (0.5, 1.0, 0.25) and found["arms"]["plus_prose"]["gain"]["points"] == 50
+    fast, slow = {"summary_only": {"p95_ms": 20.0}, "plus_prose": {"p95_ms": 80.0}}, {"summary_only": {"p95_ms": 20.0}, "plus_prose": {"p95_ms": 240.0}}
+    assert scalebench.decide(found, fast)["index"] == "plus_prose"
+    assert scalebench.decide(found, slow) == {"index": "summary_only", "checks": {"gain_beyond_chance": True, "candidate_under_ceiling": False, "control_under_ceiling": True}, "rule": config.SCALE_RULE.describe()}
+    same = scalebench.summarize([{"ranks": {"summary_only": 1, "plus_prose": 1}}] * 20, ("summary_only", "plus_prose"))
+    assert scalebench.decide(same, fast)["index"] == "summary_only" and scalebench.decide(found, {})["index"] == "summary_only"  # no gain, or no latency measured: the control stays
+    assert (scalebench.rank_of("b", ["a", "b"]), scalebench.rank_of("z", ["a"]), scalebench.percentile([1.0, 2.0, 3.0, 10.0], 0.95)) == (2, None, 10.0)
+
+    shown = "The port has been closed since Monday. Dockers ask for a nine percent rise."
+    ok = {"usable": True, "question": "Why is the port closed?", "evidence": "Dockers ask for  a nine percent rise."}
+    assert scalebench.check(ok, {"title": "Port strike"}, shown) is None
+    assert scalebench.check({**ok, "evidence": "Dockers ask for a ten percent rise."}, {"title": "Port strike"}, shown) == "the passage cited is not in the article"
+    assert scalebench.check({**ok, "usable": False}, {"title": "x"}, shown) and scalebench.check({**ok, "question": "Port strike?"}, {"title": "Port strike"}, shown) == "the question is the title"
+
+
+def test_questions_are_written_within_a_budget_measured_first_and_every_index_is_scored(paths, monkeypatch):
+    """The writer is paid: its cost is measured on a pilot, the full run refuses to start if it
+    would pass the budget, and a question whose passage is not in the article is not kept."""
+    pages = [(f"https://site{i % 4}.example/a{i}", 200, "text/html; charset=utf-8", news_page(f"Headline number {i}", f"topic{chr(97 + i)}", lang="fr" if i % 3 == 0 else "en")) for i in range(12)]
+    with archive({"CC-NEWS-20261101000000-00001.warc.gz": warc(pages)}) as base:
+        harvest.run(paths, ["2026/11"], base_url=base, max_warcs=1, target=100)
+    calls = []
+
+    def writer(prompt, **options):
+        calls.append(options["model"])
+        questions = []
+        for number, block in enumerate(prompt.split("### Article ")[1:], 1):
+            seed = re.search(r"(topic[a-z])\d", block).group(1)
+            passage = f"{seed}24 {seed}25 {seed}26" if seed != "topicb" else "words that are not in the article"
+            questions.append({"n": number, "usable": seed != "topicc", "question": f"What about {seed}30 and {seed}31?", "question_en": f"In English: {seed}40?" if "also in English: yes" in block else "", "evidence": passage})
+        return [{"type": "result", "subtype": "success", "structured_output": {"questions": questions}, "total_cost_usd": 0.01}]
+
+    monkeypatch.setattr(agentbench, "claude", writer)
+    rule = dataclasses.replace(config.SCALE_RULE, questions=12, pilot_questions=5, budget_usd=0.10, cross_language_questions=2)
+    monkeypatch.setattr(scalebench, "SCALE_RULE", rule)
+    chosen = scalebench.sample(paths)
+    assert len(chosen) == 12 and scalebench.sample(paths) == chosen and sum(item["also_english"] for item in chosen) == 2 and {item["language"] for item in chosen} == {"en", "fr"}
+
+    with pytest.raises(scalebench.OverBudget, match="no cost has been measured"):
+        scalebench.draft(paths, 12)
+    pilot = scalebench.draft(paths, 5)
+    assert (pilot["articles"], pilot["cost_usd"], pilot["cost_per_article_usd"], pilot["full_run_would_cost_usd"], len(calls)) == (5, 0.01, 0.002, 0.02, 1)
+    assert scalebench.draft(paths, 5)["cost_this_run_usd"] == 0 and len(calls) == 1  # what was written is kept: asking again costs nothing
+    monkeypatch.setattr(scalebench, "SCALE_RULE", dataclasses.replace(rule, budget_usd=0.02))
+    with pytest.raises(scalebench.OverBudget, match="over the \\$0 budget"):  # 0.01 spent + 7 articles at 0.002: over 0.02
+        scalebench.draft(paths, 12)
+    monkeypatch.setattr(scalebench, "SCALE_RULE", rule)
+    full = scalebench.draft(paths, 12)
+    assert (full["articles"], full["cost_usd"], len(calls)) == (12, 0.03, 3) and full["refused"] == {"the passage cited is not in the article": 1, "the writer found nothing to ask": 1}
+    assert full["questions_kept"] == 10 + 2 - sum(item["also_english"] and item["article_id"] in refused_ids(paths, chosen) for item in chosen)
+
+    published = paths.root / "published.json"
+    result = scalebench.score(paths, publish=published)
+    own = result["summary"]["own_language"]
+    # The questions use words only the text has: the index that holds it puts each article first; twelve articles are too few for the other to miss its ten cards.
+    assert own["questions"] == 10 and (own["arms"]["plus_prose"]["hit_at_10"], own["arms"]["plus_prose"]["mrr"]) == (1.0, 1.0) and own["arms"]["summary_only"]["mrr"] < 0.5
+    assert set(result["verdict"]["checks"]) == {"gain_beyond_chance", "candidate_under_ceiling", "control_under_ceiling"} and result["latency"]["plus_prose"]["searches"] == result["summary"]["in_english"]["questions"] + 10
+    assert result["writer"]["cost_usd"] == 0.03 and result["articles"] == 12 and json.loads(published.read_text()) == json.loads(paths.scale_quality.read_text()) == result
+    assert "What about" not in published.read_text() and "topic" not in published.read_text()  # numbers only: no question, no article text
+
+
+def refused_ids(paths, chosen):
+    """Articles of the fabricated corpus whose draft the checks refuse (the writer above spoils topicb and topicc)."""
+    titles = {a["id"]: a for a in snapshot.load(paths.articles)[1]}
+    return {item["article_id"] for item in chosen if any(seed in (followup.body_text(paths, item["article_id"]) or "") for seed in ("topicb0", "topicc0"))}

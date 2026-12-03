@@ -19,8 +19,12 @@ Rust, `indexer/src/` — one module per stage, one subcommand each, a JSON repor
 | --- | --- | --- |
 | `store.rs` | Paths, hashing, atomic writes, canonical JSONL | Mirrors `config.Paths` and `snapshot.py` |
 | `crawl.rs` | Stage 2: article URL → `data/pages/<id>.html.gz` | Network. Polite, bounded, resumable |
+| `robots.rs` | Reading robots.txt (RFC 9309): which group applies, which rule decides; `data/snapshot/robots.jsonl` | Used by `crawl`; `robots` reads every host without crawling |
 | `prune.rs` | Stage 3: HTML → prose in `data/bodies/`, summary in `data/snapshot/crawl.jsonl` | No model. Deterministic cascade |
-| `enrich.rs` | Stage 4: small LLM → `data/snapshot/keywords.jsonl` | Ollama. The only code that calls a model at indexing time |
+| `enrich.rs` | Stage 4: small LLM → `data/snapshot/keywords.jsonl` | Ollama. With `embed.rs`, the only code that calls a model at indexing time |
+| `embed.rs` | One vector per article (title + summary) → `data/embeddings/` | `lexical` needs no model; `ollama:<model>` calls Ollama. Sources are a closed list |
+| `map.rs` | The topic map: seeded k-means, positions → `data/snapshot/map.jsonl`, `map.json` | No randomness at run time. Also nearest neighbours, for `map-bench` |
+| `harvest.rs` | A corpus from Common Crawl's news archive: WARC files → articles, bodies, crawl lines, `meta.jsonl` | Network, Common Crawl only: asks nothing of a publisher. Every refusal counted by reason. Resumable |
 | `index.rs` | Stage 5: one FTS5 file per set of indexed columns | Index files are immutable; each build has its own temp file |
 | `serve.rs` | **Experimental.** `GET /api/search` and `/api/health`, same contract as `api.py` | Rules come from a config file written by `rustserver.py` |
 | `load.rs` | Load generator for `/api/search` | Drives every server in `bench`, so the client is not what is compared |
@@ -39,13 +43,18 @@ Python, `src/newsearch/`, in four layers. **Imports only flow down** (`tests/tes
 | File | Owns | Notes |
 | --- | --- | --- |
 | `snapshot.py` | Canonical JSONL, `snapshot_id = sha256(file)[:12]`, atomic writes | |
-| `ingest.py` | Stage 1: feeds → `data/snapshot/articles.jsonl` | Network |
+| `ingest.py` | Stage 1: feeds → `data/snapshot/articles.jsonl` | Network. Conditional requests and retention only for a corpus that refreshes itself |
 | `indexer.py` | Runs the Rust binary (builds it when its sources are newer), reads its report | **No stage logic here** |
 | `index.py` | Opening (memory-mapped), naming and garbage-collecting index files | The read side of stage 5 |
-| `retrieval.py` | Stage 6: `query_terms` (request focusing), `match_expression`, `search()` | **Defines the ranking.** `focus_rules()` exports its rules as data |
+| `retrieval.py` | Stage 6: `query_terms` (request focusing), `live_prefix`, `match_expression`, `search()`, `explain()` | **Defines the ranking.** `focus_rules()` exports its rules as data. `explain` runs `search` unchanged, then takes each score apart |
+| `catalog.py` | One article looked up by id, without reading the corpus: a SQLite read model of the snapshot files | Decides nothing. Rebuilt when an input file changes; a local cache |
+| `harvest.py` | Runs the `harvest` stage with the URL rules of `ingest.py` | Refuses a benchmark corpus, like `live` |
 | `rustserver.py` | Writes the Rust server's config from `config.py` and `retrieval.py`, starts it | No rule of its own |
 | `disclosure.py` | Stage 7: levels L0 to L3, passage selection, token estimates | |
-| `pipeline.py` | `reindex()` (orders and times stages 2 to 5), `trace()` | Writes `eval/results/reindex.json` |
+| `pipeline.py` | `reindex()` (orders and times stages 2 to 5), `trace()`, `stats()` | Writes `eval/results/reindex.json` |
+| `graph.py` | The index graph around one article: its terms, the articles that share them | From `keywords.jsonl`. Bounded by `GRAPH_MAX_NODES`; what is left out is counted |
+| `topicmap.py` | Reads the topic map the indexer wrote: `overview` (bounded sample), `topic` (one topic opened) | Selects and counts, computes nothing about the map. A map of another snapshot is refused |
+| `live.py` | `tick()` and `watch()`: a corpus that refreshes itself, at two speeds | Refuses a benchmark corpus. Writes the pointer last |
 
 `benchmarks/` (layer 2): uses the engine as a caller would, writes `eval/results/`. Imports `engine` and `config`.
 
@@ -56,6 +65,8 @@ Python, `src/newsearch/`, in four layers. **Imports only flow down** (`tests/tes
 | `agentbench.py` | An agent answers each query through each index, a judge grades it blind | Calls the `claude` CLI; `agent.json` |
 | `followup.py` | The follow-up benchmark: other corpora under `followup/`, question drafting and its checks, retrieval pilot, agent benchmark against `WIN` | Reuses `agentbench`; writes nothing under `eval/` except `followup.json` |
 | `tuning.py` | Other tokenizers, a weight grid, LLM keywords next to the prose; a rule fixed before the run | Scratch indexes in `data/index/tuning/`; its judgments in `eval/tuning/` |
+| `scalebench.py` | The benchmark on a harvested corpus: model-written questions whose answer is a known article; `config.SCALE_RULE`, `scale.json` | Paid writer, within a budget measured by a pilot. Never touches the judged benchmark |
+| `mapbench.py` | Which vectors the topic map is built on: `config.MAP_RULE`, `map-quality.json` | The only place PyTorch may be loaded, for the reference model, and never by import at module level |
 | `perf.py` | Query-side benchmark: engine in-process, then three servers under one load generator | `perf-raw.json` → `perf.json` |
 | `report.py` | Formats result files: a short block for the README, every table in `docs/results.md`; `unit_costs` for the simulator | |
 
@@ -63,12 +74,16 @@ Python, `src/newsearch/`, in four layers. **Imports only flow down** (`tests/tes
 
 | File | Owns | Notes |
 | --- | --- | --- |
-| `api.py` | JSON endpoints and static files | One structured log line per search |
+| `api.py` | JSON endpoints and static files | One structured log line per search. One `Serving` state read per request |
 | `mcp_server.py` | The same engine as MCP tools (stdio); `build(only=, budget=)` locks it to one index | Calls the modules the API calls |
 | `cli.py` | `newsearch <command>` | Thin dispatch |
 | `static/` | `index.html`, `app.js`, `styles.css`, `fonts/` | No build step, no external asset |
 
 Request path: `GET /api/search` → `api.search_endpoint` → `retrieval.search` → one SQL statement.
+Screens: Search (results follow the typing; Inspect shows how the index read the query and what
+each term brings to each score), Compare, Map (the corpus by topic; a topic opens on its heart,
+its edge and its sub-topics), Pipeline (stages, what a harvest kept and left out, what each
+publisher answered, one article with its index graph), Evaluation.
 Every function that reads or writes files takes a `config.Paths`; tests pass a temp root.
 
 ## Commands
@@ -84,8 +99,13 @@ uv run newsearch mcp --index plus_prose --budget 6   # one index, `search` + `di
 uv run newsearch reindex               # NETWORK + OLLAMA: crawl, prune, enrich, index -> reindex.json
 uv run newsearch reindex --offline     # same, from the local page cache
 uv run newsearch crawl                 # NETWORK: stages 2 and 3 only
+uv run newsearch robots                # NETWORK (one request per host): read every robots.txt -> data/snapshot/robots.jsonl
+uv run newsearch robots URL            # NETWORK: the crawler's verdict for one URL, nothing written
 uv run newsearch enrich                # OLLAMA: stage 4 only (cached per article, prompt and model)
 uv run newsearch index                 # stage 5 only
+uv run newsearch embed                 # one vector per article for the topic map (OLLAMA only if --source is a model)
+uv run newsearch map                   # clusters and positions -> data/snapshot/map.jsonl, map.json
+uv run newsearch map-bench             # which vectors group the articles of a same query best -> eval/results/map-quality.json
 uv run newsearch eval                  # relevance benchmark  -> eval/results/quality.json
 uv run newsearch bench                 # performance benchmark -> eval/results/perf.json, perf-raw.json
 uv run newsearch agent-bench           # CLAUDE (paid): agent answers + blind grades -> eval/results/agent.json
@@ -99,7 +119,24 @@ uv run newsearch report --check        # exit 1 if either is out of date
 uv run newsearch pending               # unjudged pairs (JSONL, blind order)
 uv run newsearch judge QID AID relevant|not_relevant [--note TEXT] [--judge agent] [--from-file F]
 uv run newsearch ingest                # NETWORK: refresh the snapshot. Invalidates everything derived.
+NEWSEARCH_ROOT=live uv run newsearch watch --ticks 96   # NETWORK: a corpus of its own, refreshed every 15 min (crawl every 4th)
+NEWSEARCH_ROOT=scale uv run newsearch harvest --months 2026/10,2026/11 --warcs 24   # NETWORK (Common Crawl only): a large corpus of its own
+NEWSEARCH_ROOT=scale uv run newsearch scale-bench pilot   # CLAUDE (paid, small): the first questions, to measure what one costs
+NEWSEARCH_ROOT=scale uv run newsearch scale-bench draft   # CLAUDE (paid): every question, refused if it would pass the budget
+NEWSEARCH_ROOT=scale uv run newsearch scale-bench score   # free: every question through every index -> eval/results/scale.json
 ```
+
+`harvest` refuses the repository's corpus, like `watch`. A harvested corpus has no LLM keywords
+(`plus_keywords` is unavailable there) and is never committed: only `eval/results/scale.json`,
+which holds numbers and no article text.
+
+`watch` refuses the repository's corpus and any corpus that has judgments: it rewrites the snapshot.
+Both `ingest` and `watch` read the root's `feeds.json` or `feeds.opml` when present. A list is bounded
+by `ingest.MAX_FEEDS`. Feeds on one host are read in sequence, and merge order follows the list.
+Serve what it refreshes with `NEWSEARCH_ROOT=live uv run newsearch serve --port 8010`.
+The reference model of `map-bench` is embedded with
+`uv run --with torch --with transformers newsearch map-bench --embed clipstral` (NETWORK the first
+time, then CPU): PyTorch is brought in for that command only and is not a dependency.
 
 `NEWSEARCH_ROOT=followup/crosslang uv run newsearch search "..."` (or `serve`, `mcp`) points any
 command at another corpus with the same layout; unset, every command works on the repository's own.
@@ -145,7 +182,12 @@ Arms and ranking
 - `bm25()` is negative; best is most negative. Order is `score ASC, id ASC`, decided in SQL. Never re-rank in Python.
 - Indexed columns come first in the FTS5 table, in the arm's order: `bm25()` weights are positional.
 - User text never reaches `MATCH` as syntax: it is reduced to letter/digit tokens, each quoted,
-  joined with `OR`, and bound as a parameter.
+  joined with `OR`, and bound as a parameter. The one operator ever in the expression is the
+  `*` that `match_expression` writes after the quoted last word in `live` mode.
+- `live` (search as you type) is off unless asked for: the word still being typed is matched as
+  a beginning of word instead of as a word. Nothing else differs, a finished query ranks the
+  same with or without it, and no benchmark, golden rank or MCP tool uses it. Both servers
+  implement it; the parity tests send half-typed benchmark queries to both.
 - A query of `REQUEST_MIN_WORDS` or more is a written request: `retrieval.focus` drops its
   exclusion clauses and request vocabulary before ranking. Rules only, no model at query time,
   shared by every arm. Shorter queries are ranked as typed.
@@ -167,6 +209,14 @@ Data
 
 Crawl
 - `robots.txt` is honoured; one connection per host with a pause; a request has a total deadline.
+- A robots.txt that cannot be read (5xx, 429, no answer) means nothing is requested on that host,
+  and is not the publisher forbidding anything: the host's line in `robots.jsonl` says which.
+  The status `robots` in `crawl.jsonl` means "not requested because of robots.txt"; the reason
+  (the rule as written, or that the file was unreadable) is in `robots.jsonl`, never guessed in Python.
+- `robots` is not a final status: the file is read again at each crawl.
+- A group applies to this crawler only if it names its product token (`newsearch`) or `*`.
+  A declared `Crawl-delay` is honoured as written up to `MAX_CRAWL_DELAY`; above it the host is
+  not requested and the record says so.
 - A refusal (401, 403, 451) is final: no retry, no other User-Agent, no headless browser.
 - Every article ends with a recorded status. A host that keeps timing out is dropped for the run.
 
@@ -188,6 +238,55 @@ Evaluation
   the judged-relevant set. An unjudged result in ranks 6 to 10 counts for nothing, either way.
 - `config.DECISION` is fixed before a run. `evaluation.decide` applies it; a missing measurement fails its check.
 - Every result file carries the snapshot and index ids; the UI flags any mismatch with what is served.
+
+Serving
+- A request reads one `Serving` state (which index file per arm) and answers from it alone.
+  On the repository's corpus it is resolved once, at startup.
+- On a corpus that refreshes itself, `live.tick` writes `data/index/current.json` last, after
+  every index it names exists. A server reads it at most every `RELOAD_CHECK_S` and switches only
+  once every file it names opens; otherwise it keeps answering from the files it has.
+  The Rust server and MCP sessions do not follow the pointer: they serve what they started with.
+- `live.tick` refuses the repository root, `followup/` and any corpus with judgments.
+  Articles are bounded by `live.RETENTION`, caches by what the snapshot still holds, index files
+  to `GENERATIONS_KEPT`, the log of ticks to `RUNS_MAX_LINES`. `watch` ends after its `--ticks`.
+
+Harvest
+- A harvested corpus comes from an archive (CC-NEWS). The stage requests nothing from a
+  publisher, keeps no raw page, and records which record of which file each article came from.
+- A page is kept or counted: every page seen is in the corpus or in exactly one refusal reason
+  (`harvest.json`; a test holds the sum). Bounds: `MIN_BODY_WORDS`, one copy of a story (SimHash
+  within `SIMHASH_MAX_DISTANCE`), `max_per_host`, `target`, `max_warcs`.
+- Files are admitted in the order of their names, whatever order they finish downloading in:
+  the same files give the same corpus. A file that fails gives nothing and is read again.
+- What makes two URLs one article is defined in `ingest.py` and passed to the stage. An article
+  has one id whichever stage saw it first (`test_a_corpus_is_harvested_...` compares the two).
+- The length rule counts unspaced scripts by character: a corpus of "all languages" must not
+  drop Chinese or Thai for having no spaces.
+
+Lookups and debugging views
+- No endpoint reads a whole snapshot file to answer for one article: `catalog.get`.
+- `retrieval.explain` never changes what `search` returns; its parts add up to the score, and
+  beyond `EXPLAIN_MAX_HITS` and `EXPLAIN_MAX_TERMS` it says what it left unexplained.
+- What a topic is (cohesion, words, heart, edge, sub-topics) is written by `map.rs`. Python
+  and the UI select and count; they do not measure similarity.
+- The map shows up to `MAX_TOPICS`; a topic of more than `SUBTOPIC_MEAN_SIZE` articles per
+  sub-topic is cut again. `/api/map` returns a bounded sample of points and says so; counts
+  are of the corpus, not of the sample.
+
+Graph and map
+- The index graph draws what BM25 has: two articles are tied by a term the model wrote for
+  both, weighted by rarity. It is not a knowledge graph and is never called one.
+- Vectors are stored as 32-bit floats, one file per source (`embed.rs` defines the format).
+- Vectors (`data/embeddings/`) are a local cache keyed by the exact text and the exact source;
+  a cache that does not match the corpus is refused, never drawn. Only `map.jsonl` and
+  `map.json` are committed.
+- The text embedded, the hash that pins it and the similarity are defined in Rust only. An
+  `external:` source is embedded elsewhere from `embed --inputs` and read back in the same format.
+- `config.MAP_SOURCE` is the verdict of `map-bench`; a test fails if the committed map, the
+  verdict and the constant disagree. The control uses no model.
+- The map is a drawing: positions say which topics are close, not how far. `map.json` says so
+  in `layout`, and the UI repeats it.
+- Same vectors, same map: the seed is a constant in `map.rs`.
 
 Operations
 - Raw query text is not logged. `NEWSEARCH_LOG_QUERIES=1` enables it for local debugging.
@@ -248,6 +347,32 @@ Follow-up (`followup.py`, `followup/PROTOCOL.md`)
 - The agent prompt of the follow-up tells the agent the language of the articles and to reword:
   title + summary must get its fair shot. It is the same prompt for both arms.
 
+Map (`mapbench.py`, `config.MAP_RULE`)
+- The question: which vectors put the articles that answer one query next to each other?
+  For each query with at least two relevant articles, and each of them: the share of its 10
+  nearest articles that are relevant to the same query. Paired bootstrap against the control.
+- `MAP_RULE` is fixed before a run: a control that needs no model, candidates that can ship
+  (served by Ollama), and a reference that is measured and never the verdict.
+- It scores the vectors, not the clusters or the drawing. Judgments were pooled from BM25
+  results, which favours the lexical control: the rule is conservative towards adding a model.
+- `eval` also records `typing` in `quality.json`: how steady the list is while a query is typed.
+  It uses no judgment and decides nothing.
+
+Scale (`scalebench.py`, `config.SCALE_RULE`)
+- Another corpus and another question than the judged benchmark: on a harvested corpus, a
+  model writes one question per sampled article; an index is scored on whether it returns
+  that article in ten results. It never touches `eval/queries.json`, `judgments.jsonl`,
+  `config.DECISION` or the README verdict.
+- A question is kept only if the passage it cites is in the article, word for word. **Do not
+  loosen `scalebench.check` to keep a question, and do not tune the writer prompt on results**:
+  a new prompt is a new `WRITER_VERSION`.
+- The writer is paid. `pilot` measures the cost per article; `draft` refuses to start if the
+  whole sample would pass `SCALE_RULE.budget_usd`, and stops if the money spent does.
+- The rule: the candidate replaces the control at scale only if its gain is beyond chance and
+  its ranking p95 is under `p95_ceiling_ms`. Results are given per language.
+- Known bias, written in the result: a question written from the text favours the index that
+  holds the text.
+
 Indexing cost
 - Indexing cost is measured by `pipeline.reindex`, per stage. The crawl is network-bound and the
   LLM is GPU-bound, so both report wall time and CPU time separately.
@@ -260,7 +385,14 @@ Indexing cost
 | `data/snapshot/articles.jsonl`, `manifest.json` | `ingest` | yes |
 | `data/snapshot/crawl.jsonl` | `crawl`, `reindex` | yes |
 | `data/snapshot/keywords.jsonl` | `enrich`, `reindex` | yes |
+| `data/snapshot/robots.jsonl` | `crawl`, `robots` | yes |
+| `data/snapshot/map.jsonl`, `map.json` | `map` | yes |
 | `data/pages/`, `data/bodies/`, `data/index/` | `crawl`, `index`, `serve` | **no** (gitignored) |
+| `data/embeddings/` | `embed`, `map`, `map-bench` (vectors, neighbours, what `map --assign` needs) | **no** (gitignored) |
+| `live/` | `watch` (a whole corpus root: snapshot, caches, indexes, `data/runs.jsonl`) | **no** (gitignored) |
+| `scale/` | `harvest`, `scale-bench` (a whole corpus root, its questions and the writer's sessions) | **no** (gitignored) |
+| `eval/results/scale.json` | `scale-bench score` (numbers only) | yes |
+| `data/index/catalog-*.sqlite` | any lookup by id (`catalog.py`) | **no** (gitignored) |
 | `data/agent/` | `agent-bench` (transcripts quote the articles) | **no** (gitignored) |
 | `eval/judgments.jsonl` | `judge` | yes |
 | `eval/results/reindex.json` | `reindex` | yes |
@@ -269,6 +401,7 @@ Indexing cost
 | `eval/results/quality.json` | `eval` | yes |
 | `eval/results/perf.json`, `perf-raw.json` | `bench` | yes |
 | `eval/results/agent.json` | `agent-bench` | yes |
+| `eval/results/map-quality.json` | `map-bench` | yes |
 | `eval/tuning/judgments.jsonl`, `eval/results/tuning.json`, `docs/tuning.md` | `tune` | yes; kept apart from `eval/judgments.jsonl` |
 | `eval/results/followup.json`, `followup/README.md` | `followup bench`, `followup report` | yes, never by hand |
 | `followup/<corpus>/data/snapshot/`, `eval/followup-questions.json`, `eval/results/` | `followup build`, `pilot`, `bench` | yes |
@@ -292,6 +425,8 @@ The UI, both benchmarks and the verdict read `EXPERIMENT`; nothing else needs to
 - If `config.py`, `engine/retrieval.py`, anything under `indexer/src/` or any file under
   `data/snapshot/` changed: `eval` and `bench` were re-run and `uv run newsearch report --check` passes.
 - If an arm, the MCP tools or an agent prompt changed: `agent-bench` was re-run (it calls a paid model; not otherwise).
+- If `embed.rs`, `map.rs`, `config.MAP_RULE` or the snapshot changed: `embed`, `map-bench` and `map` were re-run,
+  and `config.MAP_SOURCE` is the recorded verdict.
 - No measured number in a doc or comment was typed by hand; no claim goes beyond what a result file shows.
 - New bounds are named constants; new failure paths are recorded or logged, not swallowed.
 - Commands quoted in `README.md` and here were run as written.

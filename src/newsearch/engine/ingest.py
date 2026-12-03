@@ -6,9 +6,12 @@ Only the feed title and description are kept: the engine indexes summaries, not 
 import calendar
 import hashlib
 import html
+import json
 import re
 import time
+import xml.etree.ElementTree as ET
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
@@ -59,6 +62,38 @@ FEEDS = (
     Feed("wapo_world", "The Washington Post", "https://feeds.washingtonpost.com/rss/world"),
     Feed("sky_world", "Sky News", "https://feeds.skynews.com/feeds/rss/world.xml"),
 )
+
+MAX_FEEDS = 512
+MAX_FEED_WORKERS = 8
+MAX_FEED_LIST_BYTES = 1024 * 1024
+
+
+def corpus_feeds(root: Path) -> tuple[Feed, ...]:
+    """A root may supply its own list. OPML titles label publishers, URLs identify feeds."""
+    lists = [path for path in (root / "feeds.json", root / "feeds.opml") if path.exists()]
+    if not lists:
+        return FEEDS
+    if len(lists) != 1:
+        raise ValueError("choose one feed list: feeds.json or feeds.opml")
+    path = lists[0]
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_FEED_LIST_BYTES + 1)
+    if len(raw) > MAX_FEED_LIST_BYTES:
+        raise ValueError(f"{path} exceeds {MAX_FEED_LIST_BYTES} bytes")
+    if path.suffix == ".json":
+        feeds = tuple(Feed(**entry) for entry in json.loads(raw))
+    else:
+        feeds = tuple(Feed(article_id(url), node.get("title") or node.get("text") or urlsplit(url).netloc, url)
+                      for node in ET.fromstring(raw).iter("outline") if (url := node.get("xmlUrl")))
+    if not 1 <= len(feeds) <= MAX_FEEDS:
+        raise ValueError(f"expected between 1 and {MAX_FEEDS} feeds in {path}")
+    if len({feed.key for feed in feeds}) != len(feeds) or len({feed.url for feed in feeds}) != len(feeds):
+        raise ValueError(f"duplicate feed key or URL in {path}")
+    for feed in feeds:
+        if not feed.key or not feed.source or urlsplit(feed.url).scheme not in {"https", "http"} or not urlsplit(feed.url).hostname:
+            raise ValueError(f"invalid feed in {path}: {feed!r}")
+    return feeds
+
 
 # Query parameters that identify the referrer, not the article.
 TRACKING_PREFIXES = ("utm_", "at_")
@@ -144,44 +179,110 @@ def merge(existing: list[dict], incoming: list[dict]) -> list[dict]:
     return sorted(by_id.values(), key=lambda a: a["id"])
 
 
-def fetch(client: httpx.Client, feed: Feed) -> bytes:
+@dataclass(frozen=True)
+class Retention:
+    """What a corpus that refreshes itself keeps: without it, it would only ever grow.
+    An article older than `days` is not kept, and neither is one a feed gives no date for
+    (it could never age out); beyond `max_articles`, the oldest go first. Every article left
+    out is counted in the report."""
+
+    days: int
+    max_articles: int
+
+
+def fetch(client: httpx.Client, feed: Feed, validators: dict | None = None) -> tuple[bytes | None, dict]:
+    """The feed's bytes and the validators it answered with (ETag, Last-Modified). Sent back
+    next time (`validators`), they let the publisher answer "nothing new" (304) in a few bytes:
+    the content is then None."""
     last_error: Exception | None = None
+    asked = {header: (validators or {}).get(key) for header, key in (("If-None-Match", "etag"), ("If-Modified-Since", "last_modified"))}
     for _ in range(FETCH_ATTEMPTS):
         try:
-            response = client.get(feed.url)
-            response.raise_for_status()
-            if len(response.content) > MAX_FEED_BYTES:
-                raise ValueError(f"feed larger than {MAX_FEED_BYTES} bytes")
-            return response.content
+            with client.stream("GET", feed.url, headers={header: value for header, value in asked.items() if value}) as response:
+                if response.status_code == 304:
+                    return None, validators or {}
+                response.raise_for_status()
+                content = bytearray()
+                for chunk in response.iter_bytes(chunk_size=65536):
+                    if len(content) + len(chunk) > MAX_FEED_BYTES:
+                        raise ValueError(f"feed larger than {MAX_FEED_BYTES} bytes")
+                    content.extend(chunk)
+                return bytes(content), {"etag": response.headers.get("ETag"), "last_modified": response.headers.get("Last-Modified")}
         except (httpx.HTTPError, ValueError) as error:
             last_error = error
     assert last_error is not None
     raise last_error
 
 
-def refresh(articles_path: Path, manifest_path: Path, feeds: tuple[Feed, ...] = FEEDS) -> dict:
+def retain(articles: list[dict], retention: Retention, now: float) -> tuple[list[dict], dict]:
+    """Applies a retention rule. Returns what is kept and how many were left out, by reason."""
+    oldest = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - retention.days * 86400))
+    dated = [article for article in articles if article["published_at"]]
+    recent = sorted((article for article in dated if article["published_at"] >= oldest), key=lambda article: (article["published_at"], article["id"]))
+    kept = recent[-retention.max_articles:] if retention.max_articles else []
+    left_out = {"undated": len(articles) - len(dated), "older_than_days": len(dated) - len(recent), "over_max_articles": len(recent) - len(kept)}
+    return sorted(kept, key=lambda article: article["id"]), left_out
+
+
+def refresh(articles_path: Path, manifest_path: Path, feeds: tuple[Feed, ...] = FEEDS, *, state_path: Path | None = None,
+            retention: Retention | None = None, now: float | None = None) -> dict:
     """Fetches every feed and merges into the existing snapshot.
 
     A failed feed is reported, not hidden; since the merge is a union it removes nothing.
-    If nothing could be fetched the snapshot on disk is left untouched.
+    If no feed could be read the snapshot on disk is left untouched and this raises.
+
+    `state_path` and `retention` are for a corpus that refreshes itself (`engine/live.py`):
+    the first makes the requests conditional, so that a feed with nothing new is a 304 and
+    not an error; the second bounds the corpus. With either, "nothing changed" is a normal
+    outcome (`unchanged`), and no file is rewritten.
     """
     existing = snapshot.load(articles_path)[1] if articles_path.exists() else []
+    state = json.loads(state_path.read_text(encoding="utf-8")) if state_path and state_path.exists() else {}
     incoming: list[dict] = []
     report = []
     with httpx.Client(timeout=FETCH_TIMEOUT_S, follow_redirects=True, headers={"User-Agent": USER_AGENT}) as client:
-        for feed in feeds:
+        def read_feed(feed: Feed) -> tuple[list[dict], dict, dict | None]:
+            line = {"key": feed.key, "source": feed.source, "url": feed.url}
             try:
-                parsed = parse_feed(fetch(client, feed), feed)
+                content, validators = fetch(client, feed, state.get(feed.key) if state_path else None)
+                parsed = parse_feed(content, feed) if content is not None else []
             except (httpx.HTTPError, ValueError) as error:
-                report.append({"key": feed.key, "source": feed.source, "url": feed.url, "items": 0, "error": repr(error)})
-                continue
-            incoming.extend(parsed)
-            report.append({"key": feed.key, "source": feed.source, "url": feed.url, "items": len(parsed), "error": None})
+                return [], {**line, "items": 0, "error": repr(error)}, None
+            return parsed, {**line, "items": len(parsed), "error": None, **({"not_modified": True} if content is None else {})}, validators
 
-    if not incoming:
+        # A publisher serves one feed at a time. Merge in configured order because first seen wins.
+        by_host: dict[str | None, list[Feed]] = {}
+        for feed in feeds:
+            by_host.setdefault(urlsplit(feed.url).hostname, []).append(feed)
+
+        def read_host(group: list[Feed]) -> dict:
+            return {feed.key: read_feed(feed) for feed in group}
+
+        with ThreadPoolExecutor(max_workers=MAX_FEED_WORKERS) as workers:
+            results = {key: result for group in workers.map(read_host, by_host.values()) for key, result in group.items()}
+        for feed in feeds:
+            parsed, line, validators = results[feed.key]
+            if validators is not None:
+                state[feed.key] = validators
+            incoming.extend(parsed)
+            report.append(line)
+
+    if all(feed["error"] for feed in report):
+        raise RuntimeError("no feed could be read; snapshot left unchanged")
+    if not incoming and not existing:
         raise RuntimeError("no feed returned any article; snapshot left unchanged")
 
     articles = merge(existing, incoming)
+    left_out = None
+    if retention is not None:
+        articles, left_out = retain(articles, retention, time.time() if now is None else now)
+    before, after = {article["id"] for article in existing}, {article["id"] for article in articles}
+    changes = {"added": len(after - before), "removed": len(before - after), "left_out": left_out}
+    if state_path:
+        snapshot.write_atomic(state_path, (json.dumps(state, indent=1, sort_keys=True) + "\n").encode("utf-8"))
+    if (state_path or retention) and articles == existing:
+        # Nothing new and nothing to forget: the snapshot, its id and everything derived from it stand.
+        return {"snapshot_id": snapshot.load(articles_path)[0], "unchanged": True, **changes, "article_count": len(articles), "feeds": report}
     manifest = {
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "article_count": len(articles),
@@ -193,4 +294,4 @@ def refresh(articles_path: Path, manifest_path: Path, feeds: tuple[Feed, ...] = 
         "feeds": report,
     }
     snapshot_id = snapshot.save(articles, articles_path, manifest_path, manifest)
-    return {"snapshot_id": snapshot_id, "added": len(articles) - len(existing), **manifest}
+    return {"snapshot_id": snapshot_id, "unchanged": False, **changes, **manifest}

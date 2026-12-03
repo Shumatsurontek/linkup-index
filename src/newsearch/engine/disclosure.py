@@ -14,7 +14,7 @@ import math
 import sqlite3
 from dataclasses import asdict
 
-from newsearch.engine import retrieval, snapshot
+from newsearch.engine import catalog, retrieval
 from newsearch.config import PASSAGE_BUDGET_TOKENS, TOKENIZER, Paths
 
 LEVELS = (0, 1)  # what /api/search can return; L2 and L3 are per-article requests
@@ -22,7 +22,9 @@ CARD_TERMS = 10  # a card stays a card: at most this many of the model's terms, 
 
 _UNAVAILABLE = {
     "refused": "the publisher refused the crawler",
-    "robots": "the publisher's robots.txt disallows crawling",
+    # Two different facts end here: a rule forbids the page, or the file could not be read.
+    # `robots_reason` says which when the host's line of robots.jsonl is on this machine.
+    "robots": "the page was not requested because of the publisher's robots.txt",
     "missing": "the page no longer exists",
     "timeout": "the publisher did not answer the crawler",
     "error": "the page could not be fetched",
@@ -61,12 +63,23 @@ def read_blocks(paths: Paths, article_id: str) -> list[dict] | None:
     return json.loads(path.read_text(encoding="utf-8"))["blocks"] if path.exists() else None
 
 
+def robots_reason(paths: Paths, article_id: str) -> str:
+    """Why robots.txt kept the crawler from this article, in the crawler's own recorded words:
+    the rule as the publisher wrote it, or that the file could not be read."""
+    reason = catalog.get(paths, "not_requested", article_id)
+    return f"{_UNAVAILABLE['robots']} ({reason})" if reason is not None else _UNAVAILABLE["robots"]
+
+
 def load_body(paths: Paths, article_id: str) -> list[dict]:
     blocks = read_blocks(paths, article_id)
     if blocks is not None:
         return blocks
-    status = snapshot.load_by_id(paths.crawl).get(article_id, {}).get("status", "not_crawled")
-    raise BodyUnavailable(_UNAVAILABLE["not_cached" if status == "ok" else status])
+    status = (catalog.get(paths, "crawl", article_id) or {}).get("status", "not_crawled")
+    if status == "robots":
+        raise BodyUnavailable(robots_reason(paths, article_id))
+    # A status this reader does not know is still an answer to give, not a crash: the indexer
+    # may be newer than this code.
+    raise BodyUnavailable(_UNAVAILABLE.get("not_cached" if status == "ok" else status, f"the page was not fetched (crawl status: {status})"))
 
 
 def passages(blocks: list[dict], query: str, budget_tokens: int = PASSAGE_BUDGET_TOKENS) -> dict:

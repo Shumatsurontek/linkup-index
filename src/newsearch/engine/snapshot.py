@@ -51,6 +51,20 @@ def load_by_id(path: Path) -> dict[str, dict]:
     return {row["id"]: row for row in map(json.loads, path.read_text(encoding="utf-8").splitlines())}
 
 
+def origin(url: str) -> str:
+    """`scheme://host[:port]` of a URL: the unit robots.txt applies to, and the key of robots.jsonl.
+    Cut exactly where the crawler cuts it (`crawl.rs` `split_url`), so both name a host the same way."""
+    scheme, separator, rest = url.partition("://")
+    return scheme + separator + rest.split("/", 1)[0] if separator else ""
+
+
+def load_hosts(path: Path) -> dict[str, dict]:
+    """Reads robots.jsonl: one row per host, keyed by its origin (`scheme://host`). Empty if absent."""
+    if not path.exists():
+        return {}
+    return {row["origin"]: row for row in map(json.loads, path.read_text(encoding="utf-8").splitlines())}
+
+
 def save(articles: list[dict], articles_path: Path, manifest_path: Path, manifest: dict) -> str:
     """Writes the snapshot, then its descriptive manifest. Returns the snapshot id.
 

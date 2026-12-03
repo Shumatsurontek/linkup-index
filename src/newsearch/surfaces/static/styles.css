@@ -86,6 +86,8 @@ a.chip:hover { border-color: var(--gr-coral); }
 .notice.error { background: var(--gr-blush); color: var(--gr-body); }
 .notice strong { color: var(--gr-head); font-weight: 600; }
 ol.results { list-style: none; display: grid; gap: 10px; }
+ol.results.waiting { opacity: 0.45; }
+.status .typing { color: var(--gr-coral); }
 .rrow { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 12px; padding: 15px 18px; border: 1px solid var(--gr-faded); border-radius: 12px; background: var(--gr-white); }
 .rrow.linked { background: var(--gr-cream); border-color: var(--gr-rule); }
 .rrow .rk { font: 14px var(--mono); color: var(--gr-mute); padding-top: 2px; }
@@ -225,8 +227,67 @@ table.gr-tbl tr.clickable:hover td { background: var(--gr-cream); }
 table.gr-tbl .q { font-weight: 550; color: var(--gr-head); }
 table.gr-tbl tr.group td { padding-top: 20px; font: 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--gr-text); border-bottom-color: var(--gr-rule); }
 th.wide { width: 40%; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.inspect { margin: 4px 0 18px; padding: 16px 18px; border: 1px dashed var(--gr-rule); border-radius: 12px; display: grid; gap: 10px; }
+.inspect table.terms td { padding: 7px 14px 7px 0; }
+.inspect .meter, .why .split { height: 8px; background: var(--gr-faded); border-radius: 4px; overflow: hidden; }
+.inspect .meter i { display: block; height: 100%; background: var(--gr-ink); border-radius: 4px; }
+.why { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--gr-rule); display: grid; gap: 8px; }
+.why .whyhead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.why .split { display: flex; gap: 2px; background: none; }
+.why .split i { display: block; height: 100%; background: var(--gr-ink); border-radius: 2px; min-width: 2px; }
+.why .split i:nth-child(even) { background: var(--gr-mute); }
+.why .split i.rest { background: var(--gr-rule); }
+.why .pieces { display: flex; flex-wrap: wrap; gap: 6px; }
+.why .pieces .in { color: var(--gr-mute); margin-left: 6px; }
+.mapframe { position: relative; margin-top: 18px; }
+svg.topicmap .disc { fill: var(--gr-cream); stroke: var(--gr-rule); stroke-width: 1; }
+svg.topicmap .dot { stroke: var(--gr-white); stroke-width: 1.5; }
+svg.topicmap .dot.hit { stroke: var(--gr-ink); stroke-width: 2; }
+svg.topicmap .dot.near { stroke: var(--gr-ink); stroke-width: 2.5; }
+svg.topicmap text.topic { fill: var(--gr-head); font-size: 12.5px; paint-order: stroke; stroke: var(--gr-white); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.maptip { position: absolute; z-index: 2; width: 286px; display: grid; gap: 3px; padding: 10px 12px; background: var(--gr-white); border: 1px solid var(--gr-ink); border-radius: 10px; font-size: 12.5px; color: var(--gr-text); pointer-events: none; }
+.maptip[hidden] { display: none; }
+.topicstats > div { display: grid; gap: 4px; justify-items: start; }
+svg.topicmap a.topiclink { cursor: pointer; }
+svg.topicmap a.topiclink text.topic { pointer-events: auto; }
+svg.topicmap a.topiclink:hover text.topic, svg.topicmap text.topic.open { fill: var(--gr-coral); font-weight: 600; }
+svg.topicmap.one .dot { stroke-width: 0.6; }
+svg.topicmap.one .dot.hit { stroke: var(--gr-ink); stroke-width: 1; }
+ol.maphits.one { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
+.maptip strong { color: var(--gr-head); font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+.legend .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 7px; }
+ol.maphits { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; margin-top: 18px; }
+ol.maphits li { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--gr-faded); border-radius: 12px; }
+ol.maphits .nm { font-weight: 550; color: var(--gr-head); font-size: 14px; }
+table.coverage td.cell { text-align: center; padding: 8px 4px; min-width: 30px; color: var(--gr-head); }
+table.coverage th.num { padding-right: 4px; text-align: center; }
+button.pill { cursor: pointer; }
+button.pill[aria-pressed="true"] { border-color: var(--gr-ink); color: var(--gr-ink); background: var(--gr-cream); }
+.graphbox { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+svg.graph .edge { stroke: var(--gr-mute); stroke-width: 1; opacity: 0.45; }
+svg.graph .edge.own { opacity: 1; }
+svg.graph text.rank { fill: var(--gr-head); font-weight: 600; font-size: 11px; pointer-events: none; }
+svg.graph .gnode circle { fill: var(--gr-white); stroke: var(--gr-ink); stroke-width: 1.5; }
+svg.graph .gnode.term circle { fill: var(--llm-wash); stroke: var(--llm); }
+svg.graph .gnode.term.alone circle { fill: var(--gr-white); stroke: var(--gr-mute); stroke-dasharray: 2 2; }
+svg.graph .gnode.term text { fill: var(--gr-body); }
+svg.graph .gnode.term.alone text { fill: var(--gr-mute); }
+svg.graph .gnode.centre circle { fill: var(--gr-ink); }
+svg.graph a.gnode { cursor: pointer; }
+.graphbox.pointing svg.graph .edge:not(.own):not(.lit) { opacity: 0.15; }
+.graphbox.pointing svg.graph .gnode.article:not(.lit) { opacity: 0.3; }
+svg.graph .edge.lit { stroke: var(--gr-coral); stroke-width: 1.6; opacity: 1; }
+svg.graph .gnode.article.lit circle { fill: var(--gr-peach); stroke: var(--gr-coral); }
+ol.neighbours { list-style: none; display: grid; gap: 8px; margin-top: 12px; }
+ol.neighbours li { display: grid; gap: 5px; padding: 12px 14px; border: 1px solid var(--gr-faded); border-radius: 12px; }
+ol.neighbours li.lit { border-color: var(--gr-coral); background: var(--gr-blush); }
+ol.neighbours .nm { font-weight: 550; color: var(--gr-head); font-size: 14.5px; }
+ol.neighbours .rk { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: 8px; border: 1.5px solid var(--gr-ink); border-radius: 50%; font: 600 11px var(--mono); vertical-align: 1px; }
+ol.neighbours .kw { display: flex; flex-wrap: wrap; gap: 6px; }
 
 @media (max-width: 900px) {
+  .graphbox { grid-template-columns: minmax(0, 1fr); }
   :root { --gutter: 16px; }
   .bar { flex-wrap: wrap; height: auto; padding-top: 12px; gap: 4px 20px; position: static; }
   nav { height: 40px; order: 3; width: 100%; gap: 18px; }

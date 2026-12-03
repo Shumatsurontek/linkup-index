@@ -12,10 +12,10 @@ from pathlib import Path
 from typing import NamedTuple
 
 from newsearch.engine import indexer
-from newsearch.config import TOKENIZER, Paths
+from newsearch.config import TOKENIZER, VARIANTS, Paths
 from newsearch.engine.indexer import ArmUnavailable
 
-__all__ = ["ArmUnavailable", "BuildInfo", "Index", "KEYWORD_SEPARATOR", "build", "ensure", "index_path", "open_arm", "open_index", "remove_stale"]
+__all__ = ["ArmUnavailable", "BuildInfo", "Index", "KEYWORD_SEPARATOR", "build", "ensure", "index_path", "open_arm", "open_index", "remove_stale", "resolve"]
 
 # How the indexer joins an article's keywords in the `keywords` column.
 KEYWORD_SEPARATOR = "\n"
@@ -53,6 +53,19 @@ def build(paths: Paths, columns: tuple[str, ...], directory: Path | None = None)
 def ensure(paths: Paths, columns: tuple[str, ...]) -> str:
     """Returns the index id for these columns, building the file only if it is missing."""
     return indexer.index(paths, columns, if_missing=True)["index_id"]
+
+
+def resolve(paths: Paths) -> tuple[dict[str, str], dict[str, str]]:
+    """Every registered arm: `{variant_id: index_id}` for those whose inputs are on this machine
+    (built if missing), and `{variant_id: reason}`, with the command that fixes it, for the others."""
+    arms: dict[str, str] = {}
+    unavailable: dict[str, str] = {}
+    for variant in VARIANTS.values():
+        try:
+            arms[variant.id] = ensure(paths, variant.columns)
+        except ArmUnavailable as reason:
+            unavailable[variant.id] = str(reason)
+    return arms, unavailable
 
 
 def remove_stale(paths: Paths, keep: set[str]) -> None:

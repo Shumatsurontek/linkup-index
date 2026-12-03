@@ -14,7 +14,7 @@ from conftest import FAST_CRAWL, article, fake_ollama, site
 from fastapi.testclient import TestClient
 
 from newsearch import config
-from newsearch.engine import pipeline, snapshot
+from newsearch.engine import indexer, pipeline, snapshot
 from newsearch.benchmarks import evaluation, report
 from newsearch.surfaces import mcp_server
 from newsearch.surfaces.api import create_app
@@ -99,6 +99,24 @@ def test_pipeline_api_and_benchmark_end_to_end(paths):
     levels = client.get("/api/articles/stoppage/levels", params={"q": "pay offer prices"}).json()["levels"]
     assert [levels[name]["tokens_estimate"] for name in ("L0", "L1")] == sorted(levels[name]["tokens_estimate"] for name in ("L0", "L1")) and levels["L2"]["available"] and "walkout" in levels["L0"]["keywords"]
     assert client.get("/api/articles/refused/levels").json()["levels"]["L3"] == {"available": False, "reason": "the publisher refused the crawler"}
+    # --- the topic map: nothing until the stages have run, then every article has a place
+    assert client.get("/api/map").json()["available"] is False
+    indexer.embed(paths, "lexical")
+    indexer.topic_map(paths, "lexical")
+    drawn = TestClient(create_app(paths)).get("/api/map").json()
+    assert drawn["available"] and len(drawn["points"]) == 16 and {"id", "cluster", "x", "y", "title", "source", "published_at"} <= set(drawn["points"][0]) and drawn["source"] == "lexical"
+
+    # --- the index graph: the two articles the model gave "union" to are tied through it
+    graph = client.get("/api/articles/stoppage/graph").json()
+    assert graph["available"] and graph["article"]["title"] == "Union calls 24-hour stoppage" and "walkout" in [term["term"] for term in graph["terms"]]
+    assert [(n["id"], n["title"], n["shared"]) for n in graph["neighbours"]] == [("strike", "Port strike enters second week", ["union"])] and not graph["truncated"]
+
+    # --- what the corpus holds, per publisher, with what its robots.txt answered the crawler
+    stats = client.get("/api/stats").json()
+    (publisher,) = stats["publishers"]
+    assert (stats["articles"], stats["with_text"], stats["statuses"]) == (16, 3, {"ok": 3, "refused": 13}) and publisher["statuses"] == stats["statuses"]
+    assert publisher["robots"] == {"origin": publisher["origin"], "outcome": "rules", "http_status": 200, "error": None, "group": ["*"], "rules": 1, "crawl_delay_s": None, "truncated": False, "not_requested": 0}
+    assert client.get("/api/articles/stoppage/trace").json()["robots"]["reason"] is None
     trace = client.get("/api/articles/stoppage/trace").json()
     assert trace["crawl"]["status"] == "ok" and trace["prune"]["layer"] == "semantic" and "walkout" in trace["enrich"]["keywords"] and trace["index"]["plus_keywords"] == ["title", "summary", "keywords"]
 

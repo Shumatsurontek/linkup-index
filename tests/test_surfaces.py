@@ -7,12 +7,12 @@ import itertools
 import json
 
 import pytest
-from conftest import ARMS, FILLER, article, write_corpus
+from conftest import ARMS, FAST_CRAWL, FILLER, article, newsroom, write_corpus
 import httpx
 from fastapi.testclient import TestClient
 
 from newsearch import config
-from newsearch.engine import disclosure, index, rustserver, snapshot
+from newsearch.engine import disclosure, index, ingest, live, rustserver, snapshot
 from newsearch.benchmarks import evaluation
 from newsearch.surfaces import mcp_server
 from newsearch.surfaces.api import create_app
@@ -41,6 +41,54 @@ def test_search_contract_validation_and_unavailable_arms(corpus):
     assert client.get("/api/articles/a/passages", params={"q": "budget"}).json() == {"article_id": "a", "level": 2, "available": False, "reason": "this article has not been crawled: run `newsearch crawl`"}
     assert client.get("/api/articles/nope/trace").status_code == 404 and client.get("/pipeline").status_code == 200
     assert "X-Request-ID" in client.get("/api/search", params={"q": "x"}).headers
+
+    # The query inspector answers with the same refusals as the search.
+    explained = client.get("/api/search/explain", params={"q": "budget vot", "live": 1}).json()
+    assert explained["expression"] == '"budget" OR "vot"*' and [hit["id"] for hit in explained["hits"]] == ["a"] and explained["terms"][0]["docs"] == 1
+    assert [client.get("/api/search/explain", params=params).status_code for params in ({"q": "x", "variant": "nope"}, {"q": "x", "variant": "plus_keywords"}, {"q": "x", "live": 2}, {"q": "x", "limit": 0})] == [422, 503, 422, 422]
+
+    # No map either, and the screen that would draw it is served.
+    assert client.get("/api/map").json() == {"available": False, "reason": "no topic map for this corpus: run `newsearch embed`, then `newsearch map`"} and client.get("/map").status_code == 200
+    assert client.get("/api/runs").json() == {"live": False, "pointer": None, "runs": []}  # a frozen corpus has no refreshes to show
+
+    # No keywords on this corpus: the graph says what to run, and an unknown article is a 404.
+    assert client.get("/api/articles/a/graph").json() == {"article_id": "a", "available": False, "reason": "no keywords for this corpus: run `newsearch enrich` (needs Ollama)"}
+    assert client.get("/api/articles/nope/graph").status_code == 404
+
+    # /api/stats counts the corpus from its files; nobody has crawled this one and it says so.
+    stats = client.get("/api/stats").json()
+    assert (stats["snapshot_id"], stats["articles"], stats["with_text"], stats["crawled"], stats["robots_read"]) == (health["corpus_version"], 21, 0, False, False)
+    assert stats["statuses"] == {"not_crawled": 21} and stats["publishers"] == [{"source": "Test Wire", "origin": "https://example.org", "articles": 21, "with_text": 0, "statuses": {"not_crawled": 21}, "robots": None}] and (stats["publishers_total"], stats["languages"], stats["harvest"]) == (1, None, None)
+
+
+def test_a_running_server_follows_a_corpus_that_refreshes_and_never_serves_half_of_one(paths):
+    """A refresh writes its pointer last. A server reads it between two requests and switches
+    only once every index file it names opens: no restart, and never a mix of two snapshots."""
+    now = 1_800_000_000.0
+    items = [{"slug": "strike", "title": "Port strike enters second week", "summary": "Dock workers extend their action", "published": now - 86400}]
+    with newsroom(items) as base:
+        feeds = (ingest.Feed("wire", "Test Wire", f"{base}/feed.xml"),)
+        live.tick(paths, slow=True, feeds=feeds, crawl_options=FAST_CRAWL, now=now)
+        client = TestClient(create_app(paths, reload_check_s=0))
+        before = client.get("/api/health").json()
+        assert before["article_count"] == 1 and client.get("/api/search", params={"q": "storm"}).json()["results"] == []
+
+        items.append({"slug": "storm", "title": "Storm warning issued for the coast", "summary": "Winds of 90mph", "published": now})
+        live.tick(paths, slow=False, feeds=feeds, now=now)
+        after = client.get("/api/health").json()  # the same server, not restarted
+        assert after["article_count"] == 2 and after["corpus_version"] != before["corpus_version"] and after["variants"]["summary_only"]["index_id"] != before["variants"]["summary_only"]["index_id"]
+        found = client.get("/api/search", params={"q": "storm"}).json()
+        assert [hit["title"] for hit in found["results"]] == ["Storm warning issued for the coast"] and found["corpus_version"] == after["corpus_version"]
+        assert client.get("/api/stats").json()["articles"] == 2 and len(client.get("/api/map").json()["points"]) == 2  # what is derived follows the same switch
+        told = client.get("/api/runs").json()
+        assert told["live"] and told["pointer"]["generation"] == 2 and [run["added"] for run in told["runs"]] == [1, 1]
+
+    # A pointer that cannot be read, or that names a file that is not there, changes nothing.
+    good = paths.current.read_text()
+    paths.current.write_text("{ not json")
+    assert client.get("/api/health").json() == after
+    paths.current.write_text(json.dumps({**json.loads(good), "arms": {"summary_only": "0" * 12}}))
+    assert client.get("/api/health").json() == after and client.get("/api/search", params={"q": "storm"}).json()["results"]
 
 
 # --- MCP ------------------------------------------------------------------------------------
@@ -74,10 +122,14 @@ HOSTILE = ["O'Brien's \"quoted\" plan", 'unbalanced " quote', "title:secret OR N
 
 
 INVALID = [{"q": "x", "variant": "nope"}, {"q": "x", "limit": 0}, {"q": "x", "limit": config.MAX_LIMIT + 1}, {"q": "x", "level": 2}, {"q": "x", "offset": config.MAX_OFFSET + 1},
-           {"q": "x", "offset": -1}, {"q": "x" * (config.MAX_QUERY_CHARS + 1)}, {"q": " ".join(f"w{i}" for i in range(config.MAX_QUERY_TOKENS + 1))}]
+           {"q": "x", "offset": -1}, {"q": "x" * (config.MAX_QUERY_CHARS + 1)}, {"q": " ".join(f"w{i}" for i in range(config.MAX_QUERY_TOKENS + 1))},
+           {"q": "x", "live": 2}, {"q": "x", "live": -1}, {"q": "x", "level": 2, "live": 2}]
+
+# Search as you type: half-typed words, in the scripts and cases where the two servers could disagree on where a word ends.
+TYPING = ["budg", "Budget vot", "budget vote ", "émig", "Émigré caf", "naï", "b", "İstanb", "straß", "3r", "wild*", "a+b&c=d%20e#f", " ".join(["budget"] * config.REQUEST_MIN_WORDS)]
 
 
-FRAMEWORK_REJECTS = [{}, {"q": "x", "limit": "abc"}]  # FastAPI answers these itself, in its own words: only the status is compared
+FRAMEWORK_REJECTS = [{}, {"q": "x", "limit": "abc"}, {"q": "x", "live": "abc"}]  # FastAPI answers these itself, in its own words: only the status is compared
 
 
 PER_REQUEST = ("request_id", "retrieval_ms")
@@ -98,7 +150,10 @@ def test_the_rust_search_server_answers_exactly_like_the_python_api(corpus):
     with rustserver.running(paths) as (_, base_url), httpx.Client(timeout=10) as rust:
         assert rustserver.health(base_url)["variants"]["plus_keywords"] == {key: python.get("/api/health").json()["variants"]["plus_keywords"][key] for key in ("available", "index_id", "reason")}
         requests = [{"q": q, "variant": "summary_only", "level": level} for q in ["budget vote", *HOSTILE] for level in disclosure.LEVELS] + [{"q": "budget"}, {"q": "x", "variant": "plus_keywords"}, *INVALID]
+        requests += [{"q": q, "live": 1} for q in [*TYPING, *HOSTILE]] + [{"q": "budg", "live": 0}]
         assert [params for params in requests if not answers_match(python, rust, base_url, params)] == []
+        typed = rust.get(f"{base_url}/api/search", params={"q": "Budget vot", "live": 1}).json()
+        assert (typed["live"], typed["prefix"], [hit["id"] for hit in typed["results"]]) == (True, "vot", ["a"]) and python.get("/api/search", params={"q": "budg"}).json()["results"] == []
         assert [params for params in FRAMEWORK_REJECTS if not answers_match(python, rust, base_url, params, body=False)] == []
         assert rust.get(f"{base_url}/api/search", params={"q": "x", "variant": "plus_keywords"}).status_code == 503 and rust.get(f"{base_url}/api/articles/a/body").status_code == 404
 
@@ -111,5 +166,7 @@ def test_the_rust_search_server_returns_the_same_cards_on_every_benchmark_query(
     queries = [query["query"] for query in evaluation.load_queries(config.PATHS.queries)]
     with rustserver.running(config.PATHS) as (_, base_url), httpx.Client(timeout=10) as rust:
         requests = [{"q": q, "variant": variant, "level": level, "limit": limit} for q, variant, level, limit in itertools.product([*queries, *HOSTILE], ARMS, disclosure.LEVELS, (config.DEFAULT_LIMIT, 10))]
+        # Search as you type on the real corpus: every benchmark query, stopped two thirds of the way through, as a search box would send it.
+        requests += [{"q": q[: max(2, 2 * len(q) // 3)], "variant": variant, "live": 1} for q, variant in itertools.product(queries, ARMS)]
         differing = [params for params in requests if not answers_match(python, rust, base_url, params)]
         assert differing == [], (len(differing), len(requests))

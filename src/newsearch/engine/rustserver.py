@@ -28,22 +28,20 @@ HEALTH_TIMEOUT_S = 1.0
 
 def server_config(paths: Paths) -> dict:
     """Everything the server needs to answer exactly like the Python API."""
-    variants = {}
-    for variant in config.VARIANTS.values():
-        entry = {"label": variant.label, "role": variant.role, "columns": list(variant.columns), "weights": list(variant.weights),
-                 "index_path": None, "index_id": None, "reason": None}
-        try:
-            entry["index_id"] = index.ensure(paths, variant.columns)
-            entry["index_path"] = str(index.index_path(paths, entry["index_id"]))
-        except index.ArmUnavailable as reason:
-            entry["reason"] = str(reason)
-        variants[variant.id] = entry
+    arms, unavailable = index.resolve(paths)
+    variants = {
+        variant.id: {"label": variant.label, "role": variant.role, "columns": list(variant.columns), "weights": list(variant.weights),
+                     "index_path": str(index.index_path(paths, arms[variant.id])) if variant.id in arms else None,
+                     "index_id": arms.get(variant.id), "reason": unavailable.get(variant.id)}
+        for variant in config.VARIANTS.values()
+    }
     return {
         "corpus_version": snapshot.content_id(paths.articles.read_bytes()),
         "control": config.EXPERIMENT[0],
         "variants": variants,
         "bounds": {"max_query_chars": config.MAX_QUERY_CHARS, "max_query_tokens": config.MAX_QUERY_TOKENS, "max_limit": config.MAX_LIMIT, "max_offset": config.MAX_OFFSET,
-                   "default_limit": config.DEFAULT_LIMIT, "request_min_words": config.REQUEST_MIN_WORDS, "card_terms": disclosure.CARD_TERMS, "levels": list(disclosure.LEVELS)},
+                   "default_limit": config.DEFAULT_LIMIT, "request_min_words": config.REQUEST_MIN_WORDS, "live_prefix_min_chars": config.LIVE_PREFIX_MIN_CHARS,
+                   "card_terms": disclosure.CARD_TERMS, "levels": list(disclosure.LEVELS)},
         "focus": retrieval.focus_rules(),
         # Raw query text is user data: it stays out of the logs unless explicitly enabled.
         "log_queries": os.environ.get("NEWSEARCH_LOG_QUERIES") == "1",

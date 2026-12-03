@@ -77,13 +77,7 @@ def _arm_server(paths: Paths, run, variant_id: str, budget: int) -> MCPServer:
 
 
 def build(paths: Paths = config.PATHS, only: str | None = None, budget: int | None = None) -> MCPServer:
-    arms: dict[str, str] = {}
-    unavailable: dict[str, str] = {}
-    for variant in config.VARIANTS.values():
-        try:
-            arms[variant.id] = index.ensure(paths, variant.columns)
-        except index.ArmUnavailable as reason:
-            unavailable[variant.id] = str(reason)
+    arms, unavailable = index.resolve(paths)
 
     def run(query: str, variant_id: str, limit: int, level: int) -> dict:
         if variant_id not in config.VARIANTS:

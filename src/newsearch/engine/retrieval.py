@@ -6,7 +6,7 @@ import time
 from dataclasses import dataclass
 from functools import lru_cache
 
-from newsearch.config import MAX_LIMIT, MAX_OFFSET, MAX_QUERY_CHARS, MAX_QUERY_TOKENS, REQUEST_MIN_WORDS, Variant
+from newsearch.config import EXPLAIN_MAX_HITS, EXPLAIN_MAX_TERMS, LIVE_PREFIX_MIN_CHARS, MAX_LIMIT, MAX_OFFSET, MAX_QUERY_CHARS, MAX_QUERY_TOKENS, REQUEST_MIN_WORDS, Variant
 from newsearch.engine.index import KEYWORD_SEPARATOR, Index
 
 # Letters and digits only. Whatever the user types (quotes, apostrophes, FTS5 operators,
@@ -54,6 +54,10 @@ class SearchResult:
     limit: int
     offset: int
     hits: list[Hit]
+    # Search as you type: whether the caller asked for it, and the unfinished word that was
+    # matched as a beginning of word (None when the query does not end inside a word).
+    live: bool = False
+    prefix: str | None = None
 
 
 def words(text: str) -> list[str]:
@@ -111,10 +115,28 @@ def query_terms(query: str) -> tuple[list[str], bool]:
     return (focused, True) if focused else (typed, False)
 
 
-def match_expression(tokens: list[str]) -> str:
+def live_prefix(query: str) -> str | None:
+    """The word still being typed: the last word of a query that ends inside it. None once the
+    caller has typed past it (a space, a full stop), when it is too short to say anything, or
+    when the query is long enough to be a written request, which nobody types letter by letter."""
+    typed = words(query)
+    if not typed or len(typed) >= REQUEST_MIN_WORDS:
+        return None
+    last = typed[-1]
+    return last if len(last) >= LIVE_PREFIX_MIN_CHARS and query.lower().endswith(last) else None
+
+
+def match_expression(tokens: list[str], prefix: str | None = None) -> str:
     """OR of quoted terms: BM25 ranks articles matching more, and rarer, terms first.
-    AND would return nothing for most natural-language queries on short documents."""
-    return " OR ".join(f'"{token}"' for token in tokens)
+    AND would return nothing for most natural-language queries on short documents.
+
+    `prefix` is the word still being typed: it is matched as a beginning of word (`"ukrai"*`)
+    instead of as a word. Instead of, not as well as: matching both counts the last word twice,
+    and the list then jumps when the word is finished. How steady the list is while typing is
+    measured at every `eval` (`typing` in eval/results/quality.json).
+    The `*` is the one operator in the expression, and this function writes it: the text before
+    it is a word made of letters and digits, quoted like every other."""
+    return " OR ".join([*(f'"{token}"' for token in tokens if token != prefix), *([f'"{prefix}"*'] if prefix else [])])
 
 
 @lru_cache(maxsize=None)
@@ -152,7 +174,9 @@ def _keywords(marked: str) -> list[dict]:
     return [{"text": _MARKS.sub("", keyword), "matched": _MARK_OPEN in keyword} for keyword in marked.split(KEYWORD_SEPARATOR) if keyword]
 
 
-def search(index: Index, query: str, variant: Variant, limit: int, offset: int = 0) -> SearchResult:
+def search(index: Index, query: str, variant: Variant, limit: int, offset: int = 0, live: bool = False) -> SearchResult:
+    """`live` is for a caller that searches at every keystroke: the ranking of a finished query
+    is the same with or without it."""
     assert index.columns == variant.columns, f"{variant.id} needs an index over {variant.columns}, got {index.columns}"
     if len(query) > MAX_QUERY_CHARS:
         raise InvalidQuery(f"query longer than {MAX_QUERY_CHARS} characters")
@@ -165,10 +189,11 @@ def search(index: Index, query: str, variant: Variant, limit: int, offset: int =
     if len(tokenize(query)) > MAX_QUERY_TOKENS:
         raise InvalidQuery(f"query has more than {MAX_QUERY_TOKENS} distinct words")
     tokens, focused = query_terms(query)
+    prefix = live_prefix(query) if live else None
 
     rows = []
     if tokens:  # punctuation-only input has no searchable word: empty result, not an error
-        rows = index.conn.execute(_sql(variant.columns), (*variant.weights, match_expression(tokens), limit, offset)).fetchall()
+        rows = index.conn.execute(_sql(variant.columns), (*variant.weights, match_expression(tokens, prefix), limit, offset)).fetchall()
 
     hits = []
     for position, (id_, source, published_at, url, score, title_marked, summary_marked, keywords_marked) in enumerate(rows):
@@ -176,4 +201,56 @@ def search(index: Index, query: str, variant: Variant, limit: int, offset: int =
         summary, summary_matches = _offsets(summary_marked)
         hits.append(Hit(id_, offset + position + 1, title, source, published_at, url, summary, score, title_matches, summary_matches, _keywords(keywords_marked)))
     retrieval_ms = (time.perf_counter_ns() - started) / 1e6
-    return SearchResult(query, variant, index.snapshot_id, index.index_id, retrieval_ms, focused, tokens, limit, offset, hits)
+    return SearchResult(query, variant, index.snapshot_id, index.index_id, retrieval_ms, focused, tokens, limit, offset, hits, live, prefix)
+
+
+def explain(index: Index, query: str, variant: Variant, limit: int, live: bool = False) -> dict:
+    """How the index read a query and why each result is where it is. For a person debugging,
+    not for a caller that ranks: it runs `search` unchanged, then asks the index about it.
+
+    - `terms`: what was ranked on, with the number of articles each matches. The index stores
+      stems, so "elections" counts the articles that have any form of "elect".
+    - `left_out`: words of the query that were not ranked on (a written request is focused).
+    - per result: its score, and the part of it each term brings. bm25() of an OR is the sum of
+      its terms' bm25(), so the parts add up to the score; `rest` is what the terms beyond
+      EXPLAIN_MAX_TERMS bring. And the columns in which each term was found.
+
+    Costs a count and a few lookups per term on top of the search: `explain_ms` says how much."""
+    result = search(index, query, variant, limit, 0, live)
+    started = time.perf_counter_ns()
+    phrases = [(token, False) for token in result.terms if token != result.prefix] + ([(result.prefix, True)] if result.prefix else [])
+    explained = phrases[:EXPLAIN_MAX_TERMS]
+    expression = match_expression(result.terms, result.prefix)
+    quoted = lambda term, is_prefix: f'"{term}"*' if is_prefix else f'"{term}"'
+    weights = ", ".join("?" * len(variant.columns))
+
+    hits = result.hits[:EXPLAIN_MAX_HITS]
+    # The same statement as the search, for the row numbers of what it returned: `id` is not indexed.
+    rowids = {id_: rowid for rowid, id_ in index.conn.execute(
+        f"SELECT rowid, id FROM articles WHERE articles MATCH ? ORDER BY bm25(articles, {weights}) ASC, id ASC LIMIT ?", (expression, *variant.weights, len(hits)))} if hits else {}
+    among = ", ".join(str(rowid) for rowid in rowids.values())
+
+    terms, parts = [], {hit.id: [] for hit in hits}
+    for term, is_prefix in explained:
+        (docs,) = index.conn.execute("SELECT count(*) FROM articles WHERE articles MATCH ?", (quoted(term, is_prefix),)).fetchone()
+        terms.append({"term": term, "prefix": is_prefix, "docs": docs, "share": docs / index.article_count if index.article_count else 0.0})
+        if not hits:
+            continue
+        scores = dict(index.conn.execute(f"SELECT rowid, bm25(articles, {weights}) FROM articles WHERE articles MATCH ? AND rowid IN ({among})", (*variant.weights, quoted(term, is_prefix))))
+        # A column name comes from the arm, never from the query: it is the one thing written before the quoted term.
+        found = {column: {rowid for (rowid,) in index.conn.execute(f"SELECT rowid FROM articles WHERE articles MATCH ? AND rowid IN ({among})", (f"{{{column}}} : {quoted(term, is_prefix)}",))}
+                 for column in variant.columns}
+        for hit in hits:
+            rowid = rowids[hit.id]
+            if rowid in scores:
+                parts[hit.id].append({"term": term, "score": scores[rowid], "columns": [column for column in variant.columns if rowid in found[column]]})
+    return {
+        "query": result.query, "variant": variant.id, "index_id": result.index_id, "corpus_version": result.corpus_version, "article_count": index.article_count,
+        "live": result.live, "prefix": result.prefix, "focused": result.focused,
+        "left_out": [word for word in tokenize(query) if word not in result.terms],
+        "expression": expression,
+        "terms": terms, "terms_total": len(phrases), "terms_explained": len(explained),
+        "hits": [{"id": hit.id, "rank": hit.rank, "score": hit.score, "parts": parts[hit.id], "rest": hit.score - sum(part["score"] for part in parts[hit.id])} for hit in hits],
+        "hits_total": len(result.hits), "hits_explained": len(hits),
+        "retrieval_ms": result.retrieval_ms, "explain_ms": (time.perf_counter_ns() - started) / 1e6,
+    }

@@ -1,0 +1,3072 @@
+{
+  "articles": 795,
+  "assigned_since_made": 0,
+  "clusters": [
+    {
+      "central": [
+        "7d1a5f88e8e57138",
+        "6943060eb2f601d4",
+        "dc2f75bdb0006cbe",
+        "58eb837256d0180b",
+        "7d1c93df3ff02c23",
+        "3a2bfe4633f3360f",
+        "88659c21678bcdb2",
+        "be80df8629a85a27",
+        "d27c313a3612fa92",
+        "696191e017c32919"
+      ],
+      "cohesion": {
+        "lowest": 0.1504,
+        "mean": 0.3165
+      },
+      "edge": [
+        "cae2a85784158f97",
+        "babec6722bf50f57",
+        "43e3932d116bb0ea",
+        "ac3a5fab61ed5def",
+        "117d0100c5765e41",
+        "a3588fbbc6962ad8",
+        "89e08191b4198fb2",
+        "b1ab2f9bb838f0ee",
+        "d3f9551f1647b1d5",
+        "174ae06e913e3a81"
+      ],
+      "id": 0,
+      "label": [
+        "nvidia",
+        "huang",
+        "jensen"
+      ],
+      "nearest": [
+        {
+          "id": 2,
+          "similarity": 0.5461
+        },
+        {
+          "id": 5,
+          "similarity": 0.4492
+        },
+        {
+          "id": 11,
+          "similarity": 0.4317
+        }
+      ],
+      "r": 0.1097,
+      "size": 67,
+      "sources": [
+        [
+          "The New York Times",
+          21
+        ],
+        [
+          "DW",
+          12
+        ],
+        [
+          "The Guardian",
+          12
+        ],
+        [
+          "BBC News",
+          8
+        ],
+        [
+          "CBS News",
+          5
+        ],
+        [
+          "ABC News",
+          3
+        ]
+      ],
+      "sources_total": 10,
+      "subtopics": [],
+      "words": [
+        [
+          "nvidia",
+          22
+        ],
+        [
+          "huang",
+          16
+        ],
+        [
+          "jensen",
+          12
+        ],
+        [
+          "trump",
+          19
+        ],
+        [
+          "argentina",
+          5
+        ],
+        [
+          "falkland",
+          3
+        ],
+        [
+          "concerns",
+          3
+        ],
+        [
+          "drilling",
+          3
+        ],
+        [
+          "scandal",
+          3
+        ],
+        [
+          "affair",
+          2
+        ],
+        [
+          "alice",
+          2
+        ],
+        [
+          "antonelli",
+          2
+        ]
+      ],
+      "x": 0.2576,
+      "y": 0.851
+    },
+    {
+      "central": [
+        "b40213c8f5805349",
+        "5aae96ed034f4ea9",
+        "916fa9afd0b0325d",
+        "45f5071859ce4628",
+        "5f32b7cc2381f2bb",
+        "caa8d2ba0f954381",
+        "6657c348a1ef9c9f",
+        "2bfefdc460b5a437",
+        "688bab772b33adff",
+        "ac8d7dafa0605158"
+      ],
+      "cohesion": {
+        "lowest": 0.1274,
+        "mean": 0.3031
+      },
+      "edge": [
+        "a56eb67e31feaab4",
+        "bde7208557d0b138",
+        "ef9b58f6093687e0",
+        "aa40604eb349e04d",
+        "6945916babb01c9f",
+        "c4fbb2e39578f283",
+        "0d1ff511f0b95e36",
+        "fd387b0a29e76da7",
+        "f1e56adaf15552b6",
+        "39e73d380305ad08"
+      ],
+      "id": 1,
+      "label": [
+        "spain",
+        "transcript",
+        "right"
+      ],
+      "nearest": [
+        {
+          "id": 16,
+          "similarity": 0.5482
+        },
+        {
+          "id": 6,
+          "similarity": 0.4758
+        },
+        {
+          "id": 2,
+          "similarity": 0.4629
+        }
+      ],
+      "r": 0.0994,
+      "size": 55,
+      "sources": [
+        [
+          "The Guardian",
+          15
+        ],
+        [
+          "The New York Times",
+          14
+        ],
+        [
+          "BBC News",
+          8
+        ],
+        [
+          "CBS News",
+          5
+        ],
+        [
+          "Al Jazeera",
+          4
+        ],
+        [
+          "France 24",
+          3
+        ]
+      ],
+      "sources_total": 9,
+      "subtopics": [],
+      "words": [
+        [
+          "spain",
+          10
+        ],
+        [
+          "transcript",
+          5
+        ],
+        [
+          "right",
+          8
+        ],
+        [
+          "election",
+          7
+        ],
+        [
+          "brennan",
+          5
+        ],
+        [
+          "margaret",
+          5
+        ],
+        [
+          "sánchez",
+          3
+        ],
+        [
+          "spanish",
+          6
+        ],
+        [
+          "nation",
+          5
+        ],
+        [
+          "elections",
+          3
+        ],
+        [
+          "housing",
+          3
+        ],
+        [
+          "could",
+          7
+        ]
+      ],
+      "x": 0.7456,
+      "y": 0.8183
+    },
+    {
+      "central": [
+        "908a5a2ceb5600e7",
+        "789ad182ca9dea07",
+        "039c6d0b311fbaa0",
+        "92d1fcf5fcb9fdd2",
+        "cbcca7c4f85336ac",
+        "91b4ec99dc60427d",
+        "bd36cc9825ca3fb9",
+        "be9d3bdd80850a13",
+        "11b1dc5da5508853",
+        "c86c1918c4da4cc1"
+      ],
+      "cohesion": {
+        "lowest": 0.1691,
+        "mean": 0.2936
+      },
+      "edge": [
+        "903e42387e469c3e",
+        "50e29ab8b1b82a19",
+        "807ae9679179be8c",
+        "4205399dfc0d20fb",
+        "f114462612f5e87a",
+        "7ea881c678ec23a5",
+        "5b65e893c2332447",
+        "9c780f42d06ba206",
+        "faddfae81410061b",
+        "f3ae0cd86f8ecfe8"
+      ],
+      "id": 2,
+      "label": [
+        "trump",
+        "days",
+        "democrats"
+      ],
+      "nearest": [
+        {
+          "id": 0,
+          "similarity": 0.5461
+        },
+        {
+          "id": 5,
+          "similarity": 0.5077
+        },
+        {
+          "id": 10,
+          "similarity": 0.467
+        }
+      ],
+      "r": 0.0948,
+      "size": 50,
+      "sources": [
+        [
+          "The New York Times",
+          17
+        ],
+        [
+          "The Guardian",
+          9
+        ],
+        [
+          "BBC News",
+          7
+        ],
+        [
+          "ABC News",
+          3
+        ],
+        [
+          "CBS News",
+          3
+        ],
+        [
+          "DW",
+          3
+        ]
+      ],
+      "sources_total": 11,
+      "subtopics": [],
+      "words": [
+        [
+          "trump",
+          12
+        ],
+        [
+          "days",
+          4
+        ],
+        [
+          "democrats",
+          4
+        ],
+        [
+          "hollen",
+          3
+        ],
+        [
+          "disagreement",
+          2
+        ],
+        [
+          "obama",
+          2
+        ],
+        [
+          "schumer",
+          2
+        ],
+        [
+          "nvidia",
+          3
+        ],
+        [
+          "tariffs",
+          3
+        ],
+        [
+          "hold",
+          2
+        ],
+        [
+          "planning",
+          2
+        ],
+        [
+          "senate",
+          2
+        ]
+      ],
+      "x": 0.7433,
+      "y": 0.5989
+    },
+    {
+      "central": [
+        "32c8967752294908",
+        "18122980124b01f8",
+        "17726feda0836786",
+        "84aba926a54f3d83",
+        "471b79fce1feb40d",
+        "cb6cf80357ec9f11",
+        "edb7d622928e56fb",
+        "cc5ab533247b0b90",
+        "9e044f771cb9b1e3",
+        "fcf379d5b1d288b3"
+      ],
+      "cohesion": {
+        "lowest": 0.137,
+        "mean": 0.3168
+      },
+      "edge": [
+        "46a6da293047cd6a",
+        "43e9abbb7c7f1438",
+        "c4dde2f9d4430a48",
+        "0d69fa3d6fe0afcc",
+        "1b2179c4750698a3",
+        "6a9a8420afb2d662",
+        "d8267e1a1357da60",
+        "579a1f1e4c3825b5",
+        "a2b49bd3f417d38d",
+        "4f23b2ccbfc44268"
+      ],
+      "id": 3,
+      "label": [
+        "germany",
+        "german",
+        "news"
+      ],
+      "nearest": [
+        {
+          "id": 5,
+          "similarity": 0.3955
+        },
+        {
+          "id": 10,
+          "similarity": 0.3857
+        },
+        {
+          "id": 6,
+          "similarity": 0.3717
+        }
+      ],
+      "r": 0.0909,
+      "size": 46,
+      "sources": [
+        [
+          "DW",
+          38
+        ],
+        [
+          "BBC News",
+          3
+        ],
+        [
+          "The New York Times",
+          3
+        ],
+        [
+          "ABC News",
+          2
+        ]
+      ],
+      "sources_total": 4,
+      "subtopics": [],
+      "words": [
+        [
+          "germany",
+          21
+        ],
+        [
+          "german",
+          9
+        ],
+        [
+          "news",
+          5
+        ],
+        [
+          "klopp",
+          3
+        ],
+        [
+          "abuse",
+          2
+        ],
+        [
+          "catholic",
+          2
+        ],
+        [
+          "domestic",
+          2
+        ],
+        [
+          "germans",
+          2
+        ],
+        [
+          "hockey",
+          2
+        ],
+        [
+          "violence",
+          2
+        ],
+        [
+          "future",
+          3
+        ],
+        [
+          "billion",
+          2
+        ]
+      ],
+      "x": 0.6052,
+      "y": 0.2186
+    },
+    {
+      "central": [
+        "50760e70c321e422",
+        "b30040bfa497715d",
+        "d912dc284aaa78d4",
+        "2a7f1bfc2c851f67",
+        "42bd33436ce02c28",
+        "56073dcdb712a959",
+        "96436929b0ac19d5",
+        "36cfb19df8f554cd",
+        "dec2ba74c83f5ed8",
+        "3b4f8cad49dc8ea1"
+      ],
+      "cohesion": {
+        "lowest": 0.1654,
+        "mean": 0.2818
+      },
+      "edge": [
+        "15bf597562e4084b",
+        "8896b6de4464d6e5",
+        "e420a091666e72bf",
+        "b4044470addc4545",
+        "4ad1cf93d1945700",
+        "1fc8f3581e1fb17f",
+        "ed66eb118e01a07a",
+        "7d894a9cd4fe8bb8",
+        "1a4c4f3b08cb65ee",
+        "210c71fefa4073b5"
+      ],
+      "id": 4,
+      "label": [
+        "poundland",
+        "cop31",
+        "administration"
+      ],
+      "nearest": [
+        {
+          "id": 12,
+          "similarity": 0.4759
+        },
+        {
+          "id": 9,
+          "similarity": 0.4278
+        },
+        {
+          "id": 10,
+          "similarity": 0.4181
+        }
+      ],
+      "r": 0.0889,
+      "size": 44,
+      "sources": [
+        [
+          "BBC News",
+          15
+        ],
+        [
+          "DW",
+          12
+        ],
+        [
+          "The New York Times",
+          8
+        ],
+        [
+          "The Guardian",
+          4
+        ],
+        [
+          "ABC News",
+          2
+        ],
+        [
+          "CBS News",
+          2
+        ]
+      ],
+      "sources_total": 7,
+      "subtopics": [],
+      "words": [
+        [
+          "poundland",
+          7
+        ],
+        [
+          "cop31",
+          8
+        ],
+        [
+          "administration",
+          4
+        ],
+        [
+          "beyond",
+          3
+        ],
+        [
+          "fossil",
+          4
+        ],
+        [
+          "draft",
+          2
+        ],
+        [
+          "think",
+          2
+        ],
+        [
+          "five",
+          3
+        ],
+        [
+          "fuels",
+          3
+        ],
+        [
+          "climate",
+          5
+        ],
+        [
+          "talks",
+          3
+        ],
+        [
+          "tariffs",
+          3
+        ]
+      ],
+      "x": 0.2249,
+      "y": 0.6296
+    },
+    {
+      "central": [
+        "27cd622204d39096",
+        "aaeb953650c5541b",
+        "b1f36b39e36a2a37",
+        "16811b85117e66ce",
+        "74d2fe0e13fcf191",
+        "b2fe82b3dbb08977",
+        "702017211c1f3b43",
+        "d4185b8f0ef1b369",
+        "87c7d52be4432130",
+        "563e95bc2867be5f"
+      ],
+      "cohesion": {
+        "lowest": 0.1337,
+        "mean": 0.2882
+      },
+      "edge": [
+        "857deaca11536aaf",
+        "9d44c9d32b760506",
+        "d63dbeaa4aae7ed5",
+        "861f4756e8c362d3",
+        "9d0ad16dc2e41c3a",
+        "c7c6b808dbd21004",
+        "6fe08ae5c0bfe6e1",
+        "cebe4f26bf4c6916",
+        "bf0f4eb1bb5d3123",
+        "1d50c778b7acf0db"
+      ],
+      "id": 5,
+      "label": [
+        "states",
+        "access",
+        "arms"
+      ],
+      "nearest": [
+        {
+          "id": 2,
+          "similarity": 0.5077
+        },
+        {
+          "id": 10,
+          "similarity": 0.4586
+        },
+        {
+          "id": 0,
+          "similarity": 0.4492
+        }
+      ],
+      "r": 0.0858,
+      "size": 41,
+      "sources": [
+        [
+          "BBC News",
+          11
+        ],
+        [
+          "DW",
+          11
+        ],
+        [
+          "The Guardian",
+          6
+        ],
+        [
+          "The New York Times",
+          5
+        ],
+        [
+          "France 24",
+          2
+        ],
+        [
+          "NPR",
+          2
+        ]
+      ],
+      "sources_total": 9,
+      "subtopics": [],
+      "words": [
+        [
+          "states",
+          3
+        ],
+        [
+          "access",
+          3
+        ],
+        [
+          "arms",
+          2
+        ],
+        [
+          "candidates",
+          2
+        ],
+        [
+          "exports",
+          2
+        ],
+        [
+          "leaders",
+          2
+        ],
+        [
+          "strict",
+          2
+        ],
+        [
+          "political",
+          3
+        ],
+        [
+          "ease",
+          2
+        ],
+        [
+          "restrictions",
+          2
+        ],
+        [
+          "switzerland",
+          2
+        ],
+        [
+          "budget",
+          2
+        ]
+      ],
+      "x": 0.8817,
+      "y": 0.4298
+    },
+    {
+      "central": [
+        "5dea7b00a7fcc78c",
+        "c0a29fa8c0abcfe6",
+        "19bf6b73472f2116",
+        "6f016d6d02625525",
+        "ff67f1c83b12dcbf",
+        "4c3cf12fa4df369a",
+        "aa27e239802137ef",
+        "50648477f294148c",
+        "945d21b5f022fb91",
+        "dbda1bad76bcfdac"
+      ],
+      "cohesion": {
+        "lowest": 0.1671,
+        "mean": 0.2858
+      },
+      "edge": [
+        "12ead7c29904d533",
+        "6184ce6c4193d014",
+        "913ea171a50c8343",
+        "9e2025e9a2c58d55",
+        "aeb658062a6fa97f",
+        "dba902fe960d7def",
+        "06962bbd4561c23f",
+        "1bfa788b77645ed9",
+        "0716955a245c7094",
+        "544c4ad368254b71"
+      ],
+      "id": 6,
+      "label": [
+        "government",
+        "albania",
+        "india"
+      ],
+      "nearest": [
+        {
+          "id": 1,
+          "similarity": 0.4758
+        },
+        {
+          "id": 10,
+          "similarity": 0.4755
+        },
+        {
+          "id": 12,
+          "similarity": 0.4536
+        }
+      ],
+      "r": 0.0858,
+      "size": 41,
+      "sources": [
+        [
+          "BBC News",
+          14
+        ],
+        [
+          "The Guardian",
+          9
+        ],
+        [
+          "DW",
+          7
+        ],
+        [
+          "The New York Times",
+          4
+        ],
+        [
+          "Al Jazeera",
+          2
+        ],
+        [
+          "ABC News",
+          1
+        ]
+      ],
+      "sources_total": 10,
+      "subtopics": [],
+      "words": [
+        [
+          "government",
+          5
+        ],
+        [
+          "albania",
+          3
+        ],
+        [
+          "india",
+          4
+        ],
+        [
+          "clashes",
+          2
+        ],
+        [
+          "documentary",
+          2
+        ],
+        [
+          "edwards",
+          2
+        ],
+        [
+          "erupt",
+          2
+        ],
+        [
+          "protesting",
+          2
+        ],
+        [
+          "social",
+          2
+        ],
+        [
+          "cancer",
+          2
+        ],
+        [
+          "country",
+          2
+        ],
+        [
+          "media",
+          2
+        ]
+      ],
+      "x": 0.4825,
+      "y": 0.8657
+    },
+    {
+      "central": [
+        "cc06aa6ba277668d",
+        "5a092e4ee60d17d5",
+        "6d1b107871dbc8b3",
+        "0a326198e041f824",
+        "119ce30484e6d14c",
+        "0c22d2496c73b704",
+        "4da6f68be999e80b",
+        "8c1fab289208c254",
+        "adb1753c47ead5af",
+        "6a00c4d39cda78ad"
+      ],
+      "cohesion": {
+        "lowest": 0.1565,
+        "mean": 0.3168
+      },
+      "edge": [
+        "3a3878dbaa8ba387",
+        "f66d3236f476a8d7",
+        "9943f6457bdd93cd",
+        "751e5bcb223a7a80",
+        "07eca9901437ec0b",
+        "1f41b65b53923fdd",
+        "ae36083c3288480f",
+        "50127e782201421c",
+        "a12d127e8f0cc206",
+        "190e9087abf28097"
+      ],
+      "id": 7,
+      "label": [
+        "thanksgiving",
+        "parade",
+        "millions"
+      ],
+      "nearest": [
+        {
+          "id": 1,
+          "similarity": 0.3966
+        },
+        {
+          "id": 2,
+          "similarity": 0.3863
+        },
+        {
+          "id": 9,
+          "similarity": 0.383
+        }
+      ],
+      "r": 0.0848,
+      "size": 40,
+      "sources": [
+        [
+          "BBC News",
+          11
+        ],
+        [
+          "The New York Times",
+          8
+        ],
+        [
+          "The Guardian",
+          7
+        ],
+        [
+          "CNBC",
+          5
+        ],
+        [
+          "ABC News",
+          3
+        ],
+        [
+          "CBS News",
+          2
+        ]
+      ],
+      "sources_total": 8,
+      "subtopics": [],
+      "words": [
+        [
+          "thanksgiving",
+          15
+        ],
+        [
+          "parade",
+          4
+        ],
+        [
+          "millions",
+          5
+        ],
+        [
+          "macy",
+          3
+        ],
+        [
+          "storms",
+          3
+        ],
+        [
+          "weather",
+          3
+        ],
+        [
+          "travel",
+          3
+        ],
+        [
+          "delays",
+          2
+        ],
+        [
+          "harsh",
+          2
+        ],
+        [
+          "monthly",
+          2
+        ],
+        [
+          "mortgage",
+          2
+        ],
+        [
+          "travelers",
+          2
+        ]
+      ],
+      "x": 0.6879,
+      "y": 0.4017
+    },
+    {
+      "central": [
+        "2c9401ba5a012294",
+        "70d284fe858738ec",
+        "0a7d7789298787c3",
+        "5cabad6a8b842b7f",
+        "6c8e9ff8e4a2774d",
+        "a0fb4b4000454816",
+        "f9d6968cfaa56b65",
+        "a8f57d75e85cc439",
+        "44fc94fda0edfae7",
+        "113b1005be70f9cf"
+      ],
+      "cohesion": {
+        "lowest": 0.1166,
+        "mean": 0.3908
+      },
+      "edge": [
+        "e3f15da2133bf677",
+        "3ae065c41d4220fc",
+        "9a7842517a73449f",
+        "14403ece4c06c22c",
+        "da121aad814565d0",
+        "cc1c0c1c995cf3aa",
+        "0829761016347db5",
+        "2cd1d4026071b165",
+        "8bbad7663bcb85fb",
+        "aebb8dc1c8ddcec3"
+      ],
+      "id": 8,
+      "label": [
+        "netanyahu",
+        "eisenkot",
+        "israeli"
+      ],
+      "nearest": [
+        {
+          "id": 2,
+          "similarity": 0.3305
+        },
+        {
+          "id": 6,
+          "similarity": 0.3302
+        },
+        {
+          "id": 1,
+          "similarity": 0.3258
+        }
+      ],
+      "r": 0.0804,
+      "size": 36,
+      "sources": [
+        [
+          "BBC News",
+          9
+        ],
+        [
+          "France 24",
+          6
+        ],
+        [
+          "The New York Times",
+          5
+        ],
+        [
+          "Al Jazeera",
+          3
+        ],
+        [
+          "Sky News",
+          3
+        ],
+        [
+          "The Guardian",
+          3
+        ]
+      ],
+      "sources_total": 10,
+      "subtopics": [],
+      "words": [
+        [
+          "netanyahu",
+          15
+        ],
+        [
+          "eisenkot",
+          10
+        ],
+        [
+          "israeli",
+          11
+        ],
+        [
+          "israel",
+          10
+        ],
+        [
+          "unity",
+          7
+        ],
+        [
+          "government",
+          8
+        ],
+        [
+          "gaza",
+          6
+        ],
+        [
+          "talks",
+          8
+        ],
+        [
+          "borders",
+          3
+        ],
+        [
+          "discuss",
+          3
+        ],
+        [
+          "doctors",
+          3
+        ],
+        [
+          "strike",
+          4
+        ]
+      ],
+      "x": 0.7996,
+      "y": 0.2474
+    },
+    {
+      "central": [
+        "2a5260d421270e27",
+        "0312bca81e7d9f44",
+        "da9c922ba02a1320",
+        "5fa41bf64a0d51b2",
+        "c4623be298570415",
+        "81630f1516948c07",
+        "1238713f440f690e",
+        "6a28f0640609985b",
+        "629cb57439f662dc",
+        "018391b5c66651f9"
+      ],
+      "cohesion": {
+        "lowest": 0.1659,
+        "mean": 0.2706
+      },
+      "edge": [
+        "60678e9f84b57e94",
+        "72440d74f68de10d",
+        "019c7b7feb90bfe2",
+        "25afb2b6441d9da1",
+        "3f043c7cd17675cd",
+        "8f563a592b438312",
+        "b35d7c14721bc7ab",
+        "e41307eb90da2813",
+        "f3562558f86ab8d4",
+        "ac303fcf91fd8be6"
+      ],
+      "id": 9,
+      "label": [
+        "review",
+        "asteroid",
+        "crater"
+      ],
+      "nearest": [
+        {
+          "id": 10,
+          "similarity": 0.452
+        },
+        {
+          "id": 4,
+          "similarity": 0.4278
+        },
+        {
+          "id": 18,
+          "similarity": 0.4274
+        }
+      ],
+      "r": 0.0793,
+      "size": 35,
+      "sources": [
+        [
+          "BBC News",
+          15
+        ],
+        [
+          "The Guardian",
+          8
+        ],
+        [
+          "The New York Times",
+          8
+        ],
+        [
+          "DW",
+          3
+        ],
+        [
+          "CNBC",
+          1
+        ]
+      ],
+      "sources_total": 5,
+      "subtopics": [],
+      "words": [
+        [
+          "review",
+          5
+        ],
+        [
+          "asteroid",
+          3
+        ],
+        [
+          "crater",
+          2
+        ],
+        [
+          "reveal",
+          2
+        ],
+        [
+          "test",
+          3
+        ],
+        [
+          "earth",
+          2
+        ],
+        [
+          "images",
+          2
+        ],
+        [
+          "most",
+          2
+        ],
+        [
+          "first",
+          2
+        ],
+        [
+          "trade",
+          2
+        ],
+        [
+          "what",
+          4
+        ],
+        [
+          "from",
+          5
+        ]
+      ],
+      "x": 0.1869,
+      "y": 0.2984
+    },
+    {
+      "central": [
+        "ab0c15ab8f08aa7c",
+        "7d35d2fcb3518fc0",
+        "747174c3457a2bba",
+        "00ad9b6999e71f57",
+        "208e4ffbceb5cf11",
+        "11abc405874e4347",
+        "8a25c8ffb3d8b723",
+        "9d13cd2bcc2b3a1c",
+        "cc4c1c18d6169eba",
+        "7bcb43d2c51ea9d4"
+      ],
+      "cohesion": {
+        "lowest": 0.1729,
+        "mean": 0.2714
+      },
+      "edge": [
+        "ec0a8c15aad7cf50",
+        "a6c69c4c0eea9c0f",
+        "01ce204fae6c672f",
+        "e9e184109cbcb62f",
+        "5de6853344ddfbd0",
+        "d651617347a8b65a",
+        "12d58a1b8e1915ea",
+        "8a62df5613582e6b",
+        "4736725134df0275",
+        "caef90e446db99fd"
+      ],
+      "id": 10,
+      "label": [
+        "centre",
+        "coming",
+        "netflix"
+      ],
+      "nearest": [
+        {
+          "id": 6,
+          "similarity": 0.4755
+        },
+        {
+          "id": 2,
+          "similarity": 0.467
+        },
+        {
+          "id": 12,
+          "similarity": 0.4609
+        }
+      ],
+      "r": 0.0782,
+      "size": 34,
+      "sources": [
+        [
+          "BBC News",
+          12
+        ],
+        [
+          "The Guardian",
+          9
+        ],
+        [
+          "DW",
+          5
+        ],
+        [
+          "The New York Times",
+          3
+        ],
+        [
+          "CNBC",
+          2
+        ],
+        [
+          "Al Jazeera",
+          1
+        ]
+      ],
+      "sources_total": 8,
+      "subtopics": [],
+      "words": [
+        [
+          "centre",
+          2
+        ],
+        [
+          "coming",
+          2
+        ],
+        [
+          "netflix",
+          2
+        ],
+        [
+          "comes",
+          2
+        ],
+        [
+          "does",
+          2
+        ],
+        [
+          "flight",
+          2
+        ],
+        [
+          "food",
+          3
+        ],
+        [
+          "party",
+          2
+        ],
+        [
+          "when",
+          2
+        ],
+        [
+          "christmas",
+          2
+        ],
+        [
+          "here",
+          2
+        ],
+        [
+          "inside",
+          2
+        ]
+      ],
+      "x": 0.3872,
+      "y": 0.5181
+    },
+    {
+      "central": [
+        "0c1f8a31e59cc9f7",
+        "3317fd34d10856eb",
+        "db38b8b434ca569d",
+        "e581dcf3d5642945",
+        "c0da4664392e0f5d",
+        "e85770f4e7c3f4aa",
+        "fcdc92dd9f335b53",
+        "29cdd7c68fdbdf41",
+        "90972d6d127ac4f8",
+        "11c4d3812bdaee95"
+      ],
+      "cohesion": {
+        "lowest": 0.1757,
+        "mean": 0.2661
+      },
+      "edge": [
+        "12ef8c59f7219621",
+        "df98f028c092ecb6",
+        "e52398fe57f2a9f5",
+        "c25f408b3bd0c240",
+        "e3de42e61d63a46f",
+        "97bdf21c0eee435a",
+        "d86c256fa093ebc1",
+        "6fa0d7605dcb7353",
+        "e6e0f123a03271a7",
+        "67a4871b875fa11c"
+      ],
+      "id": 11,
+      "label": [
+        "bargain",
+        "senedd",
+        "different"
+      ],
+      "nearest": [
+        {
+          "id": 0,
+          "similarity": 0.4317
+        },
+        {
+          "id": 2,
+          "similarity": 0.4219
+        },
+        {
+          "id": 5,
+          "similarity": 0.4214
+        }
+      ],
+      "r": 0.0758,
+      "size": 32,
+      "sources": [
+        [
+          "BBC News",
+          15
+        ],
+        [
+          "The Guardian",
+          6
+        ],
+        [
+          "DW",
+          3
+        ],
+        [
+          "The New York Times",
+          3
+        ],
+        [
+          "ABC News",
+          2
+        ],
+        [
+          "Al Jazeera",
+          1
+        ]
+      ],
+      "sources_total": 8,
+      "subtopics": [],
+      "words": [
+        [
+          "bargain",
+          2
+        ],
+        [
+          "senedd",
+          2
+        ],
+        [
+          "different",
+          2
+        ],
+        [
+          "legal",
+          2
+        ],
+        [
+          "benefits",
+          2
+        ],
+        [
+          "trial",
+          2
+        ],
+        [
+          "woman",
+          2
+        ],
+        [
+          "challenge",
+          2
+        ],
+        [
+          "reform",
+          2
+        ],
+        [
+          "former",
+          2
+        ],
+        [
+          "after",
+          8
+        ],
+        [
+          "with",
+          5
+        ]
+      ],
+      "x": 0.5793,
+      "y": 0.7059
+    },
+    {
+      "central": [
+        "a7247c0af1e50eca",
+        "05dae1fff14a0363",
+        "0d0de0385e7bbb13",
+        "33bf00b6f933540f",
+        "3e9db239b14ee432",
+        "bd2989bb59a13283",
+        "036b8dc5c0bf16d6",
+        "bb068ad239d4abc0",
+        "997105c76eb44097",
+        "afbfe855f62cfc99"
+      ],
+      "cohesion": {
+        "lowest": 0.1816,
+        "mean": 0.2806
+      },
+      "edge": [
+        "1920eabf47140cca",
+        "d9acca7844f7c04d",
+        "de43d1dc5c69286a",
+        "a3fdc8a2501bd8ae",
+        "bef01279f34942cd",
+        "2a56997e3b55295e",
+        "593e04ff6dfa7d9b",
+        "80523d0e60badc3a",
+        "4888c8af553f055e",
+        "2a00b10e0c28aec7"
+      ],
+      "id": 12,
+      "label": [
+        "health",
+        "england",
+        "germany"
+      ],
+      "nearest": [
+        {
+          "id": 4,
+          "similarity": 0.4759
+        },
+        {
+          "id": 10,
+          "similarity": 0.4609
+        },
+        {
+          "id": 6,
+          "similarity": 0.4536
+        }
+      ],
+      "r": 0.0758,
+      "size": 32,
+      "sources": [
+        [
+          "BBC News",
+          10
+        ],
+        [
+          "DW",
+          9
+        ],
+        [
+          "The Guardian",
+          6
+        ],
+        [
+          "The New York Times",
+          3
+        ],
+        [
+          "CNBC",
+          2
+        ],
+        [
+          "ABC News",
+          1
+        ]
+      ],
+      "sources_total": 7,
+      "subtopics": [],
+      "words": [
+        [
+          "health",
+          4
+        ],
+        [
+          "england",
+          3
+        ],
+        [
+          "germany",
+          2
+        ],
+        [
+          "musk",
+          2
+        ],
+        [
+          "save",
+          2
+        ],
+        [
+          "space",
+          2
+        ],
+        [
+          "about",
+          3
+        ],
+        [
+          "help",
+          2
+        ],
+        [
+          "what",
+          3
+        ],
+        [
+          "from",
+          2
+        ],
+        [
+          "over",
+          2
+        ],
+        [
+          "after",
+          2
+        ]
+      ],
+      "x": 0.4026,
+      "y": 0.6967
+    },
+    {
+      "central": [
+        "30b6c243aeed22d3",
+        "863307befc9b63c4",
+        "bfe3294ab23698ee",
+        "80c7f08d4f1dd896",
+        "d18c2700770b96ec",
+        "e57eaf5d28507d8a",
+        "aa0bcf3cb12e593b",
+        "db9f915a2e257b18",
+        "10f78cdc2264c848",
+        "c1f154c43d0ee96b"
+      ],
+      "cohesion": {
+        "lowest": 0.1741,
+        "mean": 0.2921
+      },
+      "edge": [
+        "fdb750d9b0f298a8",
+        "509015f327e10422",
+        "2bc62f8821c23851",
+        "ca9d50dc425b1203",
+        "d7ffab1ca0053737",
+        "976e4f09ca5eda19",
+        "35a215f2cdc89527",
+        "4284aa94b06a5e36",
+        "ab2d25c02eb625a5",
+        "03951bb4964bcf36"
+      ],
+      "id": 13,
+      "label": [
+        "investors",
+        "stocks",
+        "download"
+      ],
+      "nearest": [
+        {
+          "id": 10,
+          "similarity": 0.4355
+        },
+        {
+          "id": 2,
+          "similarity": 0.4153
+        },
+        {
+          "id": 12,
+          "similarity": 0.3966
+        }
+      ],
+      "r": 0.0758,
+      "size": 32,
+      "sources": [
+        [
+          "BBC News",
+          9
+        ],
+        [
+          "The New York Times",
+          9
+        ],
+        [
+          "DW",
+          6
+        ],
+        [
+          "CNBC",
+          4
+        ],
+        [
+          "ABC News",
+          1
+        ],
+        [
+          "CBS News",
+          1
+        ]
+      ],
+      "sources_total": 8,
+      "subtopics": [],
+      "words": [
+        [
+          "investors",
+          4
+        ],
+        [
+          "stocks",
+          4
+        ],
+        [
+          "download",
+          2
+        ],
+        [
+          "wanted",
+          2
+        ],
+        [
+          "market",
+          4
+        ],
+        [
+          "bubble",
+          2
+        ],
+        [
+          "center",
+          2
+        ],
+        [
+          "boom",
+          3
+        ],
+        [
+          "anthropic",
+          2
+        ],
+        [
+          "fears",
+          2
+        ],
+        [
+          "inflation",
+          2
+        ],
+        [
+          "markets",
+          2
+        ]
+      ],
+      "x": 0.0758,
+      "y": 0.4742
+    },
+    {
+      "central": [
+        "9ec8b9a8c02a1aaf",
+        "c318d95d84b33356",
+        "deb84ffc187010ec",
+        "39c1aa203e065acd",
+        "2ce1fee0ba441efd",
+        "68533f13189aa7e6",
+        "4d4cda97b22f9625",
+        "d52746cd46ef47e3",
+        "deab0b2cafb9f1c4",
+        "21a6f8d0051db304"
+      ],
+      "cohesion": {
+        "lowest": 0.1635,
+        "mean": 0.2977
+      },
+      "edge": [
+        "3930666a56e5c359",
+        "89ff4aed36131433",
+        "8e08ea4300fb5d5a",
+        "a983bd7e2dccc4d6",
+        "1e102bb9f38aa81b",
+        "cd7bb6e113896794",
+        "e78ac7e994693a29",
+        "047bb9228064600e",
+        "c676c7f349f7cfbd",
+        "dce7931f64283185"
+      ],
+      "id": 14,
+      "label": [
+        "boys",
+        "love",
+        "mike"
+      ],
+      "nearest": [
+        {
+          "id": 4,
+          "similarity": 0.396
+        },
+        {
+          "id": 2,
+          "similarity": 0.3955
+        },
+        {
+          "id": 5,
+          "similarity": 0.3898
+        }
+      ],
+      "r": 0.0722,
+      "size": 29,
+      "sources": [
+        [
+          "BBC News",
+          7
+        ],
+        [
+          "The New York Times",
+          7
+        ],
+        [
+          "DW",
+          6
+        ],
+        [
+          "The Guardian",
+          5
+        ],
+        [
+          "CBS News",
+          1
+        ],
+        [
+          "CNBC",
+          1
+        ]
+      ],
+      "sources_total": 8,
+      "subtopics": [],
+      "words": [
+        [
+          "boys",
+          7
+        ],
+        [
+          "love",
+          7
+        ],
+        [
+          "mike",
+          7
+        ],
+        [
+          "founder",
+          4
+        ],
+        [
+          "beach",
+          7
+        ],
+        [
+          "atlantic",
+          3
+        ],
+        [
+          "norse",
+          3
+        ],
+        [
+          "bankruptcy",
+          2
+        ],
+        [
+          "dies",
+          4
+        ],
+        [
+          "airline",
+          2
+        ],
+        [
+          "kill",
+          2
+        ],
+        [
+          "month",
+          2
+        ]
+      ],
+      "x": 0.5621,
+      "y": 0.5335
+    },
+    {
+      "central": [
+        "1eb8d221fffcf519",
+        "8b5bc555b906b190",
+        "8f68aa35b47a6721",
+        "e0c9e8cf3d8f9397",
+        "05e9c2a7e3db1954",
+        "12ccd3f99b5cd0b9",
+        "b5d54d8e22d828ef",
+        "dc87623e3c0f4155",
+        "63b4d61d5f267e67",
+        "61912774e7df3871"
+      ],
+      "cohesion": {
+        "lowest": 0.198,
+        "mean": 0.3244
+      },
+      "edge": [
+        "433393ff6896f425",
+        "b4570a4658f2f949",
+        "0fc261c50eafed3c",
+        "38f857f16efb0fdb",
+        "58ac7fcf860f71d3",
+        "5f732184def7c314",
+        "90ac1882b4c991e3",
+        "cec80537acbff671",
+        "cc1608e033913cd3",
+        "7583f52321a2849b"
+      ],
+      "id": 15,
+      "label": [
+        "afghanistan",
+        "aftershocks",
+        "angeles"
+      ],
+      "nearest": [
+        {
+          "id": 6,
+          "similarity": 0.3633
+        },
+        {
+          "id": 10,
+          "similarity": 0.3578
+        },
+        {
+          "id": 9,
+          "similarity": 0.3479
+        }
+      ],
+      "r": 0.0697,
+      "size": 27,
+      "sources": [
+        [
+          "BBC News",
+          8
+        ],
+        [
+          "The Guardian",
+          5
+        ],
+        [
+          "The New York Times",
+          4
+        ],
+        [
+          "ABC News",
+          3
+        ],
+        [
+          "The Washington Post",
+          2
+        ],
+        [
+          "CBS News",
+          1
+        ]
+      ],
+      "sources_total": 10,
+      "subtopics": [],
+      "words": [
+        [
+          "afghanistan",
+          4
+        ],
+        [
+          "aftershocks",
+          4
+        ],
+        [
+          "angeles",
+          4
+        ],
+        [
+          "earthquake",
+          4
+        ],
+        [
+          "explosion",
+          4
+        ],
+        [
+          "magnitude",
+          3
+        ],
+        [
+          "students",
+          2
+        ],
+        [
+          "wounds",
+          2
+        ],
+        [
+          "kills",
+          3
+        ],
+        [
+          "ambassador",
+          2
+        ],
+        [
+          "eastern",
+          2
+        ],
+        [
+          "multiple",
+          2
+        ]
+      ],
+      "x": 0.7305,
+      "y": 0.0814
+    },
+    {
+      "central": [
+        "13380afeb5e3c853",
+        "7bf9f17f18158f79",
+        "55d471376c576729",
+        "7c53dce65ddccdaa",
+        "28d606bf89602b14",
+        "38aa1771cbb1df77",
+        "d12a3b811f92da25",
+        "b0b648b974782144",
+        "49d91d154c9a4b67",
+        "644acbb8b21c9f82"
+      ],
+      "cohesion": {
+        "lowest": 0.1723,
+        "mean": 0.3756
+      },
+      "edge": [
+        "526be67366523033",
+        "098488c374ac2eaa",
+        "101366002e37f3fc",
+        "e6430c4f0b912788",
+        "041d0bed6bb588df",
+        "6d26c82acb7988d2",
+        "0dbca64456401660",
+        "f6cd4061ee7256af",
+        "01e43e6df3c40abf",
+        "d4203e4b48076f57"
+      ],
+      "id": 16,
+      "label": [
+        "election",
+        "spain",
+        "elections"
+      ],
+      "nearest": [
+        {
+          "id": 1,
+          "similarity": 0.5482
+        },
+        {
+          "id": 2,
+          "similarity": 0.3462
+        },
+        {
+          "id": 5,
+          "similarity": 0.3425
+        }
+      ],
+      "r": 0.0684,
+      "size": 26,
+      "sources": [
+        [
+          "BBC News",
+          5
+        ],
+        [
+          "DW",
+          5
+        ],
+        [
+          "France 24",
+          4
+        ],
+        [
+          "The New York Times",
+          4
+        ],
+        [
+          "NPR",
+          3
+        ],
+        [
+          "The Guardian",
+          3
+        ]
+      ],
+      "sources_total": 7,
+      "subtopics": [],
+      "words": [
+        [
+          "election",
+          12
+        ],
+        [
+          "spain",
+          7
+        ],
+        [
+          "elections",
+          4
+        ],
+        [
+          "mayoral",
+          2
+        ],
+        [
+          "taiwan",
+          3
+        ],
+        [
+          "right",
+          3
+        ],
+        [
+          "polls",
+          2
+        ],
+        [
+          "vote",
+          2
+        ],
+        [
+          "dealbook",
+          2
+        ],
+        [
+          "local",
+          2
+        ],
+        [
+          "sanchez",
+          2
+        ],
+        [
+          "snap",
+          2
+        ]
+      ],
+      "x": 0.9316,
+      "y": 0.6021
+    },
+    {
+      "central": [
+        "8f321ade6e659c98",
+        "2e82e64cd7bbce13",
+        "dac0c25473a314f0",
+        "637377960abe6da9",
+        "74846481be2f28af",
+        "dcb79a12bbc65b1f",
+        "38e98e84f3626b0f",
+        "385a2f6389d37ffa",
+        "3907b1d590c9cc92",
+        "ca4c98bda71f2060"
+      ],
+      "cohesion": {
+        "lowest": 0.1811,
+        "mean": 0.3293
+      },
+      "edge": [
+        "b3ef16b8396d31dc",
+        "92c3be2f1673ebfe",
+        "55e2b2322373a593",
+        "4f110bf106eaf16e",
+        "529394140c83fb22",
+        "c593d674df44ff8c",
+        "6fef1458caeb27ee",
+        "c572e0badd5c12b9",
+        "5a850f2b874f83e6",
+        "0ac03b798d170f4c"
+      ],
+      "id": 17,
+      "label": [
+        "black",
+        "friday",
+        "deals"
+      ],
+      "nearest": [
+        {
+          "id": 10,
+          "similarity": 0.36
+        },
+        {
+          "id": 9,
+          "similarity": 0.3444
+        },
+        {
+          "id": 5,
+          "similarity": 0.332
+        }
+      ],
+      "r": 0.0643,
+      "size": 23,
+      "sources": [
+        [
+          "The Guardian",
+          6
+        ],
+        [
+          "The New York Times",
+          6
+        ],
+        [
+          "BBC News",
+          3
+        ],
+        [
+          "ABC News",
+          2
+        ],
+        [
+          "CNBC",
+          2
+        ],
+        [
+          "NPR",
+          2
+        ]
+      ],
+      "sources_total": 8,
+      "subtopics": [],
+      "words": [
+        [
+          "black",
+          5
+        ],
+        [
+          "friday",
+          5
+        ],
+        [
+          "deals",
+          4
+        ],
+        [
+          "holiday",
+          4
+        ],
+        [
+          "strobe",
+          3
+        ],
+        [
+          "talbott",
+          3
+        ],
+        [
+          "shoppers",
+          3
+        ],
+        [
+          "deputy",
+          2
+        ],
+        [
+          "magazine",
+          2
+        ],
+        [
+          "reporter",
+          2
+        ],
+        [
+          "retailers",
+          2
+        ],
+        [
+          "best",
+          3
+        ]
+      ],
+      "x": 0.3464,
+      "y": 0.3554
+    },
+    {
+      "central": [
+        "34cd1c92209491ec",
+        "27cd0863ae50b19e",
+        "5364652c0d17f83c",
+        "acdf91ab146529f5",
+        "baba656d6de419fc",
+        "982ae5e3dc8f6b1e",
+        "0a34feb65b8b47c1",
+        "64197c66139c41ea",
+        "455d79badba8838e",
+        "622ab8b1bc5d0bc5"
+      ],
+      "cohesion": {
+        "lowest": 0.2,
+        "mean": 0.3383
+      },
+      "edge": [
+        "1c7f2dcbbdabb00d",
+        "1d9d5d6cbe77917b",
+        "1b4d91dae09c9a8b",
+        "fcc7c76d0a213ffb",
+        "566692629946a9f1",
+        "db1dcb8d550cbc88",
+        "3f20c4c08f5beb59",
+        "e1fe904595a6043e",
+        "542fb10155fc58fd",
+        "2eb7d8d1959ead72"
+      ],
+      "id": 18,
+      "label": [
+        "review",
+        "apple",
+        "announces"
+      ],
+      "nearest": [
+        {
+          "id": 9,
+          "similarity": 0.4274
+        },
+        {
+          "id": 5,
+          "similarity": 0.3837
+        },
+        {
+          "id": 10,
+          "similarity": 0.363
+        }
+      ],
+      "r": 0.0614,
+      "size": 21,
+      "sources": [
+        [
+          "The Guardian",
+          8
+        ],
+        [
+          "BBC News",
+          5
+        ],
+        [
+          "DW",
+          4
+        ],
+        [
+          "The New York Times",
+          3
+        ],
+        [
+          "Al Jazeera",
+          1
+        ]
+      ],
+      "sources_total": 5,
+      "subtopics": [],
+      "words": [
+        [
+          "review",
+          6
+        ],
+        [
+          "apple",
+          5
+        ],
+        [
+          "announces",
+          2
+        ],
+        [
+          "macbook",
+          2
+        ],
+        [
+          "iphone",
+          2
+        ],
+        [
+          "best",
+          2
+        ],
+        [
+          "small",
+          2
+        ],
+        [
+          "record",
+          2
+        ],
+        [
+          "russia",
+          2
+        ],
+        [
+          "world",
+          2
+        ],
+        [
+          "that",
+          2
+        ],
+        [
+          "with",
+          2
+        ]
+      ],
+      "x": 0.3234,
+      "y": 0.204
+    },
+    {
+      "central": [
+        "afb6ee0b7720d1de",
+        "48ebebd9364675a3",
+        "a6201a0063e79d01",
+        "e9b7cd7e436da581",
+        "fd20af233b69f0d3",
+        "b2efe066b82be50a",
+        "be563802e78a3e19",
+        "f5604594f638b4c1",
+        "d5b19661528e8dd0",
+        "3d773da1808063b9"
+      ],
+      "cohesion": {
+        "lowest": 0.2334,
+        "mean": 0.2989
+      },
+      "edge": [
+        "ea32a82baf8f7519",
+        "d0e08333d6343363",
+        "663f794f31d33de0",
+        "ae9d7b2be9f1bc73",
+        "027f3715c92b7162",
+        "481b400aa224ddcc",
+        "49587184f1ae0436",
+        "90a2fa83f954ebbc",
+        "ddc08c2dea03ecbf",
+        "8d8c09e2a00232b9"
+      ],
+      "id": 19,
+      "label": [
+        "happens",
+        "search",
+        "what"
+      ],
+      "nearest": [
+        {
+          "id": 10,
+          "similarity": 0.3975
+        },
+        {
+          "id": 12,
+          "similarity": 0.3606
+        },
+        {
+          "id": 6,
+          "similarity": 0.3568
+        }
+      ],
+      "r": 0.06,
+      "size": 20,
+      "sources": [
+        [
+          "BBC News",
+          6
+        ],
+        [
+          "The New York Times",
+          4
+        ],
+        [
+          "DW",
+          3
+        ],
+        [
+          "Al Jazeera",
+          2
+        ],
+        [
+          "The Guardian",
+          2
+        ],
+        [
+          "ABC News",
+          1
+        ]
+      ],
+      "sources_total": 8,
+      "subtopics": [],
+      "words": [
+        [
+          "happens",
+          2
+        ],
+        [
+          "search",
+          2
+        ],
+        [
+          "what",
+          2
+        ],
+        [
+          "from",
+          2
+        ],
+        [
+          "with",
+          2
+        ]
+      ],
+      "x": 0.2358,
+      "y": 0.4558
+    },
+    {
+      "central": [
+        "09430622de10d3b4",
+        "d62517c90426b8fe",
+        "ecdfe4a283180e5d",
+        "651069f4348630d4",
+        "6a0e814497aa44e5",
+        "4e6f319e10398b9c",
+        "06941e1d9f942e4b",
+        "595aba12441790fc",
+        "1d89d11d9499d826",
+        "39f6505ec45974e5"
+      ],
+      "cohesion": {
+        "lowest": 0.2171,
+        "mean": 0.3752
+      },
+      "edge": [
+        "a41785405e824f47",
+        "e7fd7fd07b2b5ab3",
+        "07e5204aa07f6185",
+        "74925bbffbad47b0",
+        "44152ec84e5f1404",
+        "ef108d74dc6f1eb0",
+        "86bb0c3836df3b60",
+        "609638029bd3c47a",
+        "114d15396196af5e"
+      ],
+      "id": 20,
+      "label": [
+        "migration",
+        "crete",
+        "migrants"
+      ],
+      "nearest": [
+        {
+          "id": 10,
+          "similarity": 0.3924
+        },
+        {
+          "id": 12,
+          "similarity": 0.3542
+        },
+        {
+          "id": 6,
+          "similarity": 0.3422
+        }
+      ],
+      "r": 0.0584,
+      "size": 19,
+      "sources": [
+        [
+          "BBC News",
+          8
+        ],
+        [
+          "The Guardian",
+          3
+        ],
+        [
+          "Al Jazeera",
+          2
+        ],
+        [
+          "France 24",
+          2
+        ],
+        [
+          "The New York Times",
+          2
+        ],
+        [
+          "CBS News",
+          1
+        ]
+      ],
+      "sources_total": 7,
+      "subtopics": [],
+      "words": [
+        [
+          "migration",
+          4
+        ],
+        [
+          "crete",
+          3
+        ],
+        [
+          "migrants",
+          3
+        ],
+        [
+          "greek",
+          2
+        ],
+        [
+          "level",
+          2
+        ],
+        [
+          "lowest",
+          2
+        ],
+        [
+          "pandemic",
+          2
+        ],
+        [
+          "rescued",
+          2
+        ],
+        [
+          "since",
+          3
+        ],
+        [
+          "coast",
+          2
+        ],
+        [
+          "island",
+          2
+        ],
+        [
+          "against",
+          2
+        ]
+      ],
+      "x": 0.505,
+      "y": 0.3835
+    },
+    {
+      "central": [
+        "544fd5bdeae19a46",
+        "e231e30d7fdd29d1",
+        "7c68c88170e33ee9",
+        "741dedea14c33fdb",
+        "ce4c363e440a5186",
+        "b2d5b9b970d7b586",
+        "250795c00d07bb4a",
+        "d101508ac429103f",
+        "695ff2a523789100",
+        "5d508163cf4d3d68"
+      ],
+      "cohesion": {
+        "lowest": 0.2525,
+        "mean": 0.3734
+      },
+      "edge": [
+        "59894947bbbb369f",
+        "7ad1634159ffa9f9",
+        "23cc55e56fdb7773",
+        "89391f2b1e74b246",
+        "063539507197028e",
+        "b6459954c1cdec66",
+        "6f6f69c8e4a3aeab"
+      ],
+      "id": 21,
+      "label": [
+        "saudi",
+        "arabia",
+        "pakistan"
+      ],
+      "nearest": [
+        {
+          "id": 5,
+          "similarity": 0.2804
+        },
+        {
+          "id": 2,
+          "similarity": 0.2759
+        },
+        {
+          "id": 15,
+          "similarity": 0.2676
+        }
+      ],
+      "r": 0.0553,
+      "size": 17,
+      "sources": [
+        [
+          "Al Jazeera",
+          3
+        ],
+        [
+          "DW",
+          3
+        ],
+        [
+          "The New York Times",
+          3
+        ],
+        [
+          "CNBC",
+          2
+        ],
+        [
+          "NPR",
+          2
+        ],
+        [
+          "BBC News",
+          1
+        ]
+      ],
+      "sources_total": 9,
+      "subtopics": [],
+      "words": [
+        [
+          "saudi",
+          7
+        ],
+        [
+          "arabia",
+          5
+        ],
+        [
+          "pakistan",
+          5
+        ],
+        [
+          "houthis",
+          3
+        ],
+        [
+          "troops",
+          3
+        ],
+        [
+          "defenses",
+          2
+        ],
+        [
+          "depardieu",
+          2
+        ],
+        [
+          "gérard",
+          2
+        ],
+        [
+          "ordered",
+          2
+        ],
+        [
+          "rape",
+          2
+        ],
+        [
+          "defense",
+          2
+        ],
+        [
+          "send",
+          2
+        ]
+      ],
+      "x": 0.5532,
+      "y": 0.0553
+    },
+    {
+      "central": [
+        "43495aa08c46f0fe",
+        "6af8b8f6bda6b236",
+        "6faf07219563d3dd",
+        "035c1668d39a8ece",
+        "131be6141dee9274",
+        "e63ab3c299da4a3b",
+        "1c5b88d83c350cb9",
+        "b2771b84f0a3ba8f",
+        "b44b02e6131aa138",
+        "4de8d8258c608ac9"
+      ],
+      "cohesion": {
+        "lowest": 0.2477,
+        "mean": 0.3388
+      },
+      "edge": [
+        "cb0cc2b981f3f82d",
+        "e2c46a476ee82dde",
+        "c9198c669d7cc42c",
+        "9435e76a29ab0aa9",
+        "b6d4b3814925f89b"
+      ],
+      "id": 22,
+      "label": [
+        "duped",
+        "fighting",
+        "killing"
+      ],
+      "nearest": [
+        {
+          "id": 9,
+          "similarity": 0.3333
+        },
+        {
+          "id": 2,
+          "similarity": 0.332
+        },
+        {
+          "id": 10,
+          "similarity": 0.3296
+        }
+      ],
+      "r": 0.0519,
+      "size": 15,
+      "sources": [
+        [
+          "BBC News",
+          6
+        ],
+        [
+          "CBS News",
+          3
+        ],
+        [
+          "DW",
+          2
+        ],
+        [
+          "The Guardian",
+          2
+        ],
+        [
+          "The New York Times",
+          2
+        ]
+      ],
+      "sources_total": 5,
+      "subtopics": [],
+      "words": [
+        [
+          "duped",
+          2
+        ],
+        [
+          "fighting",
+          2
+        ],
+        [
+          "killing",
+          2
+        ],
+        [
+          "nature",
+          2
+        ],
+        [
+          "north",
+          3
+        ],
+        [
+          "week",
+          2
+        ],
+        [
+          "russia",
+          3
+        ],
+        [
+          "into",
+          2
+        ],
+        [
+          "burnham",
+          2
+        ],
+        [
+          "from",
+          2
+        ]
+      ],
+      "x": 0.4473,
+      "y": 0.1347
+    },
+    {
+      "central": [
+        "612cdc5d8c04d46a",
+        "8e5e9af2cbc0d730",
+        "2bec42393b59e6e1",
+        "004b94d5fc206f02",
+        "93741d05d81014d6",
+        "52a9ba1c39a9dd87",
+        "454fb91edd67384a",
+        "49dba4e1f94e88eb",
+        "79af71bc59b20ad7",
+        "3237a3b2b08b7e9c"
+      ],
+      "cohesion": {
+        "lowest": 0.3028,
+        "mean": 0.3566
+      },
+      "edge": [
+        "15821765d81d9ba1",
+        "1abf02560b4b349b",
+        "1c3b617c8e5227c4"
+      ],
+      "id": 23,
+      "label": [
+        "jailed",
+        "leader"
+      ],
+      "nearest": [
+        {
+          "id": 10,
+          "similarity": 0.3572
+        },
+        {
+          "id": 5,
+          "similarity": 0.3369
+        },
+        {
+          "id": 2,
+          "similarity": 0.3122
+        }
+      ],
+      "r": 0.0483,
+      "size": 13,
+      "sources": [
+        [
+          "BBC News",
+          6
+        ],
+        [
+          "DW",
+          3
+        ],
+        [
+          "The New York Times",
+          3
+        ],
+        [
+          "CNBC",
+          1
+        ]
+      ],
+      "sources_total": 4,
+      "subtopics": [],
+      "words": [
+        [
+          "jailed",
+          2
+        ],
+        [
+          "leader",
+          2
+        ]
+      ],
+      "x": 0.4461,
+      "y": 0.2601
+    }
+  ],
+  "dims": 1024,
+  "layout": "A drawing, not a measurement. Topics are placed by the two main directions in which their centres differ, then packed until their discs touch nothing; a disc's area is proportional to its number of articles. Inside a disc, articles are placed by that topic's own two main directions. Neighbouring discs are close topics; distances are not to scale.",
+  "made_with": {
+    "clusters_asked": 24,
+    "discs_separated": true,
+    "kmeans_converged": true,
+    "kmeans_iterations": 6,
+    "max_subtopics": 12,
+    "max_topics": 48,
+    "mean_topic_size": 33,
+    "min_mean_cluster_size": 4,
+    "seed": 20261203,
+    "subtopic_mean_size": 40
+  },
+  "map_id": "6829f34cbb70",
+  "snapshot_id": "6f1d24c647e2",
+  "source": "lexical",
+  "source_digest": "a97d87c8ffbb",
+  "without_vector": 0
+}

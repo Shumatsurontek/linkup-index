@@ -1,9 +1,13 @@
 //! newsearch-indexer: the indexing stages of newsearch, one subcommand per stage.
 //!
 //!     crawl   article URL  -> data/pages/<id>.html.gz               (network)
+//!     robots  hosts        -> data/snapshot/robots.jsonl            (network, one request per host)
 //!     prune   HTML         -> data/bodies/<id>.json, crawl.jsonl    (no model)
 //!     enrich  prose        -> data/snapshot/keywords.jsonl          (Ollama)
+//!     harvest archive      -> articles.jsonl, data/bodies/, crawl.jsonl, meta.jsonl  (network: Common Crawl only)
 //!     index   columns      -> data/index/news-<index_id>.sqlite     (FTS5)
+//!     embed   title+summary -> data/embeddings/<source>.jsonl       (no model, or Ollama)
+//!     map     vectors      -> data/snapshot/map.jsonl, map.json     (clusters and positions)
 //!
 //! Two more subcommands concern the query side, which is otherwise Python:
 //!
@@ -16,10 +20,14 @@
 //! only reads the files written here.
 
 mod crawl;
+mod embed;
 mod enrich;
+mod harvest;
 mod index;
 mod load;
+mod map;
 mod prune;
+mod robots;
 mod serve;
 mod store;
 
@@ -30,11 +38,15 @@ use std::time::Duration;
 
 use store::{Fail, Paths};
 
-const USAGE: &str = "usage: newsearch-indexer <crawl|prune|enrich|index> --root DIR [options]
+const USAGE: &str = "usage: newsearch-indexer <crawl|robots|prune|enrich|index|embed|map|harvest> --root DIR [options]
   crawl   [--delay-ms N] [--timeout-ms N] [--total-timeout-ms N]
+  robots  [--url URL] [--timeout-ms N] [--total-timeout-ms N]
   prune
   enrich  [--ollama-url URL] [--timeout-ms N]
   index   --columns title,summary[,body][,keywords] [--out DIR] [--if-missing] [--tokenizer T]
+  embed   --source lexical|ollama:bge-m3 [--refit] [--texts FILE] [--ollama-url URL] [--timeout-ms N] | --inputs
+  map     --source SOURCE [--assign | --neighbours K [--of-queries]]
+  harvest --months 2026/11[,2026/10] --max-warcs N --target N [--max-per-host N] [--workers N] [--base-url URL] --tracking-prefixes a,b --tracking-params a,b
        newsearch-indexer serve --config FILE [--host H] [--port N] [--workers N]
        newsearch-indexer load --base-url URL --queries FILE --variant ID --clients N --requests N [--warmups N]";
 
@@ -106,13 +118,19 @@ fn run(args: &[String]) -> Result<serde_json::Value, Fail> {
     let root = options.get("root").filter(|value| !value.is_empty()).ok_or_else(|| Fail::new(format!("--root is required\n{USAGE}")))?;
     let paths = Paths { root: PathBuf::from(root) };
     match stage.as_str() {
-        "crawl" => {
+        "crawl" | "robots" => {
             let defaults = crawl::Options::default();
-            crawl::run(&paths, &crawl::Options {
+            let crawl_options = crawl::Options {
                 delay: millis(&options, "delay-ms", defaults.delay)?,
                 timeout: millis(&options, "timeout-ms", defaults.timeout)?,
                 total_timeout: millis(&options, "total-timeout-ms", defaults.total_timeout)?,
-            })
+            };
+            match (stage.as_str(), options.get("url")) {
+                ("crawl", _) => crawl::run(&paths, &crawl_options),
+                // One URL: its verdict, read live, nothing written. No URL: every host of the snapshot.
+                (_, Some(url)) => robots::check(url, &crawl_options),
+                (_, None) => robots::run(&paths, &crawl_options),
+            }
         }
         "prune" => prune::run(&paths),
         "enrich" => {
@@ -131,6 +149,36 @@ fn run(args: &[String]) -> Result<serde_json::Value, Fail> {
                 tokenizer: options.get("tokenizer").cloned().unwrap_or_else(|| store::TOKENIZER.to_string()),
             })
         }
+        "harvest" => {
+            let list = |key: &str| -> Result<Vec<String>, Fail> { Ok(required(&options, key)?.split(',').filter(|item| !item.is_empty()).map(str::to_string).collect()) };
+            harvest::run(&paths, &harvest::Options {
+                months: list("months")?,
+                max_warcs: count(&options, "max-warcs", 1)?,
+                target: count(&options, "target", 0)?,
+                max_per_host: count(&options, "max-per-host", harvest::DEFAULT_MAX_PER_HOST)?,
+                workers: count(&options, "workers", 4)?,
+                base_url: options.get("base-url").cloned().unwrap_or_else(|| harvest::DEFAULT_BASE_URL.to_string()),
+                tracking_prefixes: list("tracking-prefixes")?,
+                tracking_params: list("tracking-params")?,
+            })
+        }
+        "embed" => {
+            let defaults = embed::Options::new(options.get("source").cloned().unwrap_or_default());
+            embed::run(&paths, &embed::Options {
+                ollama_url: options.get("ollama-url").cloned().unwrap_or(defaults.ollama_url.clone()),
+                timeout: millis(&options, "timeout-ms", defaults.timeout)?,
+                refit: options.contains_key("refit"),
+                inputs: options.contains_key("inputs"),
+                texts: options.get("texts").map(PathBuf::from),
+                ..defaults
+            })
+        }
+        "map" => map::run(&paths, &map::Options {
+            source: required(&options, "source")?.clone(),
+            assign: options.contains_key("assign"),
+            neighbours: options.get("neighbours").map(|_| count(&options, "neighbours", 0)).transpose()?,
+            of_queries: options.contains_key("of-queries"),
+        }),
         other => Err(Fail::new(format!("unknown stage {other:?}\n{USAGE}"))),
     }
 }

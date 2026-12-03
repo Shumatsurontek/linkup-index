@@ -1,9 +1,12 @@
 """Bridge to the Rust indexer (`indexer/`), which implements stages 2 to 5.
 
     crawl   article URL -> data/pages/            indexer/src/crawl.rs
+    robots  hosts       -> robots.jsonl           indexer/src/robots.rs
     prune   HTML        -> data/bodies/, crawl.jsonl   indexer/src/prune.rs
     enrich  prose       -> keywords.jsonl         indexer/src/enrich.rs
     index   columns     -> data/index/news-*.sqlite    indexer/src/index.rs
+    embed   title+summary -> data/embeddings/     indexer/src/embed.rs
+    map     vectors     -> map.jsonl, map.json    indexer/src/map.rs
 
 Each stage is one process that reads and writes files under a root and prints a JSON report.
 This module only runs it and reads that report: there is no second implementation of a stage
@@ -76,6 +79,12 @@ def crawl(paths: Paths, *, delay_ms: int | None = None, timeout_ms: int | None =
     return run("crawl", paths, *_flags(delay_ms=delay_ms, timeout_ms=timeout_ms, total_timeout_ms=total_timeout_ms))
 
 
+def robots(paths: Paths, *, url: str | None = None, timeout_ms: int | None = None, total_timeout_ms: int | None = None) -> dict:
+    """NETWORK, one request per host. Without `url`: reads the robots.txt of every host of the
+    snapshot and writes robots.jsonl. With `url`: the verdict for that URL, nothing written."""
+    return run("robots", paths, *_flags(url=url, timeout_ms=timeout_ms, total_timeout_ms=total_timeout_ms))
+
+
 def prune(paths: Paths) -> dict:
     """Stage 3. Deterministic, no model."""
     report = run("prune", paths)
@@ -92,3 +101,27 @@ def index(paths: Paths, columns: tuple[str, ...], *, out: Path | None = None, if
     """Stage 5. Raises ArmUnavailable when the columns' inputs are not on this machine.
     `tokenizer` other than config.TOKENIZER is for experiments (`tuning.py`): servers refuse to open those files."""
     return run("index", paths, "--columns", ",".join(columns), *_flags(out=out, tokenizer=tokenizer), *(["--if-missing"] if if_missing else []))
+
+
+def embed(paths: Paths, source: str, *, refit: bool = False, texts: Path | None = None, ollama_url: str | None = None, timeout_ms: int | None = None) -> dict:
+    """One vector per article for `source`. OLLAMA when the source is a model; `lexical` needs nothing.
+    `texts` (JSONL of `id`, `text`) embeds those instead, kept apart: questions, for `neighbours(of_queries=True)`."""
+    return run("embed", paths, *_flags(source=source, texts=texts, ollama_url=ollama_url, timeout_ms=timeout_ms), *(["--refit"] if refit else []))
+
+
+def embed_inputs(paths: Paths) -> dict:
+    """Writes the text of each article with the hash that pins it, for a program that embeds them
+    outside this pipeline (`external:` sources). The text and the hash are defined in Rust only."""
+    return run("embed", paths, "--inputs")
+
+
+def topic_map(paths: Paths, source: str, *, assign: bool = False) -> dict:
+    """Clusters and positions from the vectors of `source`. `assign` places the articles that
+    arrived since, without moving the others. Raises ArmUnavailable when the vectors are missing."""
+    return run("map", paths, "--source", source, *(["--assign"] if assign else []))
+
+
+def neighbours(paths: Paths, source: str, k: int, *, of_queries: bool = False) -> dict:
+    """Each article's `k` nearest articles by cosine, written next to the vectors. For `map-bench`.
+    `of_queries`: the `k` nearest articles of each text embedded with `embed(texts=...)` instead."""
+    return run("map", paths, "--source", source, "--neighbours", str(k), *(["--of-queries"] if of_queries else []))

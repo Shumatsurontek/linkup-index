@@ -361,6 +361,74 @@ def summary_markdown(quality: dict | None, perf: dict | None, reindex: dict | No
     return "\n\n".join(parts)
 
 
+def typing_markdown(quality: dict) -> str:
+    """Search as you type, from the `typing` block of the relevance run."""
+    typing = quality["typing"]
+    rows = [[f"`{arm}`", found["keystrokes"], f"{found['empty']} ({100 * found['empty'] / found['keystrokes']:.1f}%)", found["finished_words"],
+             f"{100 * found['same_top_5']:.0f}%", f"{100 * found['same_first']:.0f}%"] for arm, found in typing["arms"].items()]
+    return (
+        f"The {typing['queries']} benchmark queries short enough to be typed, sent letter by letter from the second letter on, with `live=1`: "
+        "the word still being typed is matched as a beginning of word. A keystroke returns nothing when the letters typed so far start no indexed word "
+        "(the index stores stems: between a stem and the end of its word there are spellings nothing starts with). "
+        f"When a word is finished and its space not yet typed, the last two columns say how much of the top {typing['depth']} the query gets as written is already on screen, "
+        "and how often its first result is. No relevance judgment is used here: this measures how steady the list is, not how good.\n\n"
+        + _table(["Index", "keystrokes", "returning nothing", "finished words", f"same top {typing['depth']}", "same first result"], rows)
+    )
+
+
+def map_markdown(found: dict) -> str:
+    """Which vectors the topic map is built on, from eval/results/map-quality.json."""
+    rows = []
+    for source, result in found["sources"].items():
+        if not result["available"]:
+            rows.append([f"`{source}`", result["role"], "not measured", "", result["reason"]])
+            continue
+        gain = result["gain"]
+        made = result.get("made_with")
+        rows.append([f"`{source}`", result["role"], f"{100 * result['mean']:.1f}%",
+                     f"{gain['points']:+.1f} pt [{gain['interval_points'][0]:+.1f}, {gain['interval_points'][1]:+.1f}]" if gain else "",
+                     f"{made['repo']} at {made['revision'][:12]}, {made['device']}, {made['wall_s']} s for {made['articles']} articles" if made else ""])
+    rule = "\n".join(f"- {line}" for line in found["verdict"]["rule"])
+    limits = "\n".join(f"- {line}" for line in found["limits"])
+    return (
+        f"**Verdict, by the rule fixed before the run: build the map on `{found['verdict']['source']}`.** "
+        f"Snapshot `{found['snapshot_id']}`, run {found['run_at']}; {found['queries_scored']} of the {found['queries_with_enough_relevant']} queries with enough relevant articles could be scored for every source.\n\n"
+        + _table(["Vectors", "role", f"same-query articles among the {found['neighbours']} nearest", f"gain over the control ({found['bootstrap']['confidence']:.0%} interval)", "made with"], rows)
+        + f"\n\nThe rule:\n\n{rule}\n\nLimits:\n\n{limits}"
+    )
+
+
+def scale_markdown(found: dict) -> str:
+    """The benchmark on the harvested corpus, from eval/results/scale.json."""
+    arms = list(found["latency"])
+    def rows(summary: dict, label: str) -> list[list]:
+        return [[label if position == 0 else "", f"`{arm}`", summary["questions"], f"{100 * result['hit_at_10']:.1f}%", f"{result['mrr']:.3f}",
+                 f"{result['gain']['points']:+.1f} pt [{result['gain']['interval_points'][0]:+.1f}, {result['gain']['interval_points'][1]:+.1f}]" if result.get("gain") else ""]
+                for position, (arm, result) in enumerate(summary["arms"].items())] if summary["questions"] else []
+    table = _table(["Questions", "Index", "n", "Hit@10", "MRR", "gain over the control (interval)"],
+                   rows(found["summary"]["own_language"], "in the article's language") + rows(found["summary"]["in_english"], "in English, article in another language")
+                   + [row for language, summary in found["by_language"].items() for row in rows(summary, f"language `{language}`")])
+    speed = _table(["Index", "size", "ranking p50", "ranking p95", "slowest", "searches"],
+                   [[f"`{arm}`", f"{found['index_bytes'][arm] / 1e6:.0f} MB", f"{found['latency'][arm]['p50_ms']:.1f} ms", f"{found['latency'][arm]['p95_ms']:.1f} ms", f"{found['latency'][arm]['max_ms']:.0f} ms", found["latency"][arm]["searches"]] for arm in arms])
+    writer = found["writer"]
+    stage = "Pilot" if writer["articles"] < config.SCALE_RULE.questions else "Full run"
+    checks = ", ".join(f"{name.replace('_', ' ')}: {'yes' if passed else 'no'}" for name, passed in found["verdict"]["checks"].items())
+    out = (
+        f"**{stage} result on the harvested corpus, by the rule fixed before the run: `{found['verdict']['index']}`** ({checks}). "
+        f"This is another corpus and another question than the judged benchmark above: {found['articles']:,} articles read from Common Crawl's news archive (snapshot `{found['snapshot_id']}`), "
+        f"and questions written by a model ({writer['model']}, {writer['version']}), each from one article, kept only if the passage it cites is in that article. "
+        f"Hit@10: the article is among the ten results for its question. Run {found['run_at']}; the writer cost ${writer['cost_usd']:.2f} for {writer['articles']:,} articles.\n\n{table}\n\n{speed}\n\n"
+        + "The rule:\n\n" + "\n".join(f"- {line}" for line in found["verdict"]["rule"]) + "\n\nLimits:\n\n" + "\n".join(f"- {line}" for line in found["limits"])
+    )
+    if "map" in found:
+        sources = found["map"]["own_language"]["arms"]
+        out += (f"\n\n**Vectors for the map at this scale: `{found['map']['verdict']['source']}`.** Each question is embedded like the articles; Hit@10 is its article among its ten nearest. "
+                + found["map"]["verdict"]["rule"].capitalize() + ".\n\n"
+                + _table(["Questions", "Vectors", "n", "Hit@10", "MRR", "gain over the first (interval)"], rows(found["map"]["own_language"], "in the article's language") + rows(found["map"]["in_english"], "in English, article in another language")))
+        assert sources
+    return out
+
+
 def results_block(paths: Paths) -> str:
     quality, perf, reindex, agent = read_json(paths.quality), read_json(paths.perf), read_json(paths.reindex), read_json(paths.agent)
     return f"{START}\n<!-- generated by `uv run newsearch report`; do not edit by hand -->\n\n{summary_markdown(quality, perf, reindex, agent)}\n\n{END}"
@@ -368,7 +436,7 @@ def results_block(paths: Paths) -> str:
 
 def results_doc(paths: Paths) -> str:
     """docs/results.md: every table, in full."""
-    quality, perf, reindex, agent = read_json(paths.quality), read_json(paths.perf), read_json(paths.reindex), read_json(paths.agent)
+    quality, perf, reindex, agent, map_quality, scale = read_json(paths.quality), read_json(paths.perf), read_json(paths.reindex), read_json(paths.agent), read_json(paths.map_quality), read_json(paths.scale_quality)
     parts = [
         "# Results\n\n<!-- generated by `uv run newsearch report` from eval/results/; do not edit by hand -->\n\nThe short version is in the [README](../README.md#results).",
         "## Verdict\n\n" + decision_markdown(evaluation.decide(quality, perf, reindex)),
@@ -376,6 +444,9 @@ def results_doc(paths: Paths) -> str:
         "## Relevance: the request as written\n\n" + (quality_markdown(quality) if quality else "_No relevance run recorded: `uv run newsearch eval`._"),
         "## Agent: answers through MCP\n\n" + (agent_markdown(agent) if agent else "_No agent run recorded: `uv run newsearch agent-bench`._"),
         "## Serving performance\n\n" + (perf_markdown(perf) if perf else "_No performance run recorded: `uv run newsearch bench`._"),
+        "## Search as you type\n\n" + (typing_markdown(quality) if quality and quality.get("typing") else "_Not measured: `uv run newsearch eval`._"),
+        "## Topic map: which vectors\n\n" + (map_markdown(map_quality) if map_quality else "_Not measured: `uv run newsearch map-bench`._"),
+        "## At a hundred times the size\n\n" + (scale_markdown(scale) if scale else "_Not measured: `NEWSEARCH_ROOT=scale uv run newsearch harvest`, then `scale-bench`._"),
     ]
     return "\n\n".join(parts) + "\n"
 

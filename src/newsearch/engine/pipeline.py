@@ -14,10 +14,12 @@ import time
 from pathlib import Path
 
 from newsearch import config
-from newsearch.engine import disclosure, index, indexer, snapshot
+from newsearch.engine import catalog, disclosure, index, indexer, snapshot
 from newsearch.config import Paths
 
 INDEX_BUILDS = 5  # timed builds per arm, into a scratch directory; the median is reported
+# What a surface shows of a host's line of robots.jsonl (written by `robots.rs` `host_record`).
+ROBOTS_FIELDS = ("origin", "outcome", "http_status", "error", "group", "rules", "crawl_delay_s", "truncated")
 
 
 def _llama_cpu_seconds() -> float | None:
@@ -106,18 +108,66 @@ def reindex(paths: Paths, *, network: bool = True, crawl_options: dict | None = 
 
 def trace(paths: Paths, article_id: str) -> dict | None:
     """One article followed through every stage: what each stage read and what it kept."""
-    _, articles = snapshot.load(paths.articles)
-    article = next((a for a in articles if a["id"] == article_id), None)
+    article = catalog.get(paths, "articles", article_id)
     if article is None:
         return None
-    crawled = snapshot.load_by_id(paths.crawl).get(article_id)
+    crawled = catalog.get(paths, "crawl", article_id)
     blocks = disclosure.read_blocks(paths, article_id)
-    keywords = snapshot.load_by_id(paths.keywords).get(article_id)
+    keywords = catalog.get(paths, "keywords", article_id)
+    host = catalog.get(paths, "hosts", snapshot.origin(article["url"]))
     return {
         "feeds": {key: article[key] for key in ("id", "source", "title", "summary", "published_at", "url", "feeds")},
+        # What the host's robots.txt answered the crawler, and whether it holds this article back.
+        "robots": host and {**{key: host[key] for key in ROBOTS_FIELDS}, "reason": host["not_requested"].get(article_id)},
+        # Only for an article harvested from an archive: its language and where its page came from.
+        "meta": catalog.get(paths, "meta", article_id),
         "crawl": crawled and {key: crawled[key] for key in ("status", "http_status", "bytes")},
         "prune": crawled and {"layer": crawled["layer"], "words": crawled["words"], "truncated": crawled["truncated"],
                               "paragraphs": len(blocks) if blocks else 0, "lead": blocks[0]["text"] if blocks else None, "cached": blocks is not None},
         "enrich": keywords and {key: keywords.get(key, []) for key in ("keywords", "aliases", "questions", "basis", "model", "prompt_version", "error")},
         "index": {variant_id: list(config.VARIANTS[variant_id].columns) for variant_id in config.EXPERIMENT},
+    }
+
+
+def stats(paths: Paths) -> dict:
+    """What the corpus holds, counted from the files the stages wrote: articles, how many have
+    text, what the crawl answered per publisher and what each host's robots.txt said.
+    Read from the snapshot, never from the manifest, which is documentation."""
+    snapshot_id, articles = snapshot.load(paths.articles)
+    crawled = snapshot.load_by_id(paths.crawl)
+    hosts = snapshot.load_hosts(paths.robots)
+    publishers: dict[tuple[str, str], dict] = {}
+    for article in articles:
+        origin = snapshot.origin(article["url"])
+        row = publishers.setdefault((article["source"], origin), {"source": article["source"], "origin": origin, "articles": 0, "with_text": 0, "statuses": {}})
+        answer = crawled.get(article["id"], {})
+        status = answer.get("status", "not_crawled")
+        row["articles"] += 1
+        row["with_text"] += answer.get("body_sha") is not None
+        row["statuses"][status] = row["statuses"].get(status, 0) + 1
+    for (_, origin), row in publishers.items():
+        host = hosts.get(origin)
+        row["robots"] = host and {**{key: host[key] for key in ROBOTS_FIELDS}, "not_requested": len(host["not_requested"])}
+    statuses: dict[str, int] = {}
+    for row in publishers.values():
+        for status, count in row["statuses"].items():
+            statuses[status] = statuses.get(status, 0) + count
+    dates = sorted(article["published_at"] for article in articles if article["published_at"])
+    languages: dict[str, int] = {}
+    for row in snapshot.load_by_id(paths.article_meta).values():
+        languages[row["language"]] = languages.get(row["language"], 0) + 1
+    harvested = json.loads(paths.harvest_state.read_text(encoding="utf-8")) if paths.harvest_state.exists() else None
+    listed = sorted(publishers.values(), key=lambda row: (-row["articles"], row["source"], row["origin"]))
+    return {
+        "snapshot_id": snapshot_id,
+        "articles": len(articles),
+        "with_text": sum(row["with_text"] for row in publishers.values()),
+        "crawled": bool(crawled),  # false after a clone of a corpus nobody crawled: every status is `not_crawled`
+        "robots_read": bool(hosts),
+        "statuses": dict(sorted(statuses.items())),
+        "published": {"first": dates[0], "last": dates[-1]} if dates else None,
+        "publishers": listed[: config.STATS_MAX_PUBLISHERS], "publishers_total": len(listed),
+        # Only for a corpus harvested from an archive: its languages, and every page that did not become an article, by reason.
+        "languages": dict(sorted(languages.items(), key=lambda found: (-found[1], found[0]))) or None,
+        "harvest": harvested and {"files_read": sum(1 for entry in harvested["files"].values() if entry["error"] is None), "pages_seen": harvested["responses"], "refused": harvested["refused"]},
     }
